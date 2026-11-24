@@ -834,7 +834,7 @@ def normalize_punctuation(text: str) -> str:
 
 
 def sanitize_persona_reply(reply: str, cfg: dict[str, Any] | None = None) -> str:
-    text = _THINK_BLOCK_RE.sub("", reply or "")
+    text = strip_internal_metadata(_THINK_BLOCK_RE.sub("", reply or ""))
     text = text.replace("```", "")
     kept: list[str] = []
     for raw_line in text.splitlines():
@@ -932,6 +932,24 @@ def chunk_reply(text: str, limit: int = 3800) -> list[str]:
 
 
 MEDIA_MARKER_RE = re.compile(r"\[(FACE|MFACE|IMAGE|FILE|VIDEO|VOICE):([^\]]+)\]")
+_INTERNAL_MARKER_NAMES = r"TOPIC|META|ANALYSIS|THINK|DEBUG|INTERNAL|SESSION|THREAD"
+_INTERNAL_LINE_RE = re.compile(
+    r"(?im)^[ \t]*[\[【](?:" + _INTERNAL_MARKER_NAMES + r")[：:][^\n]*(?:\n|$)"
+)
+_INTERNAL_INLINE_RE = re.compile(
+    r"[\[【](?:" + _INTERNAL_MARKER_NAMES + r")[：:][^\]】\n]*[\]】]", re.I
+)
+
+
+def strip_internal_metadata(text: str) -> str:
+    """隐藏保留的内部标签；独立元数据行（含截断标签）整行移除。"""
+    cleaned = _INTERNAL_LINE_RE.sub("", text or "")
+    cleaned = _INTERNAL_INLINE_RE.sub("", cleaned)
+    # 行尾被截断的标签也不应出现在 QQ 中。
+    cleaned = re.sub(r"[\[【](?:" + _INTERNAL_MARKER_NAMES + r")[：:][^\]】\n]*$", "", cleaned, flags=re.I)
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+
+
 TOPIC_MARKER_RE = re.compile(r"\[TOPIC:([^|]+)\|([^|\]]+)(?:\|([^\]]*))?\]")
 
 

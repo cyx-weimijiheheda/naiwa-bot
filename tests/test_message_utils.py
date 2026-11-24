@@ -621,3 +621,12 @@ def test_sanitize_applies_punctuation_normalization():
     out = sanitize_persona_reply("?关了也是关我，不是关你嘴。")
     assert out.startswith("？")
     assert "?" not in out
+
+
+def test_internal_metadata_is_removed_including_malformed_lines():
+    from message_utils import strip_internal_metadata, sanitize_persona_reply
+    assert strip_internal_metadata("你好\n[TOPIC:event|番剧|芙莉莲]\n[META:debug] 不要发这个") == "你好"
+    assert strip_internal_metadata("正文[TOPIC:随意内容]还在") == "正文还在"
+    assert strip_internal_metadata("正文\n[topic：broken") == "正文"
+    assert sanitize_persona_reply("齁齁齁齁\n[TOPIC:event|梗|真香]") == "齁齁齁齁"
+    assert strip_internal_metadata("数组 [1, 2]，文件 [FILE:/tmp/a.txt]") == "数组 [1, 2]，文件 [FILE:/tmp/a.txt]"

@@ -25,7 +25,7 @@ import task_stage
 from agent_client import AgentClient, AgentError
 from call_policy import resolve_policy, run_with_policy
 from config import load_config
-from message_utils import extract_group_message, extract_private_message, is_duplicate
+from message_utils import extract_group_message, extract_private_message, is_duplicate, strip_internal_metadata
 from proactive import proactive_tick, run_proactive, run_proactive_impl
 from scheduler import run_scheduler
 from sessions import SessionStore
@@ -894,7 +894,8 @@ class Bridge:
         私聊为裸 QQ 号，群聊为 `g:<群号>`（见 targets.py）。约 40 处调用点
         因此无需改动即可同时支持两种场景。
         """
-        if not text.strip():
+        text = strip_internal_metadata(text)
+        if not text:
             return
         if target in self.web_replies:
             await self.web_replies[target].put(text)

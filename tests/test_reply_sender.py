@@ -49,3 +49,12 @@ def test_send_reply_handles_media_marker(tmp_path):
     bridge = FakeBridge()
     asyncio.run(send_reply(bridge, "10001", "看图\n[IMAGE:/tmp/a.png]"))
     assert bridge.media_sent[0][1]["kind"] == "image"
+
+
+def test_send_reply_never_sends_topic_metadata():
+    bridge = FakeBridge()
+    asyncio.run(send_reply(bridge, "10001", "正文\n[TOPIC:event|热梗|真香]\n[META:internal] private"))
+    assert bridge.sent == [("10001", "正文")]
+    bridge.sent.clear()
+    asyncio.run(send_reply(bridge, "10001", "[TOPIC:only metadata]"))
+    assert bridge.sent == []

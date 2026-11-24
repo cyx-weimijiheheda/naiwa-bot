@@ -10,7 +10,7 @@ import logging
 from typing import Any
 
 from forward_utils import send_forward
-from message_utils import chunk_reply, extract_media_markers, split_persona_reply
+from message_utils import chunk_reply, extract_media_markers, split_persona_reply, strip_internal_metadata
 from targets import is_group
 
 
@@ -22,7 +22,7 @@ async def send_reply(
     persona_mode: bool = False,
     task_mode: bool = False,
 ) -> None:
-    reply, media_markers = extract_media_markers(reply)
+    reply, media_markers = extract_media_markers(strip_internal_metadata(reply))
     if persona_mode and not task_mode:
         segments = split_persona_reply(
             reply,
