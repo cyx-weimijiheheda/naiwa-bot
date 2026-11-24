@@ -20,6 +20,7 @@ import astrbot_plugins
 import bridge_io
 import handlers
 import media
+import qq_interactions
 import schema
 import task_stage
 from agent_client import AgentClient, AgentError
@@ -61,6 +62,8 @@ class MessageBuffer:
         # 与 texts 平行，群聊里用于标注每条是谁说的
         self.senders: list[str] = []
         self.message_ids: list[str] = []
+        self.reference_contexts: list[str] = []
+        self.poke_only = False
         # 群聊里只要攒进了一条非白名单成员的消息，整批就降为受限工具档
         self.full_access = True
         self.texts: list[str] = []
@@ -279,6 +282,8 @@ class Bridge:
         if event_self_id:
             self.self_id = event_self_id
 
+        if await qq_interactions.handle_poke(self, event):
+            return
         info = extract_private_message(event)
         if info:
             await self._handle_private_event(info)
@@ -326,6 +331,8 @@ class Bridge:
         info["message_id"] = message_id
         if is_duplicate(message_id, self.seen_ids):
             return
+        await qq_interactions.read_references(self, info)
+        qq_interactions.remember_message(self, info)
         key = group_key(info["group_id"])
         state_db = getattr(self, "state_db", None)
         if state_db is not None:
@@ -382,6 +389,7 @@ class Bridge:
         buf.sender_name = info["nickname"]
         buf.triggered_by_mention = bool(getattr(buf, "triggered_by_mention", False) or mentioned)
         buf.message_ids.append(message_id)
+        buf.reference_contexts.extend(info.get("reference_contexts", []))
         # 攒进一条非白名单成员的消息，整批就降为受限工具档
         buf.full_access = buf.full_access and info["user_id"] in allowed
         if info["text"]:
@@ -411,6 +419,8 @@ class Bridge:
         if is_duplicate(info["message_id"], self.seen_ids):
             _trace("limit", "重复消息已忽略：%s", info.get("message_id"))
             return
+        await qq_interactions.read_references(self, info)
+        qq_interactions.remember_message(self, info)
         user_id = info["user_id"]
         _trace(
             "recv",
@@ -419,21 +429,27 @@ class Bridge:
             (info.get("text") or "")[:160],
         )
         self.store.mark_activity(user_id)
-        await asyncio.to_thread(bridge_io.log_feedback, self, user_id, info["text"])
-        captured = await asyncio.to_thread(
-            bridge_io.capture_pending_reply, self, user_id, info["text"]
-        )
-        if isinstance(captured, dict) and captured.get("kind") == "task_stage":
-            await self._send_private(user_id, "……收到。")
-            asyncio.create_task(self._resume_task_stage(user_id))
-            return
-        if await asyncio.to_thread(bridge_io.route_main_agent_message, self, user_id, info["text"]):
-            await self._send_private(user_id, "……收到，已转给主控。")
-            return
+        if info.get("interaction") != "poke":
+            await asyncio.to_thread(bridge_io.log_feedback, self, user_id, info["text"])
+            captured = await asyncio.to_thread(
+                bridge_io.capture_pending_reply, self, user_id, info["text"]
+            )
+            if isinstance(captured, dict) and captured.get("kind") == "task_stage":
+                await self._send_private(user_id, "……收到。")
+                asyncio.create_task(self._resume_task_stage(user_id))
+                return
+            if await asyncio.to_thread(bridge_io.route_main_agent_message, self, user_id, info["text"]):
+                await self._send_private(user_id, "……收到，已转给主控。")
+                return
         buf = self.buffers.get(user_id)
         if buf is None:
             buf = MessageBuffer(user_id, self.cfg)
             self.buffers[user_id] = buf
+            buf.poke_only = info.get("interaction") == "poke"
+        elif info.get("interaction") != "poke":
+            buf.poke_only = False
+        buf.message_ids.append(str(info.get("message_id") or ""))
+        buf.reference_contexts.extend(info.get("reference_contexts", []))
         if info["text"]:
             buf.add_text(info["text"])
         for image in info["images"]:
@@ -894,7 +910,7 @@ class Bridge:
         私聊为裸 QQ 号，群聊为 `g:<群号>`（见 targets.py）。约 40 处调用点
         因此无需改动即可同时支持两种场景。
         """
-        text = strip_internal_metadata(text)
+        text, _ = qq_interactions.extract_actions(strip_internal_metadata(text))
         if not text:
             return
         if target in self.web_replies:

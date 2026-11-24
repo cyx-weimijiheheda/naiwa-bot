@@ -58,3 +58,41 @@ def test_send_reply_never_sends_topic_metadata():
     bridge.sent.clear()
     asyncio.run(send_reply(bridge, "10001", "[TOPIC:only metadata]"))
     assert bridge.sent == []
+
+
+def test_quote_uses_one_atomic_message_and_only_first_chunk():
+    from unittest.mock import AsyncMock
+    bridge = FakeBridge()
+    bridge._call_action = AsyncMock(return_value={"message_id": 99})
+    asyncio.run(send_reply(bridge, "10001", "[REPLY:-12]\n第一句。---第二句。", persona_mode=True, allowed_reply_ids={"-12"}))
+    params = bridge._call_action.call_args.args[1]
+    assert params["message"] == [{"type": "reply", "data": {"id": "-12"}}, {"type": "text", "data": {"text": "第一句。"}}]
+    assert bridge.sent == [("10001", "第二句。")]
+    assert bridge._call_action.await_count == 1
+
+
+def test_invalid_actions_are_hidden_and_quote_failure_falls_back():
+    from unittest.mock import AsyncMock
+    bridge = FakeBridge()
+    bridge._call_action = AsyncMock(side_effect=RuntimeError("missing message"))
+    asyncio.run(send_reply(bridge, "10001", "[REPLY:-12]\n正文\n[POKE:999]\n[TOPIC:x]", allowed_reply_ids={"-12"}, allowed_poke_users={"10001"}))
+    assert bridge.sent == [("10001", "正文")]
+    assert bridge._call_action.await_count == 1
+    bridge.sent.clear()
+    bridge._call_action.reset_mock()
+    asyncio.run(send_reply(bridge, "10001", "[REPLY:999]正文[POKE:999]"))
+    assert bridge.sent == [("10001", "正文")]
+    bridge._call_action.assert_not_called()
+
+
+def test_poke_only_reply_and_disabled_switch():
+    from unittest.mock import AsyncMock
+    bridge = FakeBridge()
+    bridge._call_action = AsyncMock(return_value={})
+    asyncio.run(send_reply(bridge, "10001", "[POKE:10001]", allowed_poke_users={"10001"}))
+    assert bridge.sent == []
+    bridge._call_action.assert_awaited_once()
+    bridge.cfg["qq_poke_enabled"] = False
+    bridge._call_action.reset_mock()
+    asyncio.run(send_reply(bridge, "10001", "[POKE:10001]", allowed_poke_users={"10001"}))
+    bridge._call_action.assert_not_called()

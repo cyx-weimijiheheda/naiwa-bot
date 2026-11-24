@@ -124,6 +124,7 @@ def _setting_description_map() -> dict[str, str]:
 def _setting_category(key: str) -> str:
     groups = (
         ("群聊", ("group_",)),
+        ("QQ 互动", ("qq_poke_", "qq_reply_")),
         ("连接与权限", ("onebot_", "self_id", "full_access_", "web_enabled", "web_host", "web_port", "web_token", "web_local")),
         ("模型与推理", ("api_", "model", "chat_", "task_", "search_", "request_timeout", "fallback_")),
         ("目录与文件", ("data_dir", "workdir", "memory_db", "state_db_file", "sessions_file", "log_", "_file", "_dir", "_path")),
@@ -172,6 +173,8 @@ def _validate_setting_value(key: str, value: Any) -> Any:
             raise ValueError(f"{key} 数组过长")
     elif isinstance(default, dict) and not isinstance(value, dict):
         raise ValueError(f"{key} 必须是 JSON 对象")
+    if key in {"qq_poke_reply_cooldown_seconds", "qq_poke_cooldown_seconds"} and value < 0:
+        raise ValueError(f"{key} 不能小于 0")
     if key == "group_reply_trigger_level" and not 0 <= value <= 100:
         raise ValueError("group_reply_trigger_level 必须在 0–100 之间")
     if key == "group_rate_limit_per_min" and value < 0:

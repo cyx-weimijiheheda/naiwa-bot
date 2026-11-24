@@ -12,6 +12,7 @@ from typing import Any
 from forward_utils import send_forward
 from message_utils import chunk_reply, extract_media_markers, split_persona_reply, strip_internal_metadata
 from targets import is_group
+from qq_interactions import extract_actions, message_id, send_poke, send_quoted_text
 
 
 async def send_reply(
@@ -21,8 +22,17 @@ async def send_reply(
     *,
     persona_mode: bool = False,
     task_mode: bool = False,
+    allowed_reply_ids: set[str] | None = None,
+    allowed_poke_users: set[str] | None = None,
 ) -> None:
-    reply, media_markers = extract_media_markers(strip_internal_metadata(reply))
+    reply, actions = extract_actions(strip_internal_metadata(reply))
+    reply_id = next((value for kind, value in actions if kind == "REPLY"
+                     and message_id(value) and value in (allowed_reply_ids or set())), "")
+    if not bridge.cfg.get("qq_reply_enabled", True):
+        reply_id = ""
+    poke_user = next((value for kind, value in actions if kind == "POKE"
+                      and value.isdigit() and value in (allowed_poke_users or set())), "")
+    reply, media_markers = extract_media_markers(reply)
     if persona_mode and not task_mode:
         segments = split_persona_reply(
             reply,
@@ -39,7 +49,7 @@ async def send_reply(
     forward_allowed = not is_group(user_id) or bool(
         bridge.cfg.get("group_forward_enabled", True)
     )
-    if not media_markers and len(segments) >= threshold and forward_allowed:
+    if not media_markers and not reply_id and not poke_user and len(segments) >= threshold and forward_allowed:
         sender_name = str(
             bridge.cfg.get("persona_name") or bridge.cfg.get("forward_sender_name") or "AI 助手"
         )
@@ -54,8 +64,10 @@ async def send_reply(
             logging.info("长回复已使用合并转发：%s", user_id)
             return
 
-    for segment in segments:
-        await bridge._send_private(user_id, segment)
+    for index, segment in enumerate(segments):
+        quoted = bool(index == 0 and reply_id) and await send_quoted_text(bridge, user_id, reply_id, segment)
+        if not quoted:
+            await bridge._send_private(user_id, segment)
         await asyncio.sleep(delay)
 
     voice_sent = 0
@@ -80,3 +92,6 @@ async def send_reply(
         except Exception as exc:
             await bridge._send_private(user_id, f"发送失败：{exc}")
             await asyncio.sleep(delay)
+
+    if poke_user:
+        await send_poke(bridge, user_id, poke_user)

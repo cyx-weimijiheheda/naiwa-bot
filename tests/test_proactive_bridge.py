@@ -1543,3 +1543,18 @@ def test_timetable_native_failure_falls_back_to_local_ocr(monkeypatch):
             assert any("识别结果" in s.get("params", {}).get("message", "") for s in bridge.ws.sent)
 
     asyncio.run(scenario())
+
+
+def test_poke_does_not_answer_pending_confirmation_or_resume_task(monkeypatch):
+    async def scenario():
+        with tempfile.TemporaryDirectory() as tmp:
+            bridge, store = make_bridge(tmp)
+            pending = {"id": "waiting", "kind": "task_stage", "status": "waiting", "thread_id": "task-1", "question": "继续吗"}
+            bridge.pending_path.write_text(json.dumps(pending), encoding="utf-8")
+            monkeypatch.setattr(bridge, "_wait_and_process", lambda *a: asyncio.sleep(0))
+            await bridge._on_event({"post_type": "notice", "notice_type": "notify", "sub_type": "poke",
+                                    "self_id": 9000, "user_id": 10001, "sender_id": 10001, "target_id": 9000})
+            assert json.loads(bridge.pending_path.read_text())["status"] == "waiting"
+            assert bridge.buffers["10001"].poke_only
+            await bridge.buffer_tasks["10001"]
+    asyncio.run(scenario())

@@ -30,6 +30,7 @@ from message_utils import (
 )
 from pdf_utils import extract_pdf_text
 from reply_sender import send_reply
+from qq_interactions import interaction_context
 from timetable import format_preview, load_timetable, parse_csv, parse_xlsx, save_timetable
 from trace_log import estimate_tokens
 from trace_log import trace as _trace
@@ -491,7 +492,7 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
     text = buf.compose()
     # 命令检测必须看原始文本：compose() 在群聊里会给每条加「发言人：」前缀
     raw_text = "\n".join(buf.texts).strip()
-    if not raw_text and not (buf.images or buf.videos or buf.files):
+    if not raw_text and not (buf.images or buf.videos or buf.files or getattr(buf, "reference_contexts", [])):
         return
 
     # 群里发命令不执行，只回一句提示（group_command_hint 置空则静默忽略）
@@ -603,6 +604,9 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
         except Exception:
             logging.warning("读取群聊背景失败：%s", buf.group_id, exc_info=True)
 
+    qq_context, allowed_reply_ids, allowed_poke_users = interaction_context(bridge, session_key, buf)
+    prompt += qq_context
+
     # 每个群共用一个长期线程，让不同成员通过 @ 触发的发言进入同一群上下文。
     # 成员资料仍单独记录；本轮回复对象由 buf.sender_id / sender_name 明确告诉模型。
     context_key = session_key
@@ -653,7 +657,8 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
         await bridge._send_private_segments(
             session_key, [{"type": "at", "data": {"qq": str(buf.sender_id)}}]
         )
-    await send_reply(bridge, session_key, reply, persona_mode=True, task_mode=False)
+    await send_reply(bridge, session_key, reply, persona_mode=True, task_mode=False,
+                     allowed_reply_ids=allowed_reply_ids, allowed_poke_users=allowed_poke_users)
 
 
 async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
@@ -662,7 +667,8 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
         return
     with bridge.store.batch():
         text = buf.compose()
-        if bridge._pending_task_stage_waiting():
+        poke_only = bool(getattr(buf, "poke_only", False))
+        if bridge._pending_task_stage_waiting() and not poke_only:
             await bridge._send_private(user_id, "……任务阶段等待确认中，先回‘继续’或‘停止’。")
             return
         persona_mode = bool(bridge.cfg.get("persona_enabled", True))
@@ -675,7 +681,7 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
         if cmd_match is not None:
             await cmd_match.handler(bridge, user_id, cmd_match.args_str)
             return
-        if user_id in bridge.timetable_mode_users:
+        if user_id in bridge.timetable_mode_users and not poke_only:
             if buf.images or buf.files:
                 await ingest_timetable(bridge, user_id, buf)
                 return
@@ -716,7 +722,10 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
             or bool(buf.mfaces)
         )
         follow = bridge.store.get_task_follow(user_id)
-        if raw_has_media and not text.strip():
+        if poke_only:
+            task_mode = False
+            reason = "poke"
+        elif raw_has_media and not text.strip():
             task_mode = False
             reason = "image_only"
         else:
@@ -861,6 +870,8 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
             )
             thread_id = bridge.store.get_thread(user_id)
         prompt += _local_knowledge_context(bridge, text)
+        qq_context, allowed_reply_ids, allowed_poke_users = interaction_context(bridge, user_id, buf)
+        prompt += qq_context
         try:
             reply, new_thread_id = await run_with_policy(
                 bridge,
@@ -921,6 +932,7 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                         "\n本次不要调用任何工具或联网搜索；"
                         "如果图片信息不足，直接告诉用户需要重新发送图片。\n"
                     )
+                fallback_prompt += qq_context
                 logging.warning(
                     "Codex 主模型无响应，回退本地视觉 + %s：%s",
                     fallback_model,
@@ -985,6 +997,7 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
             reply,
             persona_mode=persona_mode,
             task_mode=task_mode,
+            allowed_reply_ids=allowed_reply_ids, allowed_poke_users=allowed_poke_users,
         )
 
 

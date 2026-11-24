@@ -271,3 +271,13 @@ def test_group_and_private_coexist():
     )
     assert len(group) == 1
     assert len(private) == 1
+
+
+def test_quoting_bot_with_inline_original_triggers_without_at():
+    event = _group_event([
+        {"type": "reply", "data": {"qq": BOT_QQ, "message": [{"type": "text", "data": {"text": "上一条奶娃发言"}}]}},
+        {"type": "text", "data": {"text": "这个怎么说"}},
+    ])
+    group, private = run_flow([event])
+    assert len(group) == 1
+    assert private == []

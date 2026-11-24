@@ -652,3 +652,31 @@ def test_log_incremental_after_clear_does_not_duplicate(tmp_path):
     # 文件已重置，后端必须走「重新加载」而不是增量
     assert again["rotated"] is True
     assert again["lines"] == ["c"]
+
+
+def test_qq_interaction_settings_are_grouped_and_hot_reloadable(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text("{}", encoding="utf-8")
+    panel, bridge = make_panel(tmp_path, _config_path=str(path))
+    client = TestClient(panel.app)
+    settings = client.get("/api/settings", headers=authed(None)).json()
+    entries = {entry["key"]: entry for entry in settings["entries"]}
+    values = {
+        "qq_poke_enabled": True, "qq_poke_reply_enabled": False,
+        "qq_poke_reply_cooldown_seconds": 90, "qq_poke_cooldown_seconds": 15,
+        "qq_reply_read_enabled": True, "qq_reply_enabled": False,
+    }
+    for key in values:
+        assert entries[key]["category"] == "QQ 互动"
+        assert not entries[key]["restart_required"]
+        assert entries[key]["description"]
+    response = client.post("/api/settings", headers=authed(None), json={"values": values})
+    assert response.status_code == 200
+    assert response.json()["restart_required"] == []
+    assert all(bridge.cfg[key] == value for key, value in values.items())
+
+
+def test_poke_cooldown_cannot_be_negative(tmp_path):
+    panel, _ = make_panel(tmp_path, _config_path=str(tmp_path / "config.json"))
+    response = TestClient(panel.app).post("/api/settings", headers=authed(None), json={"values": {"qq_poke_cooldown_seconds": -1}})
+    assert response.status_code == 400

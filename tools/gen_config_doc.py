@@ -186,6 +186,12 @@ GROUPS: list[tuple[str, str, list[str]]] = [
         ],
     ),
     (
+        "QQ 互动",
+        "戳一戳与消息引用；可在 Web 面板保存后热更新。",
+        ["qq_poke_enabled", "qq_poke_reply_enabled", "qq_poke_reply_cooldown_seconds",
+         "qq_poke_cooldown_seconds", "qq_reply_read_enabled", "qq_reply_enabled"],
+    ),
+    (
         "回复发送",
         "长回复怎么拆、怎么合并转发。",
         [
@@ -249,6 +255,12 @@ DESCRIPTIONS: dict[str, str] = {
     "tools_enabled": "助手工具总开关；关掉后它只能聊天",
     "shell_enabled": "允许执行命令（限制在 `workdir` 内）",
     "file_tools_enabled": "允许读写文件（限制在 `workdir` 内）",
+    "qq_poke_enabled": "戳一戳总开关：接收和主动发送；仍遵守私聊/群白名单",
+    "qq_poke_reply_enabled": "被戳到机器人时是否唤醒模型；别人互戳与机器人自己发起的戳不触发",
+    "qq_poke_reply_cooldown_seconds": "同会话同成员的戳戳回应冷却秒数；0 = 不冷却",
+    "qq_poke_cooldown_seconds": "同会话同目标的主动戳人冷却秒数；每轮最多一次",
+    "qq_reply_read_enabled": "读取收到的引用原文/媒体；不可用时明确告诉模型，不猜原文",
+    "qq_reply_enabled": "允许模型引用当前会话已知消息；分段回复只引用首段，失败回退普通文字",
     "web_search_enabled": "允许联网搜索",
     "web_search_max_calls": "每次模型调用最多发起的联网搜索次数，三个搜索工具共享预算；0 = 不发起",
     "web_search_cache_seconds": "同账号相同查询结果的进程内缓存秒数；0 = 不缓存；不同账号不共享结果",

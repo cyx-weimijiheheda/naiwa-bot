@@ -8,6 +8,33 @@ from pathlib import Path
 from typing import Any
 
 
+def message_segments(message: Any) -> list[dict[str, Any]]:
+    """接受 OneBot 数组消息与 CQ 字符串；先分段再解码，避免把转义文本当动作。"""
+    if isinstance(message, dict):
+        return [message]
+    if isinstance(message, list):
+        return [part for part in message if isinstance(part, dict)]
+    if not isinstance(message, str):
+        return []
+    def decode(value: str) -> str:
+        return value.replace("&#91;", "[").replace("&#93;", "]").replace("&#44;", ",").replace("&amp;", "&")
+    parts = []
+    start = 0
+    for match in re.finditer(r"\[CQ:([a-zA-Z_]+)((?:,[^\]]*)?)\]", message):
+        if match.start() > start:
+            parts.append({"type": "text", "data": {"text": decode(message[start:match.start()])}})
+        data = {}
+        for item in match.group(2).lstrip(",").split(","):
+            if "=" in item:
+                key, value = item.split("=", 1)
+                data[key] = decode(value)
+        parts.append({"type": match.group(1), "data": data})
+        start = match.end()
+    if start < len(message):
+        parts.append({"type": "text", "data": {"text": decode(message[start:])}})
+    return parts
+
+
 def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
     """解析 OneBot 消息段，私聊与群聊共用。
 
@@ -21,13 +48,18 @@ def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
     files: list[dict[str, str]] = []
     faces: list[dict[str, str]] = []
     mfaces: list[dict[str, str]] = []
+    replies: list[dict[str, Any]] = []
     mentioned_bot = False
     at_all = False
-    for seg in event.get("message", []) or []:
+    for seg in message_segments(event.get("message", [])):
         data = seg.get("data", {}) or {}
+        if not isinstance(data, dict):
+            continue
         seg_type = seg.get("type")
         if seg_type == "text":
             text_parts.append(str(data.get("text", "")))
+        elif seg_type == "reply":
+            replies.append({key: data[key] for key in ("id", "qq", "message", "time", "seq") if key in data})
         elif seg_type == "at":
             target = str(data.get("qq", "") or "")
             if target == "all":
@@ -80,6 +112,7 @@ def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
         "mfaces": mfaces,
         "mentioned_bot": mentioned_bot,
         "at_all": at_all,
+        "replies": replies,
     }
 
 
