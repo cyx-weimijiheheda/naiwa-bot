@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
+import time
 import logging
 from typing import Any
 
@@ -176,16 +178,34 @@ async def proactive_tick(bridge: Any, now: dt.datetime | None = None) -> None:
     prefetch_trending(bridge.cfg)
     classes = load_timetable(bridge.timetable_path)
     for user_id in bridge.cfg["full_access_qq"]:
-        if user_id in bridge.busy_users:
-            logging.info("主动调度检查：%s 忙碌，跳过", user_id)
-            continue
-        if user_id in bridge.buffers:
-            logging.info("主动调度检查：%s 有待处理缓冲，跳过", user_id)
-            continue
+        # 只暂缓此账号的主动开口，不阻塞其他账号的 QQ 消息处理。
         buffer_task = bridge.buffer_tasks.get(user_id)
-        if buffer_task is not None and not buffer_task.done():
-            logging.info("主动调度检查：%s 消息任务处理中，跳过", user_id)
+        buf = bridge.buffers.get(user_id)
+        if buf is not None and (buffer_task is None or buffer_task.done()):
+            bridge.buffer_tasks[user_id] = asyncio.create_task(
+                bridge._wait_and_process(user_id, buf)
+            )
+            logging.warning("恢复消息队列：私聊账号 %s 的缓冲未被调度，已重新安排处理", user_id)
+            buffer_task = bridge.buffer_tasks[user_id]
+        reason = ""
+        if user_id in bridge.busy_users:
+            reason = "正在生成回复或执行任务"
+        elif buf is not None:
+            reason = "正在合并新消息，等待本账号缓冲处理"
+        elif buffer_task is not None and not buffer_task.done():
+            reason = "本账号消息处理中（可能正在下载媒体、识别图片或等待模型）"
+        pauses = getattr(bridge, "_proactive_pause_logs", None)
+        if pauses is None:
+            pauses = bridge._proactive_pause_logs = {}
+        if reason:
+            last_reason, last_ts = pauses.get(user_id, ("", 0))
+            stamp = time.monotonic()
+            if reason != last_reason or stamp - last_ts >= 300:
+                logging.info("暂缓主动消息：私聊账号 %s，%s；不影响正常收发，状态不变时 5 分钟内不重复提示", user_id, reason)
+                pauses[user_id] = (reason, stamp)
             continue
+        if pauses.pop(user_id, None) is not None:
+            logging.info("主动消息调度恢复：私聊账号 %s 的消息队列已空闲", user_id)
         if not bridge.store.is_persona(user_id):
             continue
         state = prepare_state(bridge.store.get_proactive_state(user_id), now)

@@ -333,3 +333,30 @@ def test_force_stream_uses_streaming_run(tmp_path, monkeypatch):
     assert content == "流式回复"
     assert called["session_id"] == "t-1"
     assert agent.calls == []  # 未走普通 arun
+
+
+def test_search_tools_share_run_budget_and_reset_after_run(tmp_path, monkeypatch):
+    from search_control import SEARCH_TURN
+    import trending
+    import cn_search
+
+    client = make_client(tmp_path, monkeypatch, web_search_max_calls=1)
+    calls = []
+    monkeypatch.setattr(trending, "run_search_from_cfg", lambda *a, **kw: calls.append("web") or {"text": "公开资料", "citations": []})
+    monkeypatch.setattr(cn_search, "search_domestic", lambda *a, **kw: calls.append("cn") or "国内资料")
+    web = client._build_grok_search_tool()
+    domestic = client._build_cn_search_tool()
+
+    class SearchAgent(FakeAgent):
+        async def arun(self, prompt, **kwargs):
+            assert SEARCH_TURN.get() is not None
+            assert "公开资料" in await web.entrypoint("同一问题")
+            # Same query across backends reuses the first result.
+            assert "公开资料" in await domestic.entrypoint("同一问题")
+            assert "已达上限" in await domestic.entrypoint("不同问题")
+            return FakeRunOutput()
+
+    monkeypatch.setattr(client, "_get_agent", lambda *a, **kw: SearchAgent())
+    asyncio.run(client.run("查资料", user_id="alice"))
+    assert SEARCH_TURN.get() is None
+    assert calls == ["web"]

@@ -56,6 +56,7 @@ GROUPS: list[tuple[str, str, list[str]]] = [
         "助手能用哪些能力，以及它记不记得住事。",
         [
             "tools_enabled", "shell_enabled", "file_tools_enabled", "web_search_enabled",
+            "web_search_max_calls", "web_search_cache_seconds", "web_search_timeout_seconds", "tool_call_limit",
             "knowledge_tool_enabled", "skills_tool_enabled", "github_token",
             "memory_enabled", "memory_auto_update", "memory_in_chat", "history_turns", "group_history_turns",
             "memory_effort", "memory_timeout",
@@ -249,6 +250,10 @@ DESCRIPTIONS: dict[str, str] = {
     "shell_enabled": "允许执行命令（限制在 `workdir` 内）",
     "file_tools_enabled": "允许读写文件（限制在 `workdir` 内）",
     "web_search_enabled": "允许联网搜索",
+    "web_search_max_calls": "每次模型调用最多发起的联网搜索次数，三个搜索工具共享预算；0 = 不发起",
+    "web_search_cache_seconds": "同账号相同查询结果的进程内缓存秒数；0 = 不缓存；不同账号不共享结果",
+    "web_search_timeout_seconds": "外部搜索脚本/国内搜索的超时秒数",
+    "tool_call_limit": "每次模型调用的工具调用总上限，防止模型反复调用工具空转",
     "knowledge_tool_enabled": "允许助手检索本地知识库（`/知识库 重建` 建立的索引）",
     "skills_tool_enabled": "允许助手调用 `skills/` 下的外部技能",
     "github_token": "可选：GitHub 技能用的 token，填了能提高 API 限额",

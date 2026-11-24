@@ -79,6 +79,10 @@ DEFAULTS: dict[str, Any] = {
     "shell_enabled": True,  # 允许执行命令（限制在 workdir 内）
     "file_tools_enabled": True,  # 允许读写文件（限制在 workdir 内）
     "web_search_enabled": True,  # 允许联网搜索
+    "web_search_max_calls": 2,  # 每次模型调用最多发起几次联网搜索；0 = 不发起
+    "web_search_cache_seconds": 300,  # 同账号相同查询结果的进程内缓存秒数；0 = 不缓存
+    "web_search_timeout_seconds": 25,  # 外部搜索脚本/国内搜索的超时秒数
+    "tool_call_limit": 12,  # 每次模型调用的工具调用总上限，防止反复调用空转
     "memory_enabled": True,  # 长期记忆
     "memory_auto_update": True,  # 每次对话后自动沉淀记忆
     "memory_in_chat": True,  # 把记忆注入上下文

@@ -95,6 +95,10 @@
 | `shell_enabled` | `true` | 允许执行命令（限制在 `workdir` 内） |
 | `file_tools_enabled` | `true` | 允许读写文件（限制在 `workdir` 内） |
 | `web_search_enabled` | `true` | 允许联网搜索 |
+| `web_search_max_calls` | `2` | 每次模型调用最多发起的联网搜索次数；三个搜索工具共享，0 = 不发起 |
+| `web_search_cache_seconds` | `300` | 同账号相同查询的进程内缓存秒数；0 = 不缓存，不跨账号共享 |
+| `web_search_timeout_seconds` | `25` | 外部搜索脚本/国内搜索的超时秒数 |
+| `tool_call_limit` | `12` | 每次模型调用的全部工具调用上限，避免空转；复杂任务可适当提高 |
 | `knowledge_tool_enabled` | `true` | 允许助手检索本地知识库（`/知识库 重建` 建立的索引） |
 | `skills_tool_enabled` | `true` | 允许助手调用 `skills/` 下的外部技能 |
 | `github_token` | `""` | 可选：GitHub 技能用的 token，填了能提高 API 限额 |

@@ -61,7 +61,7 @@ def test_root_serves_page_without_token(tmp_path):
     client = TestClient(panel.app)
     r = client.get("/")
     assert r.status_code == 200
-    assert "QQ AI 助手" in r.text
+    assert "奶娃 Bot" in r.text
 
 
 def test_requires_token(tmp_path):

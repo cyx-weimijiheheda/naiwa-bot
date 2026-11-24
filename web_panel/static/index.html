@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QQ AI 助手 · 工作台</title>
+<title>奶娃 Bot · 工作台</title>
 <style>
   /* 调色板来自主题本身：日志级别色阶即全局状态色系。
      DEBUG/INFO/WARNING/ERROR/CRITICAL 各占一档，贯穿状态条、行色条与日志正文。 */
@@ -434,6 +434,68 @@
     .logline .tag { min-width: 0; margin-right: 4px; }
     .logline .body-toggle { margin-left: 4px; padding: 0 5px; font-size: 11px; }
   }
+  /* 手机是一块随手查看奶娃状态的控制台：优先保留内容与触摸操作空间。 */
+  html { height: 100%; }
+  body { height: 100dvh; overflow: hidden; }
+  .panel, .toolbar, .addbar, .auth, .scopebar { min-width: 0; }
+  input, select, textarea { max-width: 100%; }
+  .logline .txt { min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 720px) {
+    .topbar { padding: max(10px, env(safe-area-inset-top)) 12px 8px; gap: 8px 12px; flex: none; }
+    .brand { flex: 1; }
+    .brand h1 { font-size: 16px; }
+    .statusrail { flex: 1 0 100%; width: 100%; order: 3; gap: 14px; padding-bottom: 2px; }
+    .auth { max-width: 100%; flex-wrap: wrap; }
+    .auth input { width: 150px; min-width: 0; }
+    .scopebar { padding: 8px 12px; gap: 8px; flex-wrap: wrap; flex: none; }
+    .scopebar select { flex: 1; width: 0; min-width: 100px; }
+    .scopebar .hint { flex-basis: 100%; overflow-wrap: anywhere; }
+    .tabs { padding: 0 4px; scrollbar-width: thin; }
+    .tabs button { min-height: 44px; padding: 10px 13px; font-size: 14px; }
+    .panel { padding: 10px 10px max(10px, env(safe-area-inset-bottom)); gap: 10px; }
+    .btn, select, input:not([type=checkbox]) { min-height: 40px; }
+    input, select, textarea { font-size: 16px; }
+    .toolbar { gap: 6px; }
+    .toolbar .grow { min-width: 140px; }
+    .toolbar .meta { flex-basis: 100%; margin-left: 0; overflow-wrap: anywhere; }
+    #panel-logs .toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #logLevel, #logQuery { grid-column: span 2; width: 100%; min-width: 0; }
+    #panel-logs .toolbar .btn { padding: 7px 3px; font-size: 12px; }
+    #logMeta { grid-column: 1 / -1; }
+    .row { flex-wrap: wrap; gap: 6px 8px; padding: 10px 8px 10px 0; }
+    .row .body { flex-basis: calc(100% - 50px); }
+    .row .acts { flex-basis: 100%; padding-left: 42px; flex-wrap: wrap; }
+    .row .acts .btn { flex: 1; min-width: 60px; }
+    .row .sub { overflow-wrap: anywhere; }
+    .addbar { flex-wrap: wrap; }
+    .addbar input, .addbar textarea { min-width: 0; flex: 1 1 180px; }
+    .addbar .btn { flex: 1 1 auto; }
+    .ctx-group { flex-wrap: wrap; gap: 6px; padding: 8px; }
+    .ctx-group .sub { overflow-wrap: anywhere; min-width: 0; }
+    .ctxview { max-height: 48%; min-height: 120px; padding: 8px; }
+    #ctxTitle { overflow-wrap: anywhere; min-width: 0; flex: 1; }
+    .setting-row { padding: 10px; }
+    .setting-control input:not([type=checkbox]), .setting-control textarea { font-size: 16px; }
+    .bubble { max-width: 94%; padding: 9px 11px; }
+    #chatInput { flex-basis: 100%; width: 100%; resize: vertical; max-height: 25dvh; }
+    .logview { font-size: 11px; }
+    .logline .ts { flex: 0 0 62px; overflow: hidden; white-space: nowrap; font-size: 0; }
+    .logline .ts::before { content: attr(data-short); font-size: 11px; }
+    .logline .txt { flex-wrap: wrap; }
+    .logline .body { min-width: 0; overflow-wrap: anywhere; }
+    .logline .body-toggle { min-height: 34px; margin: 3px 0; padding: 4px 8px; }
+    .logline .body-text { max-width: 100%; font-size: 12px; }
+    .modal-mask { padding: 10px; }
+    .modal { max-height: 88dvh; }
+    .modal-head { padding: 10px; }
+    .modal-body { padding: 10px; }
+    .detail-line { flex-wrap: wrap; gap: 3px; }
+    .detail-line b { width: 100%; }
+    #toast { bottom: max(12px, env(safe-area-inset-bottom)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
 </style>
 </head>
 <body>
@@ -441,7 +503,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="pulse" id="wsDot"></span>
-    <h1>QQ AI 助手 <span>· 工作台</span></h1>
+    <h1>奶娃 Bot <span>· 工作台</span></h1>
   </div>
   <div class="statusrail" id="statusRail"></div>
   <div class="auth">
@@ -757,11 +819,6 @@ function attachLogBody(parent, lines) {
   const text = lines.join("\n").replace(/\n+$/, "");
   if (!text) return;
   const count = text.split("\n").length;
-  if (count === 1 && text.length <= 120) {
-    /* 单行短正文直接内联，不占按钮 */
-    parent.append(logSpan("body-inline", "「" + text + "」"));
-    return;
-  }
   const btn = document.createElement("button");
   btn.className = "body-toggle";
   btn.textContent = "展开正文 · " + count + " 行 / " + estTok(text) + " tok";
@@ -769,8 +826,10 @@ function attachLogBody(parent, lines) {
   box.className = "body-text";
   box.hidden = true;
   box.textContent = text;
+  btn.setAttribute("aria-expanded", "false");
   btn.addEventListener("click", () => {
     box.hidden = !box.hidden;
+    btn.setAttribute("aria-expanded", String(!box.hidden));
     btn.textContent = box.hidden ? "展开正文 · " + count + " 行 / " + estTok(text) + " tok" : "收起正文";
   });
   parent.append(btn, box);
@@ -784,7 +843,10 @@ function renderLogHead(line) {
     return { frag, tag: "" };
   }
   const [, ts, lvl, mod, rest] = m;
-  frag.append(logSpan("ts", ts.slice(11) + " "));
+  const timeEl = logSpan("ts", ts.slice(11) + " ");
+  timeEl.dataset.short = ts.slice(11, 19);
+  timeEl.title = ts;
+  frag.append(timeEl);
   const lvlEl = logSpan("lvl", lvl);
   lvlEl.title = lvl;
   frag.append(lvlEl);
@@ -802,6 +864,13 @@ function renderLogHead(line) {
     body = body.slice(t[0].length);
   }
   let legacyBody = null;
+  if (["send", "reply", "recv"].includes(tag)) {
+    const inline = body.match(/^(.*?(?:收到[：:]|正文[：:]|内容[：:]))\s*(.+)$/);
+    if (inline) {
+      body = inline[1];
+      legacyBody = inline[2];
+    }
+  }
   const bm = body.match(LOG_BODY_RE);
   if (bm) {
     body = body.slice(0, bm.index);

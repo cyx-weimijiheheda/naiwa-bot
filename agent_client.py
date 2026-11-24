@@ -29,6 +29,7 @@ from agno.memory import MemoryManager
 from agno.models.openai import OpenAIChat
 
 from message_utils import persona_system_prompt
+from search_control import SEARCH_TURN, SearchControl, SearchTurn
 from trace_log import estimate_tokens
 from trace_log import trace as _trace
 from vision_client import BROWSER_UA
@@ -108,6 +109,7 @@ class _PathRewriteClient(httpx.AsyncClient):
 
 TOOL_SAFETY_INSTRUCTIONS = (
     "工具使用铁律：\n"
+    "联网搜索受每轮预算限制，已有资料足够就停止；不要为闲聊不断改写关键词重搜。\n"
     "1. 所有文件读写和命令执行都必须限制在工作目录内，"
     "禁止读写工作目录之外的任何路径，禁止读取 ~/.ssh、钥匙串、凭据文件等敏感信息。\n"
     "2. 禁止执行关机、重启、kill、sudo、rm -rf 等危险或系统级命令；"
@@ -201,6 +203,7 @@ class AgentClient:
         )
         self._agents: dict[tuple[str, str, float, bool, bool], Agent] = {}
         self._memory_manager: MemoryManager | None = None
+        self._search_control = SearchControl(cfg)
 
     # ---- 会话头：x-opencode-session（每个会话一个稳定 ID） ----
 
@@ -424,14 +427,14 @@ class AgentClient:
 
             from trending import format_trending_context, run_search_from_cfg
 
-            def web_search(query: str, image_search: bool = False) -> str:
-                try:
+            async def web_search(query: str, image_search: bool = False) -> str:
+                def fetch() -> str:
                     data = run_search_from_cfg(
-                        self.cfg, query, image_search=bool(image_search)
+                        self.cfg, query, image_search=bool(image_search),
+                        timeout=float(self.cfg.get("web_search_timeout_seconds", 25)),
                     )
                     return format_trending_context(data, include_images=bool(image_search))
-                except Exception as exc:
-                    return f"搜索失败：{exc}"
+                return await self._search_control.execute(query, "images" if image_search else "text", fetch)
 
             return Function(
                 name="web_search",
@@ -469,9 +472,9 @@ class AgentClient:
             from image_utils import download_images
             from trending import format_trending_context, run_search_from_cfg
 
-            def image_search(query: str) -> str:
-                try:
-                    data = run_search_from_cfg(self.cfg, query, image_search=True)
+            async def image_search(query: str) -> str:
+                def fetch() -> str:
+                    data = run_search_from_cfg(self.cfg, query, image_search=True, timeout=float(self.cfg.get("web_search_timeout_seconds", 25)))
                     image_urls = data.get("image_urls") or []
                     dest_dir = Path(self.cfg.get("workdir", Path(__file__).parent.parent)) / "tmp" / "grok_images"
                     local_images = download_images(image_urls, dest_dir, 3, 20)
@@ -486,8 +489,7 @@ class AgentClient:
                             + "\n".join(f"- {path}" for path in local_images)
                         )
                     return format_trending_context(data, include_images=True)
-                except Exception as exc:
-                    return f"图片搜索失败：{exc}"
+                return await self._search_control.execute(query, "image-download", fetch)
 
             return Function(
                 name="image_search",
@@ -519,11 +521,12 @@ class AgentClient:
 
             from cn_search import search_domestic
 
-            def cn_web_search(query: str) -> str:
-                try:
-                    return search_domestic(query)
-                except Exception as exc:
-                    return f"国内直连搜索失败：{exc}"
+            async def cn_web_search(query: str) -> str:
+                return await self._search_control.execute(
+                    query, "text", lambda: search_domestic(
+                        query, timeout=float(self.cfg.get("web_search_timeout_seconds", 25))
+                    ),
+                )
 
             return Function(
                 name="cn_web_search",
@@ -700,6 +703,7 @@ class AgentClient:
                     else ""
                 )
             ),
+            tool_call_limit=max(1, int(self.cfg.get("tool_call_limit", 12))),
             markdown=False,
         )
         self._agents[key] = agent
@@ -755,6 +759,10 @@ class AgentClient:
             estimate_tokens(prompt or ""),
             len(image_paths or []),
         )
+        search_token = SEARCH_TURN.set(SearchTurn(
+            scope=user_id or session_id,
+            limit=max(0, int(self.cfg.get("web_search_max_calls", 2))),
+        ))
         try:
             if self._force_stream:
                 run_output = await asyncio.wait_for(
@@ -780,6 +788,9 @@ class AgentClient:
             ) from exc
         except Exception as exc:
             raise AgentError(f"模型处理失败：{exc}", thread_id=session_id) from exc
+
+        finally:
+            SEARCH_TURN.reset(search_token)
 
         try:
             content = run_output.get_content_as_string() or ""

@@ -453,17 +453,29 @@ class Bridge:
 
     async def _wait_and_process(self, user_id: str, buf: MessageBuffer) -> None:
         loop = asyncio.get_running_loop()
-        while buf.deadline is not None:
-            remaining = buf.deadline - loop.time()
-            if remaining <= 0:
-                break
-            await asyncio.sleep(remaining)
-        self.buffers.pop(user_id, None)
+        current = asyncio.current_task()
         try:
-            await self._process_buffer(user_id, buf)
-        except Exception:
-            logging.exception("处理 QQ 消息失败")
-            await self._send_private(user_id, "处理消息时出错了，稍后再试。")
+            while buf.deadline is not None:
+                remaining = buf.deadline - loop.time()
+                if remaining <= 0:
+                    break
+                await asyncio.sleep(remaining)
+            if self.buffers.get(user_id) is buf:
+                self.buffers.pop(user_id, None)
+            try:
+                await self._process_buffer(user_id, buf)
+            except Exception:
+                logging.exception("处理 QQ 消息失败")
+                await self._send_private(user_id, "处理消息时出错了，稍后再试。")
+        finally:
+            if self.buffer_tasks.get(user_id) is current:
+                self.buffer_tasks.pop(user_id, None)
+                pending = self.buffers.get(user_id)
+                if pending is not None and pending is not buf and not current.cancelling():
+                    self.buffer_tasks[user_id] = asyncio.create_task(
+                        self._wait_and_process(user_id, pending)
+                    )
+
 
     def _user_lock(self, user_id: str) -> asyncio.Lock:
         return self.user_locks.setdefault(user_id, asyncio.Lock())
