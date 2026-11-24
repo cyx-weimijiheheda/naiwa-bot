@@ -27,7 +27,7 @@ import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from calendar_todos import normalize_todo_text
 from config import DEFAULTS, _env_raw
@@ -89,6 +89,11 @@ class ContextClearIn(BaseModel):
 
 class ContextGroupClearIn(BaseModel):
     group_id: str
+
+
+class CacheCleanupIn(BaseModel):
+    categories: list[str] = Field(min_length=1)
+    older_than_hours: int = Field(default=24, ge=1, le=8760)
 
 
 class SettingsUpdateIn(BaseModel):
@@ -235,6 +240,7 @@ class WebPanel:
         self._scope_cache_ts = 0.0
         self._rebuild_lock = asyncio.Lock()
         self._settings_lock = asyncio.Lock()
+        self._cache_cleanup_lock = asyncio.Lock()
         self._register_routes()
 
     def _settings_file_path(self) -> Path:
@@ -1383,6 +1389,41 @@ class WebPanel:
                 for k, v in bridge.cfg.items()
                 if not any(s in k.lower() for s in sensitive_keys)
             }
+
+        @app.get("/api/cache", dependencies=[Depends(self._require_auth)])
+        async def api_cache(older_than_hours: int = 24) -> dict[str, Any]:
+            import cache_cleanup
+            try:
+                return await asyncio.to_thread(cache_cleanup.describe, bridge, older_than_hours)
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        @app.post("/api/cache/clear", dependencies=[Depends(self._require_auth)])
+        async def api_cache_clear(body: CacheCleanupIn) -> dict[str, Any]:
+            import cache_cleanup
+            categories = list(dict.fromkeys(body.categories))
+            if any(key not in cache_cleanup.CATEGORIES for key in categories):
+                raise HTTPException(status_code=400, detail="未知缓存类别")
+            async with self._cache_cleanup_lock:
+                if any(key != "search" for key in categories) and cache_cleanup.is_busy(bridge):
+                    raise HTTPException(status_code=409, detail="机器人正在处理消息或任务，请空闲后清理文件缓存")
+                # Validate every category before deleting any files.
+                for key in categories:
+                    _, reason = cache_cleanup.candidates(bridge, key, body.older_than_hours)
+                    if reason:
+                        raise HTTPException(status_code=400, detail=reason)
+                results = []
+                for key in categories:
+                    if key == "search":
+                        controller = getattr(getattr(bridge, "agent", None), "_search_control", None)
+                        count = len(controller.cache) if controller else 0
+                        if controller:
+                            controller.cache.clear()
+                        results.append({"key": key, "removed": count, "bytes": 0, "failed": 0})
+                    else:
+                        results.append(await asyncio.to_thread(cache_cleanup.clear_files, bridge, key, body.older_than_hours))
+                logging.info("Web 缓存清理完成：%s", ", ".join(f"{item['key']}={item['removed']}" for item in results))
+                return {"ok": True, "results": results, "message": f"已清理 {sum(item['removed'] for item in results)} 项缓存"}
 
         @app.get("/api/settings", dependencies=[Depends(self._require_auth)])
         async def api_settings() -> dict[str, Any]:

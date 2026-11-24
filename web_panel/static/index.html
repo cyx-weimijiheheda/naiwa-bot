@@ -238,6 +238,12 @@
   .settings-note { color: var(--fg-dim); font-size: 12px; padding: 8px 10px; border-left: 3px solid var(--lv-warning); background: var(--panel); }
   @media (max-width: 720px) { .setting-row { grid-template-columns: 1fr; gap: 7px; } }
 
+  .cache-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px 0; }
+  .cache-tools label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cache-age { width: 86px; }
+  .cache-note, .cache-stats { margin: 8px 12px; color: var(--fg-dim); font-size: 12px; overflow-wrap: anywhere; }
+  .cache-stats { color: var(--muted); }
+  .cache-row .setting-control { align-items: flex-start; }
   /* ── 日志 ─────────────────────────────────────────── */
   .logview {
     flex: 1; min-height: 0; min-width: 0; overflow: auto;
@@ -1634,6 +1640,74 @@ function settingRow(entry) {
   return row;
 }
 
+function cacheBytes(value) {
+  if (value < 1024) return value + " B";
+  if (value < 1024 * 1024) return (value / 1024).toFixed(1) + " KB";
+  return (value / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function cacheCleanupGroup(reopen) {
+  const group = document.createElement("details");
+  group.className = "settings-group";
+  group.dataset.category = "缓存清理";
+  group.open = reopen.has("缓存清理");
+  group.innerHTML = `<summary>缓存清理</summary>
+    <div class="cache-tools"><label>仅清理早于 <input type="number" class="cache-age" value="24" min="1" max="8760" aria-label="文件缓存保留小时数"> 小时的文件</label>
+    <button class="btn cache-refresh" type="button">刷新占用</button></div>
+    <p class="cache-note">聊天数据库、长期记忆、配置、待发送文件不在清理范围内。机器人正忙时暂缓文件清理；搜索缓存可单独清空。</p>
+    <div class="cache-stats" aria-live="polite"></div><div class="cache-rows"></div>`;
+  const age = group.querySelector(".cache-age");
+  const stats = group.querySelector(".cache-stats");
+  const rows = group.querySelector(".cache-rows");
+  let seq = 0;
+  async function refresh() {
+    const hours = Number(age.value);
+    for (const button of rows.querySelectorAll("button")) button.disabled = true;
+    if (!Number.isInteger(hours) || hours < 1 || hours > 8760) {
+      stats.textContent = "保留时间请输入 1–8760 之间的整数小时。";
+      return;
+    }
+    const request = ++seq;
+    stats.textContent = "正在统计缓存占用…";
+    try {
+      const data = await api("/api/cache?older_than_hours=" + hours);
+      if (request !== seq) return;
+      stats.textContent = data.busy ? "机器人正在处理消息：文件缓存空闲后可清理。" : "仅统计满足保留时间的可清理文件。";
+      rows.replaceChildren();
+      for (const entry of data.categories || []) {
+        const row = document.createElement("div");
+        row.className = "setting-row cache-row";
+        row.dataset.search = ("缓存 清理 垃圾 " + entry.label + " " + entry.description).toLowerCase();
+        const info = document.createElement("div");
+        const title = document.createElement("div"); title.className = "setting-key"; title.textContent = entry.label;
+        const description = document.createElement("div"); description.className = "setting-description";
+        description.textContent = entry.reason || entry.description;
+        info.append(title, description);
+        const control = document.createElement("div"); control.className = "setting-control";
+        const count = document.createElement("span"); count.textContent = entry.count + " 项 · " + cacheBytes(entry.bytes);
+        const button = document.createElement("button"); button.className = "btn danger"; button.type = "button";
+        button.textContent = "清理此类";
+        button.disabled = !entry.available || !entry.count || (data.busy && entry.key !== "search");
+        button.addEventListener("click", async () => {
+          if (!confirm("清理“" + entry.label + "”？" + (entry.key === "search" ? "将清空内存搜索缓存。" : "只删除早于 " + hours + " 小时的缓存文件，删除后不可恢复。"))) return;
+          button.disabled = true;
+          try {
+            const result = await api("/api/cache/clear", { method: "POST", body: { categories: [entry.key], older_than_hours: hours } });
+            const failed = (result.results || []).reduce((sum, item) => sum + (item.failed || 0), 0);
+            toast(result.message + (failed ? "，另有 " + failed + " 项无法删除" : ""), failed ? "bad" : "good");
+          } catch (error) { toast(error.message, "bad"); }
+          finally { refresh(); }
+        });
+        control.append(count, button); row.append(info, control); rows.append(row);
+      }
+    } catch (error) { if (request === seq) stats.textContent = "统计失败：" + error.message; }
+  }
+  group.querySelector(".cache-refresh").addEventListener("click", refresh);
+  age.addEventListener("change", refresh);
+  group.addEventListener("toggle", () => { if (group.open) refresh(); });
+  return group;
+}
+
 async function loadSettings(opts) {
   const options = opts || {};
   /* 默认全类型折叠；手动重载时把用户已展开的类别恢复回去 */
@@ -1656,6 +1730,7 @@ async function loadSettings(opts) {
       for (const entry of entries) group.append(settingRow(entry));
       root.append(group);
     }
+    root.append(cacheCleanupGroup(reopen));
     $("settingsMeta").textContent = state.settings.entries.length + " 项配置";
   } catch (err) {
     root.replaceChildren(emptyRow(err.message));
