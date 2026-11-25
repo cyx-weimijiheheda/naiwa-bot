@@ -71,12 +71,12 @@ def test_quote_uses_one_atomic_message_and_only_first_chunk():
     assert bridge._call_action.await_count == 1
 
 
-def test_invalid_actions_are_hidden_and_quote_failure_falls_back():
+def test_invalid_actions_are_hidden_and_quote_failure_does_not_resend():
     from unittest.mock import AsyncMock
     bridge = FakeBridge()
     bridge._call_action = AsyncMock(side_effect=RuntimeError("missing message"))
     asyncio.run(send_reply(bridge, "10001", "[REPLY:-12]\n正文\n[POKE:999]\n[TOPIC:x]", allowed_reply_ids={"-12"}, allowed_poke_users={"10001"}))
-    assert bridge.sent == [("10001", "正文")]
+    assert bridge.sent == []
     assert bridge._call_action.await_count == 1
     bridge.sent.clear()
     bridge._call_action.reset_mock()
@@ -96,3 +96,37 @@ def test_poke_only_reply_and_disabled_switch():
     bridge._call_action.reset_mock()
     asyncio.run(send_reply(bridge, "10001", "[POKE:10001]", allowed_poke_users={"10001"}))
     bridge._call_action.assert_not_called()
+
+
+def test_quote_delivered_then_error_or_timeout_does_not_send_plain_duplicate():
+    from unittest.mock import AsyncMock
+    for error in [TimeoutError(), RuntimeError("send group message rejected: result=241")]:
+        bridge = FakeBridge()
+        delivered = []
+        async def delivered_with_bad_receipt(action, params, timeout):
+            delivered.append(params["message"])
+            raise error
+        bridge._call_action = AsyncMock(side_effect=delivered_with_bad_receipt)
+        asyncio.run(send_reply(bridge, "g:20001", "[REPLY:-12]正文", allowed_reply_ids={"-12"}))
+        assert len(delivered) == 1
+        assert bridge.sent == []
+
+
+def test_quote_acknowledged_but_local_record_failed_does_not_resend():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, Mock
+    bridge = FakeBridge()
+    bridge._call_action = AsyncMock(return_value={"message_id": 99})
+    bridge.store = SimpleNamespace(mark_activity=Mock(side_effect=OSError("disk full")))
+    asyncio.run(send_reply(bridge, "10001", "[REPLY:-12]正文", allowed_reply_ids={"-12"}))
+    assert bridge._call_action.await_count == 1
+    assert bridge.sent == []
+
+
+def test_quote_not_submitted_in_web_session_falls_back_once():
+    from unittest.mock import AsyncMock
+    bridge = FakeBridge()
+    bridge._call_action = AsyncMock()
+    asyncio.run(send_reply(bridge, "web-main", "[REPLY:-12]正文", allowed_reply_ids={"-12"}))
+    bridge._call_action.assert_not_called()
+    assert bridge.sent == [("web-main", "正文")]

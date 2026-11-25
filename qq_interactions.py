@@ -229,7 +229,11 @@ async def handle_poke(bridge: Any, event: dict) -> bool:
 
 
 async def send_quoted_text(bridge: Any, scope: str, ident: str, text: str) -> bool:
-    """引用与正文放在同一条消息中，失败时由发送器回退普通文本。"""
+    """原子提交引用和正文；True 表示已尝试发送，不能安全重发。
+
+    协议端的错误回执/超时不保证消息没有送达。只有在提交前明确不支持
+    当前会话时返回 False，允许发送器改用普通文字。
+    """
     scene, peer = parse_key(scope)
     if scope.startswith("web-") or scope in getattr(bridge, "web_replies", {}):
         return False
@@ -240,19 +244,26 @@ async def send_quoted_text(bridge: Any, scope: str, ident: str, text: str) -> bo
     }
     try:
         result = await bridge._call_action(action, params, timeout=8)
+    except Exception as exc:
+        logging.warning(
+            "引用回复送达状态不确定，不自动重发以避免重复：会话 %s，引用 %s，错误类型 %s",
+            scope, ident, type(exc).__name__,
+        )
+        return True
+    # 发送已经确认；缓存或活动记录失败也不能触发第二次发送。
+    try:
+        sent_id = message_id(result.get("message_id")) if isinstance(result, dict) else ""
+        if sent_id:
+            _cache(bridge)[(scope, sent_id)] = {
+                "scene": scene, "group_id": peer if scene == "group" else "",
+                "user_id": str(getattr(bridge, "self_id", "")), "nickname": "奶娃",
+                "message_id": sent_id, "text": text,
+            }
+        store = getattr(bridge, "store", None)
+        if store is not None:
+            store.mark_activity(scope)
     except Exception:
-        logging.warning("引用回复发送失败，改为普通文本：会话 %s，引用 %s", scope, ident)
-        return False
-    sent_id = message_id((result or {}).get("message_id"))
-    if sent_id:
-        _cache(bridge)[(scope, sent_id)] = {
-            "scene": scene, "group_id": peer if scene == "group" else "",
-            "user_id": str(getattr(bridge, "self_id", "")), "nickname": "奶娃",
-            "message_id": sent_id, "text": text,
-        }
-    store = getattr(bridge, "store", None)
-    if store is not None:
-        store.mark_activity(scope)
+        logging.warning("引用回复已发送，但本地状态记录失败：会话 %s", scope, exc_info=True)
     from trace_log import trace
     trace("send", "引用回复已发送到 %s，引用 %s", scope, ident, body=text)
     return True

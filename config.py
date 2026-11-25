@@ -54,7 +54,7 @@ DEFAULTS: dict[str, Any] = {
     "qq_poke_reply_cooldown_seconds": 30,  # 同会话同成员的戳戳回应冷却；0 = 不冷却
     "qq_poke_cooldown_seconds": 30,  # 同会话同目标的主动戳人冷却；每轮最多一次
     "qq_reply_read_enabled": True,  # 读取收到的消息引用原文和引用媒体
-    "qq_reply_enabled": True,  # 允许模型引用当前会话已知消息，失败回退普通文本
+    "qq_reply_enabled": True,  # 允许引用已知消息；请求已发出但送达不确定时不重发
     # ---------- 数据目录 ----------
     # 状态数据目录（日志 / SQLite / 会话 / 记忆）。留空 = 项目下的 data/
     "data_dir": "data",

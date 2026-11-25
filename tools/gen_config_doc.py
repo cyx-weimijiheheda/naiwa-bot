@@ -260,7 +260,7 @@ DESCRIPTIONS: dict[str, str] = {
     "qq_poke_reply_cooldown_seconds": "同会话同成员的戳戳回应冷却秒数；0 = 不冷却",
     "qq_poke_cooldown_seconds": "同会话同目标的主动戳人冷却秒数；每轮最多一次",
     "qq_reply_read_enabled": "读取收到的引用原文/媒体；不可用时明确告诉模型，不猜原文",
-    "qq_reply_enabled": "允许模型引用当前会话已知消息；分段回复只引用首段，失败回退普通文字",
+    "qq_reply_enabled": "允许模型引用当前会话已知消息；分段回复只引用首段，仅未提交时回退普通文字；送达不确定时不自动重发",
     "web_search_enabled": "允许联网搜索",
     "web_search_max_calls": "每次模型调用最多发起的联网搜索次数，三个搜索工具共享预算；0 = 不发起",
     "web_search_cache_seconds": "同账号相同查询结果的进程内缓存秒数；0 = 不缓存；不同账号不共享结果",

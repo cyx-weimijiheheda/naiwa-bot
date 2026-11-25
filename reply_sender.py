@@ -65,8 +65,9 @@ async def send_reply(
             return
 
     for index, segment in enumerate(segments):
-        quoted = bool(index == 0 and reply_id) and await send_quoted_text(bridge, user_id, reply_id, segment)
-        if not quoted:
+        # 已提交引用请求后，即使回执失败/超时也不能证明未送达，不再重发同段。
+        quote_attempted = bool(index == 0 and reply_id) and await send_quoted_text(bridge, user_id, reply_id, segment)
+        if not quote_attempted:
             await bridge._send_private(user_id, segment)
         await asyncio.sleep(delay)
 
