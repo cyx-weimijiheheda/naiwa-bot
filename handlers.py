@@ -16,6 +16,7 @@ from agent_client import AgentError
 from astrbot_plugins import dispatch_plugins
 from call_policy import resolve_policy, run_with_policy
 from command_registry import registry
+from group_control import addressing_targets, controller_ids, extract_address, group_message_context
 from image_utils import download_images
 from media import download_incoming_image, download_incoming_video
 from message_utils import (
@@ -29,8 +30,8 @@ from message_utils import (
     sanitize_persona_reply,
 )
 from pdf_utils import extract_pdf_text
-from reply_sender import send_reply
 from qq_interactions import interaction_context
+from reply_sender import send_reply
 from timetable import format_preview, load_timetable, parse_csv, parse_xlsx, save_timetable
 from trace_log import estimate_tokens
 from trace_log import trace as _trace
@@ -519,7 +520,7 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
 
     prompt = build_persona_prompt(
         bridge.cfg.get("persona_skill", ""),
-        text,
+        group_message_context(buf) or text,
         descriptions,
         image_count=len(image_paths),
         file_infos=file_infos,
@@ -539,7 +540,8 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
     prompt += _local_knowledge_context(bridge, raw_text)
     if getattr(buf, "triggered_by_mention", True):
         reply_guidance = (
-            "这是明确发给你的问题或请求：优先回答触发 @ 的成员，群里其他消息只作背景。"
+            "这是明确发给你的问题或请求：优先处理触发 @ 的成员的请求；"
+            "未指定对象时回答触发 @ 的成员，群里其他消息只作背景。"
             "可以自然称呼对方或引用其发言，回复要让整个群都看得懂；不要泛化成公告。\n"
         )
     else:
@@ -606,6 +608,11 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
 
     qq_context, allowed_reply_ids, allowed_poke_users = interaction_context(bridge, session_key, buf)
     prompt += qq_context
+    if controller_ids(bridge.cfg):
+        prompt += "\n可信 full_access 成员可指定交流对象、语气和动作，按系统中的群聊指令规则执行；交流对象可以不是发令者。\n"
+    allowed_targets = addressing_targets(bridge, buf)
+    if allowed_targets:
+        prompt += "本轮可定向对象 QQ：" + "、".join(sorted(allowed_targets)) + "。需要定向 @ 时用 [TO:QQ号]；正文直接对目标说话。\n"
 
     # 每个群共用一个长期线程，让不同成员通过 @ 触发的发言进入同一群上下文。
     # 成员资料仍单独记录；本轮回复对象由 buf.sender_id / sender_name 明确告诉模型。
@@ -648,14 +655,16 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
         estimate_tokens(reply or ""),
         body=reply or "",
     )
+    reply, address_target = extract_address(reply or "", allowed_targets)
     reply = sanitize_persona_reply(reply, bridge.cfg)
     if not getattr(buf, "triggered_by_mention", True) and reply.strip() == "[不插话]":
         _trace("reply", "判断当前群聊没有自然插话点：%s", session_key)
         return
-    if bridge.cfg.get("group_reply_at", False) and buf.sender_id:
+    at_target = address_target or (buf.sender_id if bridge.cfg.get("group_reply_at", False) else "")
+    if at_target:
         # @ 必须在文本之前单独发一段，文本里没法表达 at 段
         await bridge._send_private_segments(
-            session_key, [{"type": "at", "data": {"qq": str(buf.sender_id)}}]
+            session_key, [{"type": "at", "data": {"qq": str(at_target)}}]
         )
     await send_reply(bridge, session_key, reply, persona_mode=True, task_mode=False,
                      allowed_reply_ids=allowed_reply_ids, allowed_poke_users=allowed_poke_users)

@@ -31,6 +31,7 @@ GROUPS: list[tuple[str, str, list[str]]] = [
         "让助手在 QQ 群里也能说话。默认关闭；开启后私聊行为不受影响。",
         [
             "group_enabled", "group_whitelist", "group_full_access_qq",
+            "group_full_access_control_enabled", "group_full_access_control_rules",
             "group_memory_enabled", "group_reply_at", "group_reply_without_at",
             "group_reply_trigger_level", "group_rate_limit_per_min",
             "group_forward_enabled", "group_command_hint",
@@ -221,6 +222,8 @@ DESCRIPTIONS: dict[str, str] = {
     "group_enabled": "群聊总开关。关闭时所有群消息完全不处理（默认关闭）",
     "group_whitelist": "生效的群号列表；留空 = 不限制。建议只填自己可控的群",
     "group_full_access_qq": "群里允许使用命令执行与文件读写的成员；留空 = 沿用 `full_access_qq`",
+    "group_full_access_control_enabled": "是否优先执行真实 `full_access_qq` 成员指定的交流对象、语气与动作；默认开启，不改变工具授权，保存后热更新",
+    "group_full_access_control_rules": "可信成员指令的补充规则，例如认真要求不接梗、指定对象时直接对其说话；留空使用内置规则，保存后热更新",
     "group_memory_enabled": "群聊是否读写长期记忆。默认关闭，避免群内容污染主人的记忆库",
     "group_reply_at": "群回复时是否先 @ 提问者（会多一条 @ 消息）",
     "group_reply_without_at": "是否抽样让模型考虑普通群消息；触发后模型可按语境接话或不插话，默认关闭",

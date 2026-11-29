@@ -1,4 +1,5 @@
 import asyncio
+import json
 import sys
 from collections import deque
 from pathlib import Path
@@ -674,6 +675,27 @@ def test_qq_interaction_settings_are_grouped_and_hot_reloadable(tmp_path):
     assert response.status_code == 200
     assert response.json()["restart_required"] == []
     assert all(bridge.cfg[key] == value for key, value in values.items())
+
+
+def test_group_control_settings_are_hot_reloadable(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text("{}", encoding="utf-8")
+    panel, bridge = make_panel(tmp_path, _config_path=str(path))
+    client = TestClient(panel.app)
+    entries = {entry["key"]: entry for entry in client.get("/api/settings", headers=authed(None)).json()["entries"]}
+    values = {
+        "group_full_access_control_enabled": False,
+        "group_full_access_control_rules": "指定目标时直接回应目标，认真要求不接梗。",
+    }
+    for key in values:
+        assert entries[key]["category"] == "群聊"
+        assert not entries[key]["restart_required"]
+        assert entries[key]["description"]
+    response = client.post("/api/settings", headers=authed(None), json={"values": values})
+    assert response.status_code == 200
+    assert response.json()["restart_required"] == []
+    assert all(bridge.cfg[key] == value for key, value in values.items())
+    assert all(json.loads(path.read_text())[key] == value for key, value in values.items())
 
 
 def test_poke_cooldown_cannot_be_negative(tmp_path):

@@ -41,6 +41,8 @@ DEFAULTS: dict[str, Any] = {
     "group_enabled": False,  # 群聊总开关；关闭时群消息完全不处理
     "group_whitelist": [],  # 生效的群号，留空 = 不限制
     "group_full_access_qq": [],  # 群里可用命令执行与文件读写的成员，留空 = 沿用 full_access_qq
+    "group_full_access_control_enabled": True,  # full_access_qq 成员可指定交流对象、语气和动作
+    "group_full_access_control_rules": "",  # 可信成员指令的补充规则；Web 设置保存后热更新
     "group_memory_enabled": False,  # 群聊是否读写长期记忆；默认关，避免群内容污染主人记忆库
     "group_reply_at": False,  # 群回复时是否 @ 提问者
     "group_reply_without_at": False,  # 是否允许非 @ 消息抽样触发；模型仍可选择不插话

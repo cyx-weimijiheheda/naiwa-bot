@@ -28,6 +28,7 @@ from agno.media import Image
 from agno.memory import MemoryManager
 from agno.models.openai import OpenAIChat
 
+from group_control import group_control_instructions
 from message_utils import persona_system_prompt
 from search_control import SEARCH_TURN, SearchControl, SearchTurn
 from trace_log import estimate_tokens
@@ -201,7 +202,7 @@ class AgentClient:
         self._http_client = _PathRewriteClient(
             trust_env=False, chat_path=self._chat_path
         )
-        self._agents: dict[tuple[str, str, float, bool, bool], Agent] = {}
+        self._agents: dict[tuple[str, str, float, bool, bool, bool, str, str], Agent] = {}
         self._memory_manager: MemoryManager | None = None
         self._search_control = SearchControl(cfg)
 
@@ -666,7 +667,8 @@ class AgentClient:
         persona: bool = False,
         user_id: str = "",
     ) -> Agent:
-        key = (model, reasoning_effort or "", timeout, full_access, group, persona, user_id)
+        control_instructions = group_control_instructions(self.cfg) if group else ""
+        key = (model, reasoning_effort or "", timeout, full_access, group, persona, user_id, control_instructions)
         agent = self._agents.get(key)
         if agent is not None:
             return agent
@@ -696,6 +698,7 @@ class AgentClient:
             instructions=(
                 TOOL_SAFETY_INSTRUCTIONS
                 + ("\n\n" + persona_system_prompt(self.cfg) if persona else "")
+                + ("\n\n" + control_instructions if control_instructions else "")
                 + (
                     "\n\n" + KNOWLEDGE_PRIORITY_INSTRUCTIONS
                     if self.cfg.get("tools_enabled", True)

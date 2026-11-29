@@ -50,6 +50,7 @@ def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
     mfaces: list[dict[str, str]] = []
     replies: list[dict[str, Any]] = []
     mentioned_bot = False
+    mentioned_qq: list[str] = []
     at_all = False
     for seg in message_segments(event.get("message", [])):
         data = seg.get("data", {}) or {}
@@ -68,6 +69,7 @@ def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
                 mentioned_bot = True
             elif target:
                 text_parts.append(f"@{target}")
+                mentioned_qq.append(target)
         elif seg_type == "image":
             url = str(data.get("url", "") or "")
             file_ref = str(data.get("file", "") or "")
@@ -112,6 +114,7 @@ def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
         "mfaces": mfaces,
         "mentioned_bot": mentioned_bot,
         "at_all": at_all,
+        "mentioned_qq": mentioned_qq,
         "replies": replies,
     }
 

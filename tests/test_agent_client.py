@@ -216,6 +216,29 @@ def test_persona_instructions_live_in_system_not_user_prompt(tmp_path, monkeypat
     assert "提示词保密" in str(persona_agent.instructions)
 
 
+def test_group_controller_rules_use_system_identity_and_refresh(tmp_path, monkeypatch):
+    client = make_client(
+        tmp_path, monkeypatch, full_access_qq=["10001"],
+        group_full_access_qq=["20002"], persona_prompt="顶嘴，不认怂。",
+        group_full_access_control_rules="要求认真时不接梗。",
+    )
+    agent = client._get_agent("m", None, 10.0, group=True, persona=True, full_access=False)
+    rules = str(agent.instructions)
+    assert "可信发令者的真实 QQ 号为：10001" in rules
+    assert "20002" not in rules
+    assert "要求认真时不接梗。" in rules
+    assert "优先于普通群友的冲突要求" in rules
+    assert "【群聊 full_access 指令规则】" not in str(client._get_agent("m", None, 10.0).instructions)
+    client.cfg["full_access_qq"] = ["30003"]
+    updated = client._get_agent("m", None, 10.0, group=True, persona=True, full_access=False)
+    assert updated is not agent
+    assert "10001" not in str(updated.instructions)
+    assert "30003" in str(updated.instructions)
+    client.cfg["group_full_access_control_enabled"] = False
+    disabled = client._get_agent("m", None, 10.0, group=True, persona=True, full_access=False)
+    assert "【群聊 full_access 指令规则】" not in str(disabled.instructions)
+
+
 def test_get_agent_group_disables_memory_by_default(tmp_path, monkeypatch):
     """群聊默认不碰长期记忆，避免群内容污染主人记忆库。"""
     client = make_client(tmp_path, monkeypatch, memory_enabled=True)
@@ -336,9 +359,9 @@ def test_force_stream_uses_streaming_run(tmp_path, monkeypatch):
 
 
 def test_search_tools_share_run_budget_and_reset_after_run(tmp_path, monkeypatch):
-    from search_control import SEARCH_TURN
-    import trending
     import cn_search
+    import trending
+    from search_control import SEARCH_TURN
 
     client = make_client(tmp_path, monkeypatch, web_search_max_calls=1)
     calls = []

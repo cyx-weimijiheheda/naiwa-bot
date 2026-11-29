@@ -26,7 +26,12 @@ import task_stage
 from agent_client import AgentClient, AgentError
 from call_policy import resolve_policy, run_with_policy
 from config import load_config
-from message_utils import extract_group_message, extract_private_message, is_duplicate, strip_internal_metadata
+from message_utils import (
+    extract_group_message,
+    extract_private_message,
+    is_duplicate,
+    strip_internal_metadata,
+)
 from proactive import proactive_tick, run_proactive, run_proactive_impl
 from scheduler import run_scheduler
 from sessions import SessionStore
@@ -61,6 +66,7 @@ class MessageBuffer:
         self.sender_name = sender_name
         # 与 texts 平行，群聊里用于标注每条是谁说的
         self.senders: list[str] = []
+        self.group_messages: list[dict[str, Any]] = []
         self.message_ids: list[str] = []
         self.reference_contexts: list[str] = []
         self.poke_only = False
@@ -385,9 +391,18 @@ class Bridge:
                 sender_name=info["nickname"],
             )
             self.buffers[key] = buf
-        buf.sender_id = info["user_id"]
-        buf.sender_name = info["nickname"]
+        # 后续普通插话不能抢走已 @ 机器人的成员的回复焦点。
+        if mentioned or not buf.triggered_by_mention:
+            buf.sender_id = info["user_id"]
+            buf.sender_name = info["nickname"]
         buf.triggered_by_mention = bool(getattr(buf, "triggered_by_mention", False) or mentioned)
+        buf.group_messages.append({
+            "sender_qq": str(info["user_id"]),
+            "nickname": str(info["nickname"]),
+            "text": str(info.get("text") or ""),
+            "mentioned_bot": mentioned,
+            "mentioned_qq": list(info.get("mentioned_qq", [])),
+        })
         buf.message_ids.append(message_id)
         buf.reference_contexts.extend(info.get("reference_contexts", []))
         # 攒进一条非白名单成员的消息，整批就降为受限工具档
