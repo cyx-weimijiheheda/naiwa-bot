@@ -698,6 +698,28 @@ def test_group_control_settings_are_hot_reloadable(tmp_path):
     assert all(json.loads(path.read_text())[key] == value for key, value in values.items())
 
 
+def test_offline_recovery_settings_are_hot_reloadable_and_validated(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text("{}", encoding="utf-8")
+    panel, bridge = make_panel(tmp_path, _config_path=str(path))
+    client = TestClient(panel.app)
+    values = {"group_offline_recovery_enabled": True, "group_offline_lookback_hours": 48,
+              "group_offline_max_messages": 500, "group_offline_summary_max_chars": 1800,
+              "group_offline_wait_seconds": 10}
+    entries = {entry["key"]: entry for entry in client.get("/api/settings", headers=authed(None)).json()["entries"]}
+    for key in values:
+        assert entries[key]["category"] == "群聊"
+        assert entries[key]["description"]
+        assert not entries[key]["restart_required"]
+    response = client.post("/api/settings", json={"values": values}, headers=authed(None))
+    assert response.status_code == 200
+    assert all(bridge.cfg[key] == value for key, value in values.items())
+    for key, value in {"group_offline_lookback_hours": 0, "group_offline_max_messages": 2001,
+                       "group_offline_summary_max_chars": 199, "group_offline_wait_seconds": -1}.items():
+        response = client.post("/api/settings", json={"values": {key: value}}, headers=authed(None))
+        assert response.status_code == 400
+
+
 def test_poke_cooldown_cannot_be_negative(tmp_path):
     panel, _ = make_panel(tmp_path, _config_path=str(tmp_path / "config.json"))
     response = TestClient(panel.app).post("/api/settings", headers=authed(None), json={"values": {"qq_poke_cooldown_seconds": -1}})

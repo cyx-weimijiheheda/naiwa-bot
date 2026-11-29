@@ -54,6 +54,17 @@ CREATE TABLE IF NOT EXISTS group_context (
     created_at REAL NOT NULL,
     PRIMARY KEY (group_id, message_id)
 );
+CREATE TABLE IF NOT EXISTS group_recovery (
+    self_id TEXT NOT NULL,
+    group_id TEXT NOT NULL,
+    checked_until REAL NOT NULL DEFAULT 0,
+    scan_since REAL NOT NULL DEFAULT 0,
+    summary TEXT NOT NULL DEFAULT '',
+    pending TEXT NOT NULL DEFAULT '[]',
+    generation INTEGER NOT NULL DEFAULT 0,
+    ignore_before REAL NOT NULL DEFAULT 0,
+    PRIMARY KEY (self_id, group_id)
+);
 CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id TEXT NOT NULL,
@@ -431,6 +442,7 @@ class StateDB:
                 count = self._conn.execute(
                     "DELETE FROM group_context WHERE group_id = ?", (str(group_id),)
                 ).rowcount
+                self._invalidate_group_recovery(group_id)
                 if include_members:
                     self._conn.execute(
                         "DELETE FROM group_members WHERE group_id = ?", (str(group_id),)
@@ -454,11 +466,88 @@ class StateDB:
                     "DELETE FROM group_members WHERE group_id = ? AND user_id = ?",
                     (str(group_id), str(user_id)),
                 ).rowcount
+                self._invalidate_group_recovery(group_id)
                 self._conn.commit()
                 return {"messages": max(0, int(messages)), "members": max(0, int(members))}
             except sqlite3.Error:
                 self._conn.rollback()
                 raise
+
+    # ---- offline group recovery ----
+
+    def group_recovery_state(self, self_id: str, group_id: str) -> dict[str, Any]:
+        rows = self._query("SELECT * FROM group_recovery WHERE self_id = ? AND group_id = ?", (str(self_id), str(group_id)))
+        state = rows[0] if rows else {"checked_until": 0, "scan_since": 0, "summary": "", "pending": "[]", "generation": 0, "ignore_before": 0}
+        tombstone = self._query("SELECT ignore_before FROM group_recovery WHERE self_id = '*' AND group_id = ?", (str(group_id),))
+        state["ignore_before"] = max(state["ignore_before"], tombstone[0]["ignore_before"] if tombstone else 0)
+        return state
+
+    def begin_group_recovery(self, self_id: str, group_id: str, now: float, lookback: float) -> dict[str, Any]:
+        with self._lock:
+            self._execute("INSERT OR IGNORE INTO group_recovery (self_id, group_id) VALUES (?, ?)", (self_id, group_id))
+            state = self.group_recovery_state(self_id, group_id)
+            latest_rows = self._query("SELECT message_id, created_at FROM group_context WHERE group_id = ? ORDER BY created_at DESC LIMIT 1", (group_id,))
+            latest = latest_rows[0]["created_at"] if latest_rows else 0
+            since = state["scan_since"] or max(state["checked_until"], latest)
+            since = max(since, now - lookback, state["ignore_before"])
+            self._execute("UPDATE group_recovery SET scan_since = ? WHERE self_id = ? AND group_id = ?", (since, self_id, group_id))
+            state["scan_since"] = since
+            anchor_rows = self._query("SELECT message_id FROM group_context WHERE group_id = ? AND created_at <= ? ORDER BY created_at DESC LIMIT 1", (group_id, since))
+            state["last_message_id"] = anchor_rows[0]["message_id"] if anchor_rows else ""
+            return state
+
+    def save_recovered_group_messages(self, self_id: str, group_id: str, generation: int, messages: list[dict[str, Any]]) -> int:
+        """原文与待压缩队列原子保存；删除后的旧工作任务不能恢复数据。"""
+        with self._lock:
+            try:
+                self._conn.execute("BEGIN IMMEDIATE")
+                state = self.group_recovery_state(self_id, group_id)
+                if state["generation"] != generation:
+                    self._conn.rollback()
+                    return 0
+                pending = json.loads(state["pending"])
+                count = 0
+                for row in messages:
+                    if row["created_at"] <= state["ignore_before"]:
+                        continue
+                    changed = self._conn.execute(
+                        "INSERT OR IGNORE INTO group_context (group_id, message_id, user_id, nickname, text, mentioned_bot, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        (group_id, row["message_id"], row["user_id"], row["nickname"], row["text"], int(row["mentioned_bot"]), row["created_at"]),
+                    ).rowcount
+                    if changed:
+                        pending.append({**row, "text": row["text"][:4000]})
+                        count += 1
+                self._conn.execute("UPDATE group_recovery SET pending = ? WHERE self_id = ? AND group_id = ?", (json.dumps(pending, ensure_ascii=False), self_id, group_id))
+                self._conn.commit()
+                return count
+            except Exception:
+                self._conn.rollback()
+                raise
+
+    def finish_group_recovery_scan(self, self_id: str, group_id: str, generation: int, until: float) -> None:
+        self._execute("UPDATE group_recovery SET checked_until = MAX(checked_until, ?), scan_since = 0 WHERE self_id = ? AND group_id = ? AND generation = ?", (until, self_id, group_id, generation))
+
+    def pause_group_recovery_scan(self, self_id: str, group_id: str, generation: int, since: float) -> None:
+        self._execute("UPDATE group_recovery SET scan_since = ? WHERE self_id = ? AND group_id = ? AND generation = ?", (since, self_id, group_id, generation))
+
+    def save_group_recovery_summary(self, self_id: str, group_id: str, generation: int, summary: str, consumed: set[str]) -> bool:
+        with self._lock:
+            state = self.group_recovery_state(self_id, group_id)
+            if state["generation"] != generation:
+                return False
+            pending = [row for row in json.loads(state["pending"]) if row["message_id"] not in consumed]
+            return bool(self._changed("UPDATE group_recovery SET summary = ?, pending = ? WHERE self_id = ? AND group_id = ? AND generation = ?", (summary, json.dumps(pending, ensure_ascii=False), self_id, group_id, generation)))
+
+    def _invalidate_group_recovery(self, group_id: str) -> None:
+        """调用者持有事务。保留删除水位，防止重连再次拉回已删除历史。"""
+        stamp = time.time()
+        self._conn.execute("INSERT OR IGNORE INTO group_recovery (self_id, group_id) VALUES ('*', ?)", (str(group_id),))
+        self._conn.execute("UPDATE group_recovery SET summary = '', pending = '[]', scan_since = 0, ignore_before = ?, checked_until = ?, generation = generation + 1 WHERE group_id = ?", (stamp, stamp, str(group_id)))
+
+    def clear_group_recovery_summary(self, group_id: str) -> None:
+        with self._lock:
+            self._invalidate_group_recovery(group_id)
+            self._conn.commit()
 
     # ---- knowledge base ----
 

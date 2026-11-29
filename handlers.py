@@ -17,6 +17,7 @@ from astrbot_plugins import dispatch_plugins
 from call_policy import resolve_policy, run_with_policy
 from command_registry import registry
 from group_control import addressing_targets, controller_ids, extract_address, group_message_context
+from group_recovery import offline_group_context
 from image_utils import download_images
 from media import download_incoming_image, download_incoming_video
 from message_utils import (
@@ -490,6 +491,9 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
     命令、插件、课表、任务判定与分阶段、记忆读写、主动消息一律不参与 ——
     这些子系统的作用域仍是「单个主人」，群消息流进去会互相污染。
     """
+    recovery = getattr(bridge, "group_recovery", None)
+    if recovery is not None:
+        await recovery.wait_for_group(buf.group_id)
     text = buf.compose()
     # 命令检测必须看原始文本：compose() 在群聊里会给每条加「发言人：」前缀
     raw_text = "\n".join(buf.texts).strip()
@@ -576,6 +580,7 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
     state_db = getattr(bridge, "state_db", None)
     if state_db is not None:
         try:
+            prompt += offline_group_context(bridge, buf.group_id)
             rows = state_db.list_group_context_messages(
                 buf.group_id,
                 limit=100,

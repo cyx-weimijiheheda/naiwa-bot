@@ -4,6 +4,7 @@ import asyncio
 import json
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -51,7 +52,7 @@ def _mention(text=""):
     return segments
 
 
-def run_flow(events, *, expected=1, wait=6.0, inspect=None, **cfg_overrides):
+def run_flow(events, *, expected=1, wait=6.0, inspect=None, history=None, **cfg_overrides):
     """喂事件给桥接，收集发往群/私聊的消息参数。
 
     expected=0 表示「预期一条回复都没有」，此时会等满 wait 秒再断言，
@@ -68,6 +69,8 @@ def run_flow(events, *, expected=1, wait=6.0, inspect=None, **cfg_overrides):
             async for raw in ws:
                 payload = json.loads(raw)
                 action = payload.get("action")
+                if action == "get_group_msg_history" and history is not None:
+                    await ws.send(json.dumps({"echo": payload["echo"], "status": "ok", "data": {"messages": history}}))
                 if action == "send_group_msg":
                     group_msgs.append(payload["params"])
                 elif action == "send_private_msg":
@@ -91,6 +94,7 @@ def run_flow(events, *, expected=1, wait=6.0, inspect=None, **cfg_overrides):
                     "chunk_delay_sec": 0,
                     "persona_chat_delay_sec": 0,
                     "group_enabled": True,
+                    "group_offline_recovery_enabled": False,
                 }
                 cfg.update(cfg_overrides)
                 cfg_path = Path(tmp) / "config.json"
@@ -113,6 +117,29 @@ def run_flow(events, *, expected=1, wait=6.0, inspect=None, **cfg_overrides):
         return group_msgs, private_msgs
 
     return asyncio.run(scenario())
+
+
+def test_first_live_reply_uses_offline_summary_without_replying_to_old_at(monkeypatch):
+    captured = {}
+
+    async def summarize(self, transcript, previous, max_chars):
+        assert "明晚一起开黑" in transcript
+        return "群友约好明晚八点开黑。"
+
+    async def run(bridge, prompt, *args, **kwargs):
+        captured["prompt"] = prompt
+        return "明晚八点。", "offline-flow-test"
+
+    monkeypatch.setattr(AgentClient, "summarize_group_history", summarize)
+    monkeypatch.setattr("handlers.run_with_policy", run)
+    old = _group_event(_mention("明晚一起开黑"), message_id=8000)
+    old["time"] = time.time() - 60
+    lifecycle = {"post_type": "meta_event", "meta_event_type": "lifecycle", "sub_type": "connect", "self_id": BOT_QQ}
+    group, _ = run_flow([lifecycle, _group_event(_mention("刚才约的几点？"))], history=[old],
+                        group_offline_recovery_enabled=True, group_whitelist=[str(GROUP_ID)])
+    assert len(group) == 1
+    assert "群友约好明晚八点开黑" in captured["prompt"]
+    assert "离线群聊压缩摘要" in captured["prompt"]
 
 
 def test_controller_can_address_other_member_without_atting_issuer(monkeypatch):

@@ -26,6 +26,7 @@ import task_stage
 from agent_client import AgentClient, AgentError
 from call_policy import resolve_policy, run_with_policy
 from config import load_config
+from group_recovery import GroupHistoryRecovery
 from message_utils import (
     extract_group_message,
     extract_private_message,
@@ -164,6 +165,7 @@ class Bridge:
         if not state_db_path.is_absolute():
             state_db_path = self.bridge_dir / state_db_path
         self.state_db = StateDB(state_db_path)
+        self.group_recovery = GroupHistoryRecovery(self)
         self.task_manager = TaskManager(self, self.state_db)
 
         # 统一文件通道 channels/
@@ -244,19 +246,24 @@ class Bridge:
                     self.ws = ws
                     backoff = 1.0
                     logging.info("已连接 SnowLuma: %s", url)
-                    async for raw in ws:
-                        try:
-                            event = json.loads(raw)
-                        except json.JSONDecodeError:
-                            continue
-                        echo = event.get("echo")
-                        if echo and echo in self.pending_actions:
-                            fut = self.pending_actions.pop(echo)
-                            if not fut.done():
-                                fut.set_result(event)
-                            continue
-                        if event.get("post_type"):
-                            asyncio.create_task(self._on_event(event))
+                    try:
+                        self.group_recovery.start()
+                        async for raw in ws:
+                            try:
+                                event = json.loads(raw)
+                            except json.JSONDecodeError:
+                                continue
+                            echo = event.get("echo")
+                            if echo and echo in self.pending_actions:
+                                fut = self.pending_actions.pop(echo)
+                                if not fut.done():
+                                    fut.set_result(event)
+                                continue
+                            if event.get("post_type"):
+                                asyncio.create_task(self._on_event(event))
+                    finally:
+                        self.ws = None
+                        await self.group_recovery.stop()
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
@@ -287,6 +294,21 @@ class Bridge:
         event_self_id = str(event.get("self_id") or "")
         if event_self_id:
             self.self_id = event_self_id
+
+        if event.get("post_type") == "meta_event" and event.get("meta_event_type") == "lifecycle" and event.get("sub_type") in {"connect", "enable"}:
+            if self.ws is None:
+                return
+            # WebSocket 刚连上通常还会收到一次 lifecycle/connect；不重复
+            # 取消首轮补读，也不让并发实时消息改变已经冻结的离线区间。
+            if self.group_recovery.active and not self.group_recovery.account:
+                self.group_recovery.account = self.self_id
+                self.group_recovery.ensure_known_groups()
+                return
+            if self.group_recovery.active and self.group_recovery.account == self.self_id and time.time() - self.group_recovery.connected_at < 5:
+                return
+            await self.group_recovery.stop()
+            self.group_recovery.start()
+            return
 
         if await qq_interactions.handle_poke(self, event):
             return
@@ -340,6 +362,7 @@ class Bridge:
         await qq_interactions.read_references(self, info)
         qq_interactions.remember_message(self, info)
         key = group_key(info["group_id"])
+        self.group_recovery.ensure_group(info["group_id"])
         state_db = getattr(self, "state_db", None)
         if state_db is not None:
             try:
@@ -358,6 +381,7 @@ class Bridge:
                     info["nickname"],
                     context_text,
                     mentioned_bot=bool(info.get("mentioned_bot")),
+                    created_at=info.get("time"),
                 )
             except Exception:
                 logging.warning(

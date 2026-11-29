@@ -151,6 +151,7 @@ def extract_group_message(
         "message_id": str(event.get("message_id", "")),
         "user_id": str(event.get("user_id", "")),
         "group_id": str(event.get("group_id", "")),
+        "time": event.get("time"),
         "nickname": str(sender.get("card") or sender.get("nickname") or ""),
         **parsed,
     }

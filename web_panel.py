@@ -184,6 +184,9 @@ def _validate_setting_value(key: str, value: Any) -> Any:
         raise ValueError("group_reply_trigger_level 必须在 0–100 之间")
     if key == "group_rate_limit_per_min" and value < 0:
         raise ValueError("group_rate_limit_per_min 不能小于 0")
+    limits = {"group_offline_lookback_hours": (1, 720), "group_offline_max_messages": (1, 2000), "group_offline_summary_max_chars": (200, 8000), "group_offline_wait_seconds": (0, 120)}
+    if key in limits and not limits[key][0] <= value <= limits[key][1]:
+        raise ValueError(f"{key} 必须在 {limits[key][0]}–{limits[key][1]} 之间")
     if key == "web_port" and not 1 <= value <= 65535:
         raise ValueError("web_port 必须在 1–65535 之间")
     return value
@@ -1032,6 +1035,8 @@ class WebPanel:
                 }
             try:
                 thread_id = store.archive_persona_thread(key)
+                if key.startswith("g:") and parse_group_member_key(key) is None:
+                    bridge.state_db.clear_group_recovery_summary(key[2:])
             except Exception as exc:
                 raise HTTPException(status_code=500, detail=f"清除失败：{exc}") from exc
             self._invalidate_scopes()

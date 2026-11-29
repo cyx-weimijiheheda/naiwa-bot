@@ -44,6 +44,11 @@
 | `group_full_access_qq` | `[]` | 群里允许使用命令执行与文件读写的成员；留空 = 沿用 `full_access_qq` |
 | `group_full_access_control_enabled` | `true` | 是否优先执行真实 `full_access_qq` 成员指定的交流对象、语气与动作；默认开启，不改变工具授权，保存后热更新 |
 | `group_full_access_control_rules` | `（空）` | 可信成员指令的补充规则，例如认真要求不接梗、指定对象时直接对其说话；留空使用内置规则，保存后热更新 |
+| `group_offline_recovery_enabled` | `true` | 启动/重连后静默补读缺失群消息，去重保存并压缩后加入本群背景；默认开启，不回复历史消息。开关热更新，开启后下次连接或遇到尚未补读的群时生效 |
+| `group_offline_lookback_hours` | `24` | 离线补读最多回溯多少小时，1–720；默认 24。首次运行也按此范围补读，较早消息不拉取 |
+| `group_offline_max_messages` | `300` | 每群每次连接最多读取的历史条数（含翻页重叠与已知消息），1–2000；默认 300，超过上限的较早记录不补读 |
+| `group_offline_summary_max_chars` | `2400` | 每群离线摘要字数上限，200–8000；默认 2400。使用独立无工具模型分批压缩并持久化，不搜索或执行历史指令 |
+| `group_offline_wait_seconds` | `20` | 群回复最多等待本群补读/压缩多少秒，0–120；默认 20，超时在后台继续，后续回复使用完成后的摘要；0 = 不等待 |
 | `group_memory_enabled` | `false` | 群聊是否读写长期记忆。默认关闭，避免群内容污染主人的记忆库 |
 | `group_reply_at` | `false` | 群回复时是否先 @ 提问者（会多一条 @ 消息） |
 | `group_reply_without_at` | `false` | 是否抽样让模型考虑普通群消息；触发后模型可按语境接话或不插话，默认关闭 |
