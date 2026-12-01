@@ -626,6 +626,20 @@ class AgentClient:
             self._memory_manager = MemoryManager(model=memory_model, db=self.db)
         return self._memory_manager
 
+    @staticmethod
+    def _output_content(output: Any, session_id: str) -> str:
+        status = getattr(output, "status", "")
+        status = str(getattr(status, "value", status)).upper()
+        if getattr(output, "event", "") in {"RunError", "RunCancelled"} or status in {"ERROR", "CANCELLED"}:
+            detail = getattr(output, "content", None) or getattr(output, "reason", None) or "模型请求未完成"
+            raise AgentError(f"模型请求失败：{detail}", thread_id=session_id)
+        getter = getattr(output, "get_content_as_string", None)
+        content = str((getter() if callable(getter) else getattr(output, "content", "")) or "").strip()
+        # 某些兼容网关将连接错误包装成正常 assistant 内容；这不是可发送的回复。
+        if re.fullmatch(r"(?:connection error|api connection error|internal server error|service unavailable|bad gateway|gateway timeout)[.!。]?", content, re.I):
+            raise AgentError(f"模型网关返回错误：{content}", thread_id=session_id)
+        return content
+
     async def _arun_streaming(
         self,
         agent: Agent,
@@ -647,10 +661,14 @@ class AgentClient:
             stream=True,
             yield_run_output=True,
         ):
+            event_type = getattr(event, "event", "")
+            if event_type in {"RunError", "RunCancelled"}:
+                detail = getattr(event, "content", None) or getattr(event, "reason", None) or "模型请求未完成"
+                raise AgentError(f"模型流式请求失败：{detail}", thread_id=session_id)
             # yield_run_output=True 时最后会给出完整 RunOutput；其余是增量事件
-            if getattr(event, "event", "") == "RunCompleted":
+            if event_type == "RunCompleted":
                 last_output = event
-            elif hasattr(event, "content") and hasattr(event, "session_id"):
+            elif callable(getattr(event, "get_content_as_string", None)):
                 last_output = event
         if last_output is None:
             raise AgentError("模型没有返回结果", thread_id=session_id)
@@ -681,7 +699,7 @@ class AgentClient:
             output = await asyncio.wait_for(self._arun_streaming(agent, prompt, session_id, None), timeout=60)
         else:
             output = await asyncio.wait_for(agent.arun(prompt, session_id=session_id), timeout=60)
-        content = output.get_content_as_string().strip()
+        content = self._output_content(output, session_id)
         if not content:
             raise AgentError("离线群聊摘要为空")
         return content[:max_chars]
@@ -825,11 +843,7 @@ class AgentClient:
         finally:
             SEARCH_TURN.reset(search_token)
 
-        try:
-            content = run_output.get_content_as_string() or ""
-        except Exception:
-            content = str(run_output.content or "")
-        content = (content or "").strip()
+        content = self._output_content(run_output, session_id)
         # 用网关回报的真实用量，不做字符估算
         metrics = getattr(run_output, "metrics", None)
         in_tok = int(getattr(metrics, "input_tokens", 0) or 0)

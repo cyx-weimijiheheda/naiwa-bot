@@ -108,7 +108,7 @@ async def resume_task_stage(bridge: Any, user_id: str) -> None:
                             bridge.store.set_thread(user_id, resumed_thread)
                     await start_task_stage(bridge, user_id, original, resumed_thread, next_stage)
                 else:
-                    await bridge._send_private(user_id, "……这个阶段处理出错了，请再试一次。")
+                    logging.error("任务阶段执行失败：会话 %s：%s", user_id, exc)
                 return
             if new_thread_id:
                 if bridge.store.is_persona(user_id):

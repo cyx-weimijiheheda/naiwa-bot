@@ -10,9 +10,16 @@ import logging
 from typing import Any
 
 from forward_utils import send_forward
-from message_utils import chunk_reply, extract_media_markers, split_persona_reply, strip_internal_metadata
-from targets import is_group
+from group_control import encode_mentions, inline_mention_segments
+from message_utils import (
+    chunk_reply,
+    extract_media_markers,
+    split_persona_reply,
+    strip_internal_metadata,
+)
 from qq_interactions import extract_actions, message_id, send_poke, send_quoted_text
+from targets import is_group
+from trace_log import trace as _trace
 
 
 async def send_reply(
@@ -24,6 +31,7 @@ async def send_reply(
     task_mode: bool = False,
     allowed_reply_ids: set[str] | None = None,
     allowed_poke_users: set[str] | None = None,
+    allowed_mention_users: set[str] | None = None,
 ) -> None:
     reply, actions = extract_actions(strip_internal_metadata(reply))
     reply_id = next((value for kind, value in actions if kind == "REPLY"
@@ -33,7 +41,23 @@ async def send_reply(
     poke_user = next((value for kind, value in actions if kind == "POKE"
                       and value.isdigit() and value in (allowed_poke_users or set())), "")
     reply, media_markers = extract_media_markers(reply)
-    if persona_mode and not task_mode:
+    reply, mentions = encode_mentions(reply, (allowed_mention_users or set()) if is_group(user_id) else set())
+    if mentions:
+        # 有明确对象的完整发言合在同条消息里；仅超过传输长度时分块。
+        reply = "\n".join(split_persona_reply(reply, max_segments=1))
+        segments = chunk_reply(reply, max(1, int(bridge.cfg.get("chunk_limit", 3800))))
+        merged, pending = [], ""
+        for segment in segments:
+            if not "".join(char for char in segment if char not in mentions).strip():
+                pending += segment
+                continue
+            merged.append(pending + segment)
+            pending = ""
+        if pending and merged:
+            merged[-1] += pending
+        segments = merged
+        delay = float(bridge.cfg.get("persona_chat_delay_sec" if persona_mode else "chunk_delay_sec", 1.0))
+    elif persona_mode and not task_mode:
         segments = split_persona_reply(
             reply,
             max_chars=int(bridge.cfg.get("persona_chat_max_chars", 40)),
@@ -49,7 +73,7 @@ async def send_reply(
     forward_allowed = not is_group(user_id) or bool(
         bridge.cfg.get("group_forward_enabled", True)
     )
-    if not media_markers and not reply_id and not poke_user and len(segments) >= threshold and forward_allowed:
+    if not media_markers and not reply_id and not poke_user and not mentions and len(segments) >= threshold and forward_allowed:
         sender_name = str(
             bridge.cfg.get("persona_name") or bridge.cfg.get("forward_sender_name") or "AI 助手"
         )
@@ -65,10 +89,22 @@ async def send_reply(
             return
 
     for index, segment in enumerate(segments):
+        parts = inline_mention_segments(segment, mentions)
+        has_mention = any(part["type"] == "at" for part in parts)
+        visible_text = "".join(part["data"]["text"] if part["type"] == "text" else "@" + part["data"]["qq"] for part in parts)
         # 已提交引用请求后，即使回执失败/超时也不能证明未送达，不再重发同段。
-        quote_attempted = bool(index == 0 and reply_id) and await send_quoted_text(bridge, user_id, reply_id, segment)
+        quote_attempted = bool(index == 0 and reply_id) and await send_quoted_text(
+            bridge, user_id, reply_id, visible_text, segments=parts if has_mention else None,
+        )
         if not quote_attempted:
-            await bridge._send_private(user_id, segment)
+            if has_mention:
+                await bridge._send_private_segments(user_id, parts)
+                store = getattr(bridge, "store", None)
+                if store is not None:
+                    store.mark_activity(user_id)
+                _trace("send", "已发送群内定向回复：%s", user_id, body=visible_text)
+            else:
+                await bridge._send_private(user_id, visible_text)
         await asyncio.sleep(delay)
 
     voice_sent = 0
@@ -82,16 +118,14 @@ async def send_reply(
                     user_id, marker["text"], bridge._send_private_record
                 )
                 if not ok:
-                    await bridge._send_private(
-                        user_id, bridge.cfg.get("voice_fallback_text", "（语音合成失败）")
-                    )
+                    logging.warning("语音合成或发送失败：%s", user_id)
                 else:
                     voice_sent += 1
             continue
         try:
             await bridge._send_media_marker(user_id, marker)
         except Exception as exc:
-            await bridge._send_private(user_id, f"发送失败：{exc}")
+            logging.exception("媒体发送失败：会话 %s，类型 %s：%s", user_id, marker["kind"], exc)
             await asyncio.sleep(delay)
 
     if poke_user:

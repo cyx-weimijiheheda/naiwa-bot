@@ -229,7 +229,6 @@ class Bridge:
 
     async def connect_loop(self) -> None:
         url = self.cfg["onebot_ws_url"]
-        backoff = 1.0
         while True:
             try:
                 access_token = self._onebot_access_token()
@@ -244,7 +243,6 @@ class Bridge:
                     }
                 async with websockets.connect(url, **connect_options) as ws:
                     self.ws = ws
-                    backoff = 1.0
                     logging.info("已连接 SnowLuma: %s", url)
                     try:
                         self.group_recovery.start()
@@ -268,9 +266,9 @@ class Bridge:
                 raise
             except Exception as exc:
                 self.ws = None
-                logging.warning("SnowLuma 连接失败：%s，%.0f 秒后重连", exc, backoff)
-                await asyncio.sleep(backoff)
-                backoff = min(backoff * 2, 60)
+                delay = max(0.1, min(300, float(self.cfg.get("onebot_reconnect_interval_sec", 2))))
+                logging.warning("SnowLuma 连接失败：%s，%g 秒后重连", exc, delay)
+                await asyncio.sleep(delay)
 
     def _onebot_access_token(self) -> str:
         """Resolve the OneBot token from the SnowLuma account selected by self_id."""
@@ -521,7 +519,6 @@ class Bridge:
                 await self._process_buffer(user_id, buf)
             except Exception:
                 logging.exception("处理 QQ 消息失败")
-                await self._send_private(user_id, "处理消息时出错了，稍后再试。")
         finally:
             if self.buffer_tasks.get(user_id) is current:
                 self.buffer_tasks.pop(user_id, None)

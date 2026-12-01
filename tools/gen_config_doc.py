@@ -24,7 +24,7 @@ GROUPS: list[tuple[str, str, list[str]]] = [
     (
         "连接",
         "怎么连上 QQ。",
-        ["onebot_ws_url", "full_access_qq", "self_id"],
+        ["onebot_ws_url", "onebot_reconnect_interval_sec", "full_access_qq", "self_id"],
     ),
     (
         "群聊",
@@ -218,6 +218,7 @@ GROUPS: list[tuple[str, str, list[str]]] = [
 DESCRIPTIONS: dict[str, str] = {
     # 连接
     "onebot_ws_url": "SnowLuma 的 OneBot WebSocket 地址，默认本机 3001 端口",
+    "onebot_reconnect_interval_sec": "连接 SnowLuma 失败后的固定重试间隔（秒），默认 2；不再指数退避，Web 设置支持热更新",
     "full_access_qq": "**必填**。允许使用机器人的 QQ 号列表；不在列表里的私聊会被忽略",
     "self_id": "机器人自己的 QQ 号；用于群聊 `@机器人` 识别，也用于选择 SnowLuma 对应账号配置",
     # 群聊
@@ -232,7 +233,7 @@ DESCRIPTIONS: dict[str, str] = {
     "group_offline_summary_max_chars": "每群离线摘要字数上限，200–8000；默认 2400。使用独立无工具模型分批压缩并持久化，不搜索或执行历史指令",
     "group_offline_wait_seconds": "群回复最多等待本群补读/压缩多少秒，0–120；默认 20，超时在后台继续，后续回复使用完成后的摘要；0 = 不等待",
     "group_memory_enabled": "群聊是否读写长期记忆。默认关闭，避免群内容污染主人的记忆库",
-    "group_reply_at": "群回复时是否先 @ 提问者（会多一条 @ 消息）",
+    "group_reply_at": "兼容旧配置保留，不再自动 @ 提问者；仅在 full_access 明确指定对象的操作中，将真实 @ 放入正文同条发送",
     "group_reply_without_at": "是否抽样让模型考虑普通群消息；触发后模型可按语境接话或不插话，默认关闭",
     "group_reply_trigger_level": "非 @ 消息触发模型的概率，0–100；默认 20，仅 `group_reply_without_at` 开启时生效",
     "group_rate_limit_per_min": "每群每分钟最多回复多少条；0 = 不限。群人多时建议设 3–5",
@@ -416,7 +417,7 @@ DESCRIPTIONS: dict[str, str] = {
     "tts_timeout_sec": "合成超时（秒）",
     "voice_max_chars": "一条语音最多多少字",
     "voice_max_per_reply": "一条回复最多几条语音",
-    "voice_fallback_text": "合成失败时发的提示文本",
+    "voice_fallback_text": "兼容旧配置保留；内部语音错误现在只记日志，不再自动发送此提示",
     "voice_fallback_to_text": "合成失败时是否直接把文本发出去",
     # Web 工作台
     "web_enabled": "是否开启 Web 工作台（需要 `pip install -r requirements-web.txt`）",

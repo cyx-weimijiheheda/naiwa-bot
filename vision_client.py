@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import logging
 import os
 import shutil
 import subprocess
@@ -289,7 +290,8 @@ async def describe_image(
             raise ValueError("视觉模型返回空内容")
         return content
     except Exception as exc:
-        return f"（图片已收到，但识图失败：{exc}）"
+        logging.warning("图片识别失败：%s", exc)
+        return "（图片已收到，但识图失败，暂不可读取画面）"
 
 
 async def download_image(url: str, dest_dir: str | os.PathLike[str]) -> str:

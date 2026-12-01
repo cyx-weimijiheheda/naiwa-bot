@@ -16,7 +16,7 @@ from agent_client import AgentError
 from astrbot_plugins import dispatch_plugins
 from call_policy import resolve_policy, run_with_policy
 from command_registry import registry
-from group_control import addressing_targets, controller_ids, extract_address, group_message_context
+from group_control import addressing_targets, controller_ids, group_message_context
 from group_recovery import offline_group_context
 from image_utils import download_images
 from media import download_incoming_image, download_incoming_video
@@ -143,7 +143,7 @@ async def _analyze_video(bridge: Any, video: dict[str, str], index: int = 0) -> 
         vpath = await download_incoming_video(bridge, video)
     except Exception as exc:
         logging.warning("视频下载失败：%s", exc)
-        return f"（视频下载失败：{exc}）"
+        return "（视频下载失败，暂不可读取画面）"
     name = str(video.get("name") or Path(vpath).name)
     return await _analyze_video_path(bridge, vpath, name, index)
 
@@ -332,7 +332,7 @@ async def _collect_link_videos(bridge: Any, text: str) -> tuple[list[dict[str, s
                 )
             except Exception as exc:
                 logging.warning("视频链接下载失败：%s %s", link, exc)
-                link_video_errors.append(f"链接 {link} 下载失败：{exc}")
+                link_video_errors.append(f"链接 {link} 暂不可读取视频")
     return link_videos, link_video_errors
 
 
@@ -393,7 +393,7 @@ async def _collect_images(
             path = await download_incoming_image(bridge, image)
         except Exception as exc:
             _trace("media", "图片下载失败：%s", exc, level=logging.WARNING)
-            descriptions.append(f"（图片下载失败：{exc}）")
+            descriptions.append("（图片下载失败，暂不可读取画面）")
             continue
         _trace("media", "图片下载完成：%s", path)
         if native_vision:
@@ -435,7 +435,7 @@ async def _collect_video_infos(bridge: Any, all_videos: list[dict[str, str]]) ->
             logging.info("视频分析完成：%s", info[:200])
         except Exception as exc:
             logging.warning("视频分析失败：%s", exc)
-            video_infos.append(f"（视频分析失败：{exc}）")
+            video_infos.append("（视频分析失败，暂不可读取画面）")
     return video_infos
 
 
@@ -465,7 +465,7 @@ async def _collect_file_infos(bridge: Any, buf: Any) -> list[str]:
             file_infos.append(info)
         except Exception as exc:
             logging.warning("文件下载失败：%s", exc)
-            file_infos.append(f"（文件下载失败：{exc}）")
+            file_infos.append("（文件下载失败，暂不可读取内容）")
     return file_infos
 
 
@@ -617,7 +617,7 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
         prompt += "\n可信 full_access 成员可指定交流对象、语气和动作，按系统中的群聊指令规则执行；交流对象可以不是发令者。\n"
     allowed_targets = addressing_targets(bridge, buf)
     if allowed_targets:
-        prompt += "本轮可定向对象 QQ：" + "、".join(sorted(allowed_targets)) + "。需要定向 @ 时用 [TO:QQ号]；正文直接对目标说话。\n"
+        prompt += "本轮可信成员提到的可操作对象 QQ：" + "、".join(sorted(allowed_targets)) + "。仅在其明确指定针对该对象的操作时，在正文需要的位置写 [AT:QQ号]；与正文同条发送。普通回答不 @。\n"
 
     # 每个群共用一个长期线程，让不同成员通过 @ 触发的发言进入同一群上下文。
     # 成员资料仍单独记录；本轮回复对象由 buf.sender_id / sender_name 明确告诉模型。
@@ -647,8 +647,6 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
         )
     except AgentError as exc:
         _trace("model", "群聊模型调用失败：%s", exc, level=logging.ERROR)
-        if getattr(buf, "triggered_by_mention", True):
-            await bridge._send_private(session_key, "……刚才没接上，再说一次？")
         return
 
     if new_thread_id:
@@ -660,19 +658,13 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
         estimate_tokens(reply or ""),
         body=reply or "",
     )
-    reply, address_target = extract_address(reply or "", allowed_targets)
     reply = sanitize_persona_reply(reply, bridge.cfg)
     if not getattr(buf, "triggered_by_mention", True) and reply.strip() == "[不插话]":
         _trace("reply", "判断当前群聊没有自然插话点：%s", session_key)
         return
-    at_target = address_target or (buf.sender_id if bridge.cfg.get("group_reply_at", False) else "")
-    if at_target:
-        # @ 必须在文本之前单独发一段，文本里没法表达 at 段
-        await bridge._send_private_segments(
-            session_key, [{"type": "at", "data": {"qq": str(at_target)}}]
-        )
     await send_reply(bridge, session_key, reply, persona_mode=True, task_mode=False,
-                     allowed_reply_ids=allowed_reply_ids, allowed_poke_users=allowed_poke_users)
+                     allowed_reply_ids=allowed_reply_ids, allowed_poke_users=allowed_poke_users,
+                     allowed_mention_users=allowed_targets)
 
 
 async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
@@ -706,7 +698,7 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                         try:
                             save_timetable(bridge.timetable_path, pending)
                         except Exception as exc:
-                            await bridge._send_private(user_id, f"保存失败：{exc}")
+                            logging.exception("课表保存失败：%s", exc)
                             return
                         state = bridge.store.get_proactive_state(user_id)
                         state["reminded_classes"] = []
@@ -781,7 +773,6 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
             and descriptions
             and all(str(desc).startswith("（图片下载失败") for desc in descriptions)
         ):
-            await bridge._send_private(user_id, "图片下载失败了，再发一次试试？")
             return
         if (
             all_videos
@@ -790,7 +781,6 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
             and video_infos
             and all(str(info).startswith("（视频") for info in video_infos)
         ):
-            await bridge._send_private(user_id, "视频下载失败了，再发一次试试？")
             return
 
         if persona_mode:
@@ -967,7 +957,6 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                     logging.error("兜底模型也失败：%s", fallback_exc)
                     if persona_mode:
                         bridge.store.reset_persona(user_id)
-                    await bridge._send_private(user_id, "……刚才处理中断了，请再发一次。")
                     return
             elif task_stage_timeout:
                 task_thread_id = getattr(exc, "thread_id", None) or thread_id
@@ -987,7 +976,6 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                 logging.error("Codex 处理失败：%s", exc)
                 if persona_mode:
                     bridge.store.reset_persona(user_id)
-                await bridge._send_private(user_id, "……刚才处理中断了，请再发一次。")
                 return
         if new_thread_id:
             if persona_mode:
@@ -1078,7 +1066,7 @@ async def ingest_timetable(bridge: Any, user_id: str, buf: Any) -> None:
         else:
             return
     except Exception as exc:
-        await bridge._send_private(user_id, f"课表解析失败：{exc}")
+        logging.exception("课表解析失败：%s", exc)
         return
     bridge.timetable_pending[user_id] = classes
     preview = format_preview(classes)

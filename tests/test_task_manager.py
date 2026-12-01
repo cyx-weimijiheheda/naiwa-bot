@@ -65,7 +65,7 @@ def test_process_next_marks_failed_on_error(tmp_path, monkeypatch):
             self.cfg = {}
 
         async def _send_private(self, user_id, text):
-            pass
+            raise AssertionError("内部错误不能发送到 QQ")
 
     bridge = FakeBridge()
     tm = TaskManager(bridge, db)

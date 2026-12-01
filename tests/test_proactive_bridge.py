@@ -811,7 +811,7 @@ def test_task_uses_max_reasoning_effort(monkeypatch):
     asyncio.run(scenario())
 
 
-def test_process_buffer_retries_then_friendly_on_persistent_error(monkeypatch):
+def test_process_buffer_retries_then_logs_only_on_persistent_error(monkeypatch):
     async def scenario():
         with tempfile.TemporaryDirectory() as tmp:
             bridge, store = make_bridge(tmp, fallback_enabled=False)
@@ -834,7 +834,7 @@ def test_process_buffer_retries_then_friendly_on_persistent_error(monkeypatch):
             await bridge._process_buffer("10001", buf)
             assert calls["n"] == 2
             messages = [s["params"]["message"] for s in bridge.ws.sent]
-            assert messages[-1] == "……刚才处理中断了，请再发一次。"
+            assert messages == []
             assert not any("提前退出" in m for m in messages)
 
     asyncio.run(scenario())
@@ -892,7 +892,7 @@ def test_process_buffer_resets_persona_thread_on_codex_error(monkeypatch):
             await bridge._process_buffer("10001", buf)
             assert store.get_persona_thread("10001") is None
             messages = [s["params"]["message"] for s in bridge.ws.sent]
-            assert messages[-1] == "……刚才处理中断了，请再发一次。"
+            assert messages == []
 
     asyncio.run(scenario())
 
@@ -1071,7 +1071,7 @@ def test_casual_timeout_resets_thread_not_stage(monkeypatch):
             assert store.get_persona_thread("10001") is None
             assert not bridge.pending_path.exists()
             messages = [s["params"]["message"] for s in bridge.ws.sent]
-            assert messages[-1] == "……刚才处理中断了，请再发一次。"
+            assert messages == []
 
     asyncio.run(scenario())
 
@@ -1300,9 +1300,7 @@ def test_image_download_failure_short_circuits(monkeypatch):
             buf.add_image({"url": "https://example.com/photo.png", "file": "x"})
             await bridge._process_buffer_impl("10001", buf)
             assert codex.calls == []
-            assert any(
-                "图片下载失败" in s.get("params", {}).get("message", "") for s in bridge.ws.sent
-            )
+            assert bridge.ws.sent == []
 
     asyncio.run(scenario())
 
@@ -1502,9 +1500,7 @@ def test_fallback_disabled_keeps_original_error(monkeypatch):
             buf.add_text("你好")
             await bridge._process_buffer_impl("10001", buf)
             assert len(bridge.agent.calls) == 1
-            assert any(
-                "刚才处理中断了" in s.get("params", {}).get("message", "") for s in bridge.ws.sent
-            )
+            assert bridge.ws.sent == []
 
     asyncio.run(scenario())
 

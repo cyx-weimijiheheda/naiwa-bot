@@ -106,7 +106,6 @@ class TaskManager:
                 error=str(exc),
                 finished_at=_now_iso(),
             )
-            await self.bridge._send_private(user_id, f"❌ 任务失败：{exc}")
         return True
 
     async def worker_loop(self, interval: float = 0.5) -> None:

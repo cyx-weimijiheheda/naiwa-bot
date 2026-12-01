@@ -16,6 +16,34 @@ from config import load_config
 from sessions import SessionStore
 
 
+def test_snowluma_retries_at_fixed_two_second_intervals(monkeypatch, caplog):
+    from types import SimpleNamespace
+
+    import pytest
+
+    class FailedConnection:
+        async def __aenter__(self):
+            raise ConnectionError("SnowLuma is offline")
+
+        async def __aexit__(self, *args):
+            pass
+
+    delays = []
+
+    async def sleep(delay):
+        delays.append(delay)
+        if len(delays) == 3:
+            raise asyncio.CancelledError
+
+    monkeypatch.setattr("bridge.websockets.connect", lambda *args, **kwargs: FailedConnection())
+    monkeypatch.setattr("bridge.asyncio.sleep", sleep)
+    bridge = SimpleNamespace(cfg={"onebot_ws_url": "ws://127.0.0.1:3001"}, _onebot_access_token=lambda: "", ws=None)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(Bridge.connect_loop(bridge))
+    assert delays == [2, 2, 2]
+    assert caplog.text.count("2 秒后重连") == 3
+
+
 def test_private_message_flow():
     async def scenario():
         replies: list[str] = []

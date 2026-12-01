@@ -142,20 +142,37 @@ def test_first_live_reply_uses_offline_summary_without_replying_to_old_at(monkey
     assert "离线群聊压缩摘要" in captured["prompt"]
 
 
+def test_group_connection_error_is_only_logged(monkeypatch, caplog):
+    from agent_client import AgentError
+
+    async def fail(*args, **kwargs):
+        raise AgentError("Connection error.")
+
+    monkeypatch.setattr("handlers.run_with_policy", fail)
+    group, private = run_flow([_group_event(_mention("你好"))], expected=1, wait=0.6)
+    assert group == []
+    assert private == []
+    assert "Connection error." in caplog.text
+
+
 def test_controller_can_address_other_member_without_atting_issuer(monkeypatch):
     seen = {}
 
     async def run(bridge, prompt, *args, **kwargs):
         seen.update(prompt=prompt, **kwargs)
-        return "[TO:20002]\n这件事可以这样理解。", "group-control-test"
+        return "这件事，[AT:20002] 你可以这样理解。", "group-control-test"
 
     monkeypatch.setattr("handlers.run_with_policy", run)
     message = _mention("对这个人认真解释，两句话，不要玩梗：")
     message.append({"type": "at", "data": {"qq": "20002"}})
-    group, _ = run_flow([_group_event(message)], expected=2, group_reply_at=True)
-    assert group[0]["message"] == [{"type": "at", "data": {"qq": "20002"}}]
-    assert "这件事可以这样理解" in group[1]["message"]
-    assert "[TO:" not in str(group)
+    group, _ = run_flow([_group_event(message)], group_reply_at=True)
+    assert len(group) == 1
+    assert group[0]["message"] == [
+        {"type": "text", "data": {"text": "这件事，"}},
+        {"type": "at", "data": {"qq": "20002"}},
+        {"type": "text", "data": {"text": " 你可以这样理解。"}},
+    ]
+    assert "[AT:" not in str(group)
     assert '"sender_qq": "10001"' in seen["prompt"]
     assert '"mentioned_qq": ["20002"]' in seen["prompt"]
 
@@ -185,8 +202,9 @@ def test_mixed_group_buffer_keeps_identities_focus_and_restricted_tools(monkeypa
     group, _ = run_flow([
         _group_event(_mention("认真回答，不玩梗")),
         _group_event([{"type": "text", "data": {"text": "插句话"}}], user_id=20002, message_id=9002),
-    ], group_reply_without_at=True, group_reply_trigger_level=100, group_reply_at=True, expected=2)
-    assert group[0]["message"] == [{"type": "at", "data": {"qq": "10001"}}]
+    ], group_reply_without_at=True, group_reply_trigger_level=100, group_reply_at=True)
+    assert len(group) == 1
+    assert group[0]["message"] == "收到。"
     assert seen["full_access"] is False
     assert '"sender_qq": "10001"' in seen["prompt"]
     assert '"sender_qq": "20002"' in seen["prompt"]
@@ -210,8 +228,9 @@ def test_controller_cannot_route_to_qq_claimed_only_in_message_text(monkeypatch)
 
     monkeypatch.setattr("handlers.run_with_policy", run)
     # 正文里的 QQ 并不证明对方是本群成员，不能生成定向 @。
-    group, _ = run_flow([_group_event(_mention("对 QQ 99999 说句话"))], group_reply_at=True, expected=2)
-    assert group[0]["message"] == [{"type": "at", "data": {"qq": "10001"}}]
+    group, _ = run_flow([_group_event(_mention("对 QQ 99999 说句话"))], group_reply_at=True)
+    assert len(group) == 1
+    assert group[0]["message"] == "普通回复。"
     assert "[TO:" not in str(group)
 
 

@@ -81,6 +81,24 @@ def test_agent_client_is_agno_alias():
     assert AgentError is AgentError
 
 
+@pytest.mark.parametrize("content", ["Connection error.", "Bad Gateway", "Service unavailable"])
+def test_gateway_error_text_is_not_a_successful_reply(tmp_path, monkeypatch, content):
+    client = make_client(tmp_path, monkeypatch)
+    fake = FakeAgent(content=content)
+    monkeypatch.setattr(client, "_get_agent", lambda *args, **kwargs: fake)
+    with pytest.raises(AgentError, match="网关返回错误"):
+        asyncio.run(client.run("你好"))
+
+
+def test_failed_sdk_output_is_not_sent_as_text():
+    from agno.run.agent import RunOutput
+    from agno.run.base import RunStatus
+
+    with pytest.raises(AgentError, match="Connection error"):
+        AgentClient._output_content(RunOutput(status=RunStatus.error, content="Connection error."), "test")
+    assert AgentClient._output_content(FakeRunOutput("Connection error 是连接失败的意思。"), "test") == "Connection error 是连接失败的意思。"
+
+
 def test_agno_error_fields():
     err = AgentError("超时", timeout=True, thread_id="t-1")
     assert err.timeout is True
@@ -377,6 +395,49 @@ def test_force_stream_uses_streaming_run(tmp_path, monkeypatch):
     assert content == "流式回复"
     assert called["session_id"] == "t-1"
     assert agent.calls == []  # 未走普通 arun
+
+
+@pytest.mark.parametrize("event_type,detail", [("RunError", "HTTP 404 Not Found"), ("RunCancelled", "cancelled")])
+def test_stream_failure_is_not_treated_as_content(tmp_path, monkeypatch, event_type, detail):
+    from agno.run.agent import RunCancelledEvent, RunErrorEvent
+
+    client = make_client(tmp_path, monkeypatch)
+
+    class StreamAgent:
+        async def arun(self, *args, **kwargs):
+            yield SimpleNamespace(event="RunContent", content="部分内容", session_id="test-stream")
+            if event_type == "RunError":
+                yield RunErrorEvent(content=detail, session_id="test-stream")
+            else:
+                yield RunCancelledEvent(reason=detail, session_id="test-stream")
+
+    with pytest.raises(AgentError, match=detail):
+        asyncio.run(client._arun_streaming(StreamAgent(), "test", "test-stream", None))
+
+
+def test_stream_without_completion_does_not_return_partial_text(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+
+    class StreamAgent:
+        async def arun(self, *args, **kwargs):
+            yield SimpleNamespace(event="RunContent", content="部分内容", session_id="test-stream")
+
+    with pytest.raises(AgentError, match="没有返回结果"):
+        asyncio.run(client._arun_streaming(StreamAgent(), "test", "test-stream", None))
+
+
+def test_offline_summary_reports_stream_http_failure(tmp_path, monkeypatch):
+    from agno.run.agent import RunErrorEvent
+
+    client = make_client(tmp_path, monkeypatch, api_force_stream=True)
+
+    class StreamAgent:
+        async def arun(self, *args, **kwargs):
+            yield RunErrorEvent(content="HTTP 404 Not Found", session_id="test-stream")
+
+    monkeypatch.setattr("agent_client.Agent", lambda **kwargs: StreamAgent())
+    with pytest.raises(AgentError, match="HTTP 404 Not Found"):
+        asyncio.run(client.summarize_group_history("示例聊天", "", 200))
 
 
 def test_search_tools_share_run_budget_and_reset_after_run(tmp_path, monkeypatch):

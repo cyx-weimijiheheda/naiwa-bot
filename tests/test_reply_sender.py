@@ -2,6 +2,8 @@ import asyncio
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from reply_sender import send_reply
@@ -20,17 +22,90 @@ class FakeBridge:
             "voice_fallback_text": "（语音合成失败）",
         }
         self.sent = []
+        self.sent_segments = []
         self.media_sent = []
         self.voice_sender = None
 
     async def _send_private(self, user_id, text):
         self.sent.append((user_id, text))
 
+    async def _send_private_segments(self, user_id, segments):
+        self.sent_segments.append((user_id, segments))
+
     async def _send_private_record(self, user_id, path):
         self.sent.append((user_id, path))
 
     async def _send_media_marker(self, user_id, marker):
         self.media_sent.append((user_id, marker))
+
+
+@pytest.mark.parametrize("text,types", [
+    ("[AT:20002] 你好。", ["at", "text"]),
+    ("这件事，[AT:20002] 你怎么看？", ["text", "at", "text"]),
+    ("看这里 [AT:20002]", ["text", "at"]),
+])
+def test_inline_at_position_is_preserved_in_one_message(text, types):
+    bridge = FakeBridge()
+    asyncio.run(send_reply(bridge, "g:20001", text, persona_mode=True, allowed_mention_users={"20002"}))
+    assert bridge.sent == []
+    assert len(bridge.sent_segments) == 1
+    parts = bridge.sent_segments[0][1]
+    assert [part["type"] for part in parts] == types
+    assert next(part["data"]["qq"] for part in parts if part["type"] == "at") == "20002"
+
+
+def test_directed_reply_does_not_use_persona_splits_or_forward(monkeypatch):
+    async def unexpected_forward(*args, **kwargs):
+        raise AssertionError("定向 @ 不能改为合并转发")
+
+    monkeypatch.setattr("reply_sender.send_forward", unexpected_forward)
+    bridge = FakeBridge()
+    text = "前面。---[AT:20002]" + "讲清楚。" * 30
+    asyncio.run(send_reply(bridge, "g:20001", text, persona_mode=True, allowed_mention_users={"20002"}))
+    assert len(bridge.sent_segments) == 1
+    assert bridge.sent == []
+    assert "---" not in str(bridge.sent_segments)
+
+
+def test_quoted_inline_at_is_atomic_and_does_not_resend_on_uncertain_receipt():
+    from unittest.mock import AsyncMock
+
+    for failure in (False, True):
+        bridge = FakeBridge()
+        bridge._call_action = AsyncMock(side_effect=TimeoutError() if failure else None, return_value={"message_id": 90})
+        asyncio.run(send_reply(bridge, "g:20001", "[REPLY:-12]前[AT:20002]后", allowed_reply_ids={"-12"}, allowed_mention_users={"20002"}))
+        assert bridge._call_action.await_count == 1
+        parts = bridge._call_action.call_args.args[1]["message"]
+        assert [part["type"] for part in parts] == ["reply", "text", "at", "text"]
+        assert bridge.sent == []
+        assert bridge.sent_segments == []
+
+
+def test_at_only_output_is_not_sent_even_as_quote():
+    bridge = FakeBridge()
+    asyncio.run(send_reply(bridge, "g:20001", "[REPLY:-12][AT:20002]", allowed_reply_ids={"-12"}, allowed_mention_users={"20002"}))
+    assert bridge.sent == []
+    assert bridge.sent_segments == []
+
+
+def test_inline_marker_cannot_escape_target_or_private_scope():
+    bridge = FakeBridge()
+    asyncio.run(send_reply(bridge, "g:20001", "正文[AT:20002][TO:99999][AT:all][AT:截断"))
+    assert bridge.sent == [("g:20001", "正文")]
+    assert bridge.sent_segments == []
+    bridge.sent.clear()
+    asyncio.run(send_reply(bridge, "10001", "[AT:20002]正文", allowed_mention_users={"20002"}))
+    assert bridge.sent == [("10001", "正文")]
+    assert bridge.sent_segments == []
+
+
+def test_long_reply_never_sends_at_only_chunk():
+    bridge = FakeBridge()
+    bridge.cfg["chunk_limit"] = 15
+    asyncio.run(send_reply(bridge, "g:20001", "[TO:20002]\n" + "内容" * 30, allowed_mention_users={"20002"}))
+    assert bridge.sent_segments
+    for _, parts in bridge.sent_segments:
+        assert any(part["type"] == "text" and part["data"]["text"].strip() for part in parts)
 
 
 def test_send_reply_sends_chunked_text(tmp_path):
@@ -49,6 +124,32 @@ def test_send_reply_handles_media_marker(tmp_path):
     bridge = FakeBridge()
     asyncio.run(send_reply(bridge, "10001", "看图\n[IMAGE:/tmp/a.png]"))
     assert bridge.media_sent[0][1]["kind"] == "image"
+
+
+def test_media_failure_is_logged_without_sending_an_error(caplog):
+    bridge = FakeBridge()
+
+    async def fail(*args):
+        raise ConnectionError("Connection error.")
+
+    bridge._send_media_marker = fail
+    asyncio.run(send_reply(bridge, "10001", "[IMAGE:/tmp/test.png]"))
+    assert bridge.sent == []
+    assert "Connection error." in caplog.text
+
+
+def test_voice_failure_does_not_send_fallback_error_text(caplog):
+    from types import SimpleNamespace
+
+    bridge = FakeBridge()
+
+    async def fail(*args):
+        return False
+
+    bridge.voice_sender = SimpleNamespace(send_voice=fail)
+    asyncio.run(send_reply(bridge, "10001", "[VOICE:测试]"))
+    assert bridge.sent == []
+    assert "语音合成或发送失败" in caplog.text
 
 
 def test_send_reply_never_sends_topic_metadata():
@@ -103,7 +204,7 @@ def test_quote_delivered_then_error_or_timeout_does_not_send_plain_duplicate():
     for error in [TimeoutError(), RuntimeError("send group message rejected: result=241")]:
         bridge = FakeBridge()
         delivered = []
-        async def delivered_with_bad_receipt(action, params, timeout):
+        async def delivered_with_bad_receipt(action, params, timeout, delivered=delivered, error=error):
             delivered.append(params["message"])
             raise error
         bridge._call_action = AsyncMock(side_effect=delivered_with_bad_receipt)

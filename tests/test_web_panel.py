@@ -724,3 +724,16 @@ def test_poke_cooldown_cannot_be_negative(tmp_path):
     panel, _ = make_panel(tmp_path, _config_path=str(tmp_path / "config.json"))
     response = TestClient(panel.app).post("/api/settings", headers=authed(None), json={"values": {"qq_poke_cooldown_seconds": -1}})
     assert response.status_code == 400
+
+
+def test_snowluma_reconnect_delay_is_validated_and_hot_reloadable(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text("{}", encoding="utf-8")
+    panel, bridge = make_panel(tmp_path, _config_path=str(path))
+    client = TestClient(panel.app)
+    response = client.post("/api/settings", json={"values": {"onebot_reconnect_interval_sec": 2}}, headers=authed(None))
+    assert response.status_code == 200
+    assert response.json()["restart_required"] == []
+    assert bridge.cfg["onebot_reconnect_interval_sec"] == 2
+    response = client.post("/api/settings", json={"values": {"onebot_reconnect_interval_sec": 0}}, headers=authed(None))
+    assert response.status_code == 400

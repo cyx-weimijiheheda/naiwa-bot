@@ -228,7 +228,7 @@ async def handle_poke(bridge: Any, event: dict) -> bool:
     return True
 
 
-async def send_quoted_text(bridge: Any, scope: str, ident: str, text: str) -> bool:
+async def send_quoted_text(bridge: Any, scope: str, ident: str, text: str, *, segments: list[dict[str, Any]] | None = None) -> bool:
     """原子提交引用和正文；True 表示已尝试发送，不能安全重发。
 
     协议端的错误回执/超时不保证消息没有送达。只有在提交前明确不支持
@@ -240,7 +240,7 @@ async def send_quoted_text(bridge: Any, scope: str, ident: str, text: str) -> bo
     action = "send_group_msg" if scene == "group" else "send_private_msg"
     params = {
         "group_id" if scene == "group" else "user_id": to_id(peer),
-        "message": [{"type": "reply", "data": {"id": ident}}, {"type": "text", "data": {"text": text}}],
+        "message": [{"type": "reply", "data": {"id": ident}}] + (segments if segments is not None else [{"type": "text", "data": {"text": text}}]),
     }
     try:
         result = await bridge._call_action(action, params, timeout=8)

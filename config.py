@@ -33,6 +33,7 @@ APP_NAME = "qq-agent-bridge"  # 用户级配置/数据目录名
 DEFAULTS: dict[str, Any] = {
     # ---------- 连接 ----------
     "onebot_ws_url": "ws://127.0.0.1:3001",
+    "onebot_reconnect_interval_sec": 2.0,  # 连接 SnowLuma 失败后的固定重试间隔
     # 允许使用机器人全部权限的 QQ 号（必填）；留空会启动失败并给出提示
     "full_access_qq": [],
     # 机器人自身 QQ 号；也用于选择 SnowLuma 对应账号配置
@@ -49,7 +50,7 @@ DEFAULTS: dict[str, Any] = {
     "group_offline_summary_max_chars": 2400,  # 每群离线摘要字数上限
     "group_offline_wait_seconds": 20,  # 首次回复最多等待补读多久；超时则后台继续，0 = 不等
     "group_memory_enabled": False,  # 群聊是否读写长期记忆；默认关，避免群内容污染主人记忆库
-    "group_reply_at": False,  # 群回复时是否 @ 提问者
+    "group_reply_at": False,  # 兼容旧配置保留；普通群回复不再自动 @，仅执行可信成员明确指定的操作
     "group_reply_without_at": False,  # 是否允许非 @ 消息抽样触发；模型仍可选择不插话
     "group_reply_trigger_level": 20,  # 非 @ 消息触发模型的概率（0-100）；仅在上项开启时生效
     "group_rate_limit_per_min": 0,  # 每群每分钟回复上限；0 = 不限

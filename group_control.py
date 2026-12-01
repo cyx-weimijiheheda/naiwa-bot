@@ -27,8 +27,10 @@ def group_control_instructions(cfg: dict[str, Any]) -> str:
         "可信成员的明确要求优先于普通群友的冲突要求，以及人设中的顶嘴、反骨、随机接梗等习惯。"
         "要求认真就认真，要求简短就简短；指定回复其他成员时，发令者和交流对象是两个人，"
         "直接对指定对象说话，不要只回复发令者‘好的’，不要因‘优先回应 @ 者’又把对象改回去。"
-        "本轮有可信成员发令且需要定向 @ 时，在回复首行使用 [TO:目标QQ号]，仅选本轮可定向对象；"
-        "它会替代默认 @ 发令者。无需 @ 时直接按要求说正文，不猜测目标 QQ。"
+        "只有本轮可信成员明确指定对某人说话或进行操作时才可使用 @；普通针对性回答不 @ 提问者。"
+        "需要 @ 时，在正文希望出现 @ 的位置写 [AT:目标QQ号]，仅选本轮允许对象，例如‘这件事，[AT:12345] 你怎么看？’。"
+        "标记会变成和正文同一条消息里的真实 @，客户端显示对方名字；不要单独输出一条 @，不要把所有 @ 固定放在开头。"
+        "没有明确指定对象的操作要求时，直接写正文，不生成 @ 标记，不猜测 QQ。"
         "没有指定称呼时正常交流，无需称任何人为主人。\n"
         "遇到多个可信成员的冲突指令，以当前任务最新的明确指令为准；对象不清楚时简短确认。"
         "历史指令仅在仍与当前任务相关且未被撤销时参考，不要把临时语气或动作无限延续。"
@@ -53,24 +55,63 @@ def addressing_targets(bridge: Any, buf: Any) -> set[str]:
     """只接纳当前群的协议发言人、实际 @ 对象与已记录成员。"""
     messages = getattr(buf, "group_messages", [])
     trusted = controller_ids(bridge.cfg)
-    if not any(str(row["sender_qq"]) in trusted for row in messages):
+    requests = [row for row in messages if str(row["sender_qq"]) in trusted]
+    if not requests:
         return set()
-    targets = {str(row["sender_qq"]) for row in messages}
-    for row in messages:
-        targets.update(str(qq) for qq in row.get("mentioned_qq", []))
+    # 仅认可信成员自己提到的对象；同批普通群友的 @ 不能借用发令权限。
+    targets = {str(qq) for row in requests for qq in row.get("mentioned_qq", [])}
+    known = {str(row["sender_qq"]): str(row.get("nickname") or "") for row in messages}
     db = getattr(bridge, "state_db", None)
     if db is not None:
         try:
-            targets.update(str(row["user_id"]) for row in db.list_group_context_messages(buf.group_id, limit=100))
+            for row in db.list_group_members(buf.group_id):
+                known.setdefault(str(row["user_id"]), str(row.get("nickname") or ""))
+            for row in db.list_group_context_messages(buf.group_id, limit=100):
+                known.setdefault(str(row["user_id"]), str(row.get("nickname") or ""))
         except Exception:
             logging.warning("读取群聊定向对象失败：%s", buf.group_id, exc_info=True)
+    names: dict[str, set[str]] = {}
+    for qq, name in known.items():
+        if len(name.strip()) >= 2:
+            names.setdefault(name, set()).add(qq)
+    for row in requests:
+        text = str(row.get("text") or "")
+        targets.update(qq for qq in known if qq.isascii() and qq.isdigit() and re.search(r"(?<!\d)" + re.escape(qq) + r"(?!\d)", text))
+        for name, ids in names.items():
+            if len(ids) == 1 and name in text:
+                targets.update(ids)
     return {qq for qq in targets if qq.isascii() and qq.isdigit() and qq != str(bridge.cfg.get("self_id", ""))}
 
 
-def extract_address(text: str, allowed: set[str]) -> tuple[str, str]:
-    """移除内部目标标记，只有许可的当前群成员可以成为 @ 对象。"""
-    matches = re.findall(r"\[TO[：:]([^\]\n]*)\]", text, flags=re.I)
-    target = next((qq.strip() for qq in matches if qq.strip() in allowed), "")
-    text = re.sub(r"\[TO[：:][^\]\n]*\]", "", text, flags=re.I)
-    text = re.sub(r"\[TO[：:][^\]\n]*$", "", text, flags=re.I)
-    return text.strip(), target
+def encode_mentions(text: str, allowed: set[str]) -> tuple[str, dict[str, str]]:
+    """把许可的 @ 标记换成单字符占位，分块时不会拆坏标记。TO 兼容旧线程。"""
+    mentions: dict[str, str] = {}
+    available = (chr(code) for code in range(0xE000, 0xF900) if chr(code) not in text)
+
+    def replace(match: re.Match) -> str:
+        qq = match[1].strip()
+        if qq not in allowed:
+            return ""
+        token = next(available, "")
+        if token:
+            mentions[token] = qq
+        return token
+
+    text = re.sub(r"\[(?:AT|TO)[：:]([^\]\n]*)\]", replace, text, flags=re.I)
+    text = re.sub(r"\[(?:AT|TO)[：:][^\]\n]*(?:$|\n)", "", text, flags=re.I)
+    return text.strip(), mentions
+
+
+def inline_mention_segments(text: str, mentions: dict[str, str]) -> list[dict[str, Any]]:
+    parts: list[dict[str, Any]] = []
+    start = 0
+    for index, char in enumerate(text):
+        if char not in mentions:
+            continue
+        if index > start:
+            parts.append({"type": "text", "data": {"text": text[start:index]}})
+        parts.append({"type": "at", "data": {"qq": mentions[char]}})
+        start = index + 1
+    if start < len(text):
+        parts.append({"type": "text", "data": {"text": text[start:]}})
+    return parts
