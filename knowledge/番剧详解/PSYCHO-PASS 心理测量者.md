@@ -1,3 +1,10 @@
+---
+title: "PSYCHO-PASS 心理测量者"
+aliases: ["PSYCHO-PASS 心理测量者", "PSYCHO-PASS。类型线索：科幻、犯罪、反乌托邦"]
+tags: ["类型:番剧", "用途:作品讨论", "媒介:动画", "索引年份:2012", "年代:2010s"]
+evidence_status: "旧资料未逐项复核"
+sources: []
+---
 # PSYCHO-PASS 心理测量者：作品、剧情与梗详解
 
 检索别名：PSYCHO-PASS 心理测量者；PSYCHO-PASS。类型线索：科幻、犯罪、反乌托邦。

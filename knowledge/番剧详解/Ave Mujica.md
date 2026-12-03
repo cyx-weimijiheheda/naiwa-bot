@@ -1,3 +1,10 @@
+---
+title: "Ave Mujica"
+aliases: ["Ave Mujica", "Ave Mujica。类型线索：《BanG Dream! It's MyGO!!!!!》/《Ave Mujica》"]
+tags: ["类型:番剧", "用途:作品讨论", "媒介:动画"]
+evidence_status: "旧资料未逐项复核"
+sources: []
+---
 # Ave Mujica：作品、剧情与梗详解
 
 检索别名：Ave Mujica；Ave Mujica。类型线索：《BanG Dream! It's MyGO!!!!!》/《Ave Mujica》。

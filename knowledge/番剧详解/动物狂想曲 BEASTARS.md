@@ -1,3 +1,10 @@
+---
+title: "动物狂想曲 BEASTARS"
+aliases: ["动物狂想曲 BEASTARS", "BEASTARS。类型线索：校园、动物社会、心理"]
+tags: ["类型:番剧", "用途:作品讨论", "媒介:动画", "索引年份:2019", "年代:2010s"]
+evidence_status: "旧资料未逐项复核"
+sources: []
+---
 # 动物狂想曲 BEASTARS：作品、剧情与梗详解
 
 检索别名：动物狂想曲 BEASTARS；BEASTARS。类型线索：校园、动物社会、心理。

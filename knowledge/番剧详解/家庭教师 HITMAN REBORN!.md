@@ -1,3 +1,10 @@
+---
+title: "家庭教师 HITMAN REBORN!"
+aliases: ["家庭教师 HITMAN REBORN!", "家庭教師HITMAN REBORN!。类型线索：少年战斗、校园"]
+tags: ["类型:番剧", "用途:作品讨论", "媒介:动画", "索引年份:2006", "年代:2000s"]
+evidence_status: "旧资料未逐项复核"
+sources: []
+---
 # 家庭教师 HITMAN REBORN!：作品、剧情与梗详解
 
 检索别名：家庭教师 HITMAN REBORN!；家庭教師HITMAN REBORN!。类型线索：少年战斗、校园。

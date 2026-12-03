@@ -1,3 +1,10 @@
+---
+title: "Charlotte"
+aliases: ["Charlotte", "Charlotte (動畫)。类型线索：超能力、校园、青春"]
+tags: ["类型:番剧", "用途:作品讨论", "媒介:动画", "索引年份:2015", "年代:2010s"]
+evidence_status: "旧资料未逐项复核"
+sources: []
+---
 # Charlotte：作品、剧情与梗详解
 
 检索别名：Charlotte；Charlotte (動畫)。类型线索：超能力、校园、青春。

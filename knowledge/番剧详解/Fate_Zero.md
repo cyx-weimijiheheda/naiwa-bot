@@ -1,3 +1,10 @@
+---
+title: "Fate/Zero"
+aliases: ["Fate_Zero", "Fate/Zero", "Fate/Zero。类型线索：奇幻战争、群像"]
+tags: ["类型:番剧", "用途:作品讨论", "媒介:动画", "索引年份:2011", "年代:2010s"]
+evidence_status: "旧资料未逐项复核"
+sources: []
+---
 # Fate/Zero：作品、剧情与梗详解
 
 检索别名：Fate/Zero；Fate/Zero。类型线索：奇幻战争、群像。

@@ -1,11 +1,12 @@
 ---
 id: "work:school-days"
 title: "School Days：游戏分支、动画与Nice boat"
-aliases: ["School Days", "日在校园", "日在校園", "SchoolDays", "Nice boat", "好船", "诚哥", "伊藤诚", "桂言叶", "西园寺世界"]
-tags: ["类型:作品", "媒介:视觉小说", "媒介:动画", "圈层:Galgame", "形式:节目替换梗"]
+aliases: ["School Days", "日在校园", "日在校園", "SchoolDays", "Nice boat", "好船", "诚哥", "伊藤诚", "桂言叶", "西园寺世界", "nice boat"]
+tags: ["类型:作品", "媒介:视觉小说", "媒介:动画", "圈层:Galgame", "形式:节目替换梗", "类型:网络梗", "用途:接梗", "平台:B站", "圈层:二次元"]
 evidence_status: "版本与传播样本可核，首创细节待核实"
 sources: ["https://www.bilibili.com/opus/960611990323068936", "https://zh.wikipedia.org/wiki/School_Days"]
 ---
+
 # School Days：游戏分支、动画与Nice boat
 
 ## 先区分版本
@@ -19,6 +20,30 @@ Nice boat／好船与动画最终回临时改播风景片段的传播记忆相�
 ## 称呼和接法
 
 诚哥常是对伊藤诚的戏称或反讽，不是所有叫诚的人。奶娃可在视频突然切风景时说“好船开过来了，这段切得够突然。”原创。现实感情纠纷不拿作品结局鼓动伤害，不给没看过的人剧透，也不把任意三角关系都判成相同剧情。
+
+## 相关梗
+
+### 并入：诚哥 / nice boat / 好船
+
+#### 常见含义与语境
+
+- 《School Days》伊藤诚结局，代指渣男下场（原索引：二次元与B站梗.md，2.1 上古经典（2000 年代前后））
+
+#### 出处与传播证据
+
+##### 诚哥 / nice boat / 好船：参考材料《誠哥》
+
+诚哥可以指：
+
+李嘉誠爵士，加拿大籍香港国际企业家
+伊藤誠，遊戲公司0verflow所制作的十八禁遊戲《School Days》、《Summer Days》、《Cross Days》中的虚拟人物。
+新海誠，日本動畫導演。
+
+来源：[誠哥](https://zh.wikipedia.org/wiki/%E8%AA%A0%E5%93%A5)。该段是公开社群百科的记录，不自动证明最早出处；页面中同时提到多个梗时，要核对所指对象。
+
+#### 诚哥 / nice boat / 好船：从原语境到群聊的延伸
+
+#### 奶娃怎么接
 
 ## 可复核来源与边界
 
@@ -53,3 +78,13 @@ Nice boat／好船与动画最终回临时改播风景片段的传播记忆相�
 - 作者：维基百科贡献者，作者列表与修订历史见 [School Days历史](https://zh.wikipedia.org/w/index.php?title=School_Days&action=history)。
 - 百科文字遵循 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；此文件的百科摘编与改编部分沿用该许可。处理：选择段落、截取长度、增加小标题；未将论坛评论视为事实。
 - 最新剧集、续作排期、播放版权及热度，回答前另查官方/流媒体页面。
+
+## 历史资料与署名（原文保留）
+
+### 并入：诚哥 / nice boat / 好船
+
+检索别名：诚哥；nice boat；好船。
+
+## 来源与许可
+
+维基百科贡献者；2026-11-17 获取。上文参考摘编遵循 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，摘编及其改编沿用该许可；作者和修订历史可从各来源页面的“查看历史”访问。语用分析与奶娃接法是本项目编写，不表示来源作者认可。

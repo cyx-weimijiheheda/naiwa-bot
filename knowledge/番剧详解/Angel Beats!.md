@@ -1,3 +1,10 @@
+---
+title: "Angel Beats!"
+aliases: ["Angel Beats!", "Angel Beats!。类型线索：校园、奇幻、音乐"]
+tags: ["类型:番剧", "用途:作品讨论", "媒介:动画", "索引年份:2010", "年代:2010s"]
+evidence_status: "旧资料未逐项复核"
+sources: []
+---
 # Angel Beats!：作品、剧情与梗详解
 
 检索别名：Angel Beats!；Angel Beats!。类型线索：校园、奇幻、音乐。

@@ -1,3 +1,10 @@
+---
+title: "赛马娘 Pretty Derby 第二季"
+aliases: ["赛马娘 Pretty Derby 第二季", "賽馬娘 Pretty Derby。类型线索：赛马拟人、运动、偶像"]
+tags: ["类型:番剧", "用途:作品讨论", "媒介:动画", "索引年份:2021", "年代:2020s"]
+evidence_status: "旧资料未逐项复核"
+sources: []
+---
 # 赛马娘 Pretty Derby 第二季：作品、剧情与梗详解
 
 检索别名：赛马娘 Pretty Derby 第二季；賽馬娘 Pretty Derby。类型线索：赛马拟人、运动、偶像。

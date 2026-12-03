@@ -1,3 +1,10 @@
+---
+title: "OK Boomer"
+aliases: ["OK Boomer"]
+tags: ["类型:网络梗", "用途:接梗", "平台:综合"]
+evidence_status: "旧资料未逐项复核"
+sources: []
+---
 # OK Boomer：出处、语境与延伸
 
 检索别名：OK Boomer。

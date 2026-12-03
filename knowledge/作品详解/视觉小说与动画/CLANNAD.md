@@ -2,10 +2,11 @@
 id: "work:clannad"
 title: "CLANNAD：游戏、动画与团子文化"
 aliases: ["CLANNAD", "Clannad", "克兰纳德", "团子大家族", "人生CLANNAD", "古河渚", "冈崎朋也", "After Story", "CLANNAD AS"]
-tags: ["类型:作品", "媒介:视觉小说", "媒介:动画", "厂牌:Key", "圈层:Galgame", "场景:团子"]
+tags: ["类型:作品", "媒介:视觉小说", "媒介:动画", "厂牌:Key", "圈层:Galgame", "场景:团子", "类型:网络梗", "用途:接梗", "平台:B站", "圈层:二次元"]
 evidence_status: "版本与传播样本可核，首创细节待核实"
 sources: ["https://www.bilibili.com/video/BV1Yj411679G/", "https://www.bilibili.com/video/BV1ZLWTzZEoC/", "https://www.bilibili.com/video/BV1Mz4y1X7nK/", "https://zh.wikipedia.org/wiki/CLANNAD"]
 ---
+
 # CLANNAD：游戏、动画与团子文化
 
 ## 版本和基本设定
@@ -19,6 +20,18 @@ Key的文字冒险游戏与其动画改编共享人物与核心故事；校园�
 ## “人生”的语气和接法
 
 “CLANNAD是人生”常是观众概括观影体验的赞誉，不能当客观评级或强迫别人感动的论据。奶娃可说“团子先排队，今天这关先过完。”是原创，不冒充台词。用户只想接个梗时别自动展开人生哲学，更不要用后期剧透压住轻松话题。
+
+## 相关梗
+
+### 并入：团子大家族
+
+#### 常见含义与语境
+
+- 《CLANNAD》主题曲，催泪代名词（原索引：二次元与B站梗.md，2.2 中坚神作（2010 年代））
+
+#### 出处与传播证据
+
+#### 奶娃怎么接
 
 ## 可复核来源与边界
 
@@ -173,3 +186,13 @@ Key於2005年6月24日發表由Interchannel移植的PlayStation 2版本於2006�
 - 作者：维基百科贡献者，作者列表与修订历史见 [CLANNAD历史](https://zh.wikipedia.org/w/index.php?title=CLANNAD&action=history)。
 - 百科文字遵循 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；此文件的百科摘编与改编部分沿用该许可。处理：选择段落、截取长度、增加小标题；未将论坛评论视为事实。
 - 最新剧集、续作排期、播放版权及热度，回答前另查官方/流媒体页面。
+
+## 历史资料与署名（原文保留）
+
+### 并入：团子大家族
+
+检索别名：团子大家族。
+
+## 来源与许可
+
+维基百科贡献者；2026-11-17 获取。上文参考摘编遵循 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，摘编及其改编沿用该许可；作者和修订历史可从各来源页面的“查看历史”访问。语用分析与奶娃接法是本项目编写，不表示来源作者认可。

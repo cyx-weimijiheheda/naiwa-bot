@@ -1,3 +1,10 @@
+---
+title: "Among Us / sus"
+aliases: ["Among Us", "sus"]
+tags: ["类型:网络梗", "用途:接梗", "平台:综合"]
+evidence_status: "旧资料未逐项复核"
+sources: []
+---
 # Among Us / sus：出处、语境与延伸
 
 检索别名：Among Us；sus。

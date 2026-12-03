@@ -49,6 +49,15 @@ def split_metadata(text: str) -> tuple[dict[str, Any], str]:
     return metadata, text[end + 5:]
 
 
+def evidence_tier(status: str) -> str:
+    """把逐条写的证据说明收敛成可筛选的档位，原文仍留在 evidence_status。"""
+    if "未逐项复核" in status or "待核实" in status or "不可考" in status or "尚未核实" in status:
+        return "部分待核实"
+    if "可核" in status or "有直接用例" in status:
+        return "有可核来源"
+    return "未逐项复核"
+
+
 def describe_document(path: Path, text: str, root: Path) -> tuple[dict[str, Any], str]:
     explicit, body = split_metadata(text)
     relative = path.relative_to(root).as_posix()
@@ -94,8 +103,10 @@ def describe_document(path: Path, text: str, root: Path) -> tuple[dict[str, Any]
     explicit_tags = string_list(explicit.get("tags"))
     if any(tag.startswith("类型:") for tag in explicit_tags):
         tags = [tag for tag in tags if not tag.startswith("类型:")]
-    tags += explicit_tags
-    tags.append(f"考据:{status}")
+    # 证据状态是正文说明，逐条原文放进 evidence_status；标签只保留少数标准档位，
+    # 否则每条不同的描述会生成几百个只有一篇的标签，检索时反而没法筛。
+    tags += [tag for tag in explicit_tags if not tag.startswith("考据:")]
+    tags.append(f"考据:{evidence_tier(status)}")
     metadata = {
         "id": str(explicit.get("id") or relative.removesuffix(".md")),
         "title": title,
