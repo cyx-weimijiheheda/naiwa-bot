@@ -73,8 +73,14 @@ class TaskIn(BaseModel):
 
 
 class SearchIn(BaseModel):
-    query: str
-    limit: int = 5
+    query: str = ""
+    limit: int = Field(default=5, ge=1, le=50)
+    tags: list[str] = Field(default_factory=list, max_length=30)
+
+
+class KnowledgeReadIn(BaseModel):
+    topic_id: str
+    offset: int = Field(default=0, ge=0)
 
 
 class IdScopeIn(BaseModel):
@@ -1317,12 +1323,28 @@ class WebPanel:
 
         # ---- 知识库 ----
 
+        @app.get("/api/knowledge/tags", dependencies=[Depends(self._require_auth)])
+        async def api_knowledge_tags(prefix: str = "") -> dict[str, Any]:
+            return {"tags": bridge.state_db.list_knowledge_tags(prefix)}
+
+        @app.post("/api/knowledge/lookup", dependencies=[Depends(self._require_auth)])
+        async def api_knowledge_lookup(body: SearchIn) -> dict[str, Any]:
+            return {"topics": bridge.state_db.find_knowledge_topics(body.query, body.limit)}
+
+        @app.post("/api/knowledge/read", dependencies=[Depends(self._require_auth)])
+        async def api_knowledge_read(body: KnowledgeReadIn) -> dict[str, Any]:
+            topic = bridge.state_db.read_knowledge_topic(body.topic_id, offset=body.offset)
+            if topic is None:
+                raise HTTPException(status_code=404, detail="不存在此已索引条目")
+            return topic
+
         @app.post("/api/knowledge/search", dependencies=[Depends(self._require_auth)])
         async def api_knowledge_search(body: SearchIn) -> dict[str, Any]:
             try:
                 from rag import search_knowledge
 
-                return {"results": search_knowledge(bridge.state_db, body.query, body.limit)}
+                return {"results": search_knowledge(bridge.state_db, body.query, body.limit, tags=body.tags),
+                        "matches": bridge.state_db.search_documents(body.query, body.limit, tags=body.tags)}
             except Exception:
                 return {"results": [], "notice": "知识库尚未构建，可在下方点「重建知识库」"}
 

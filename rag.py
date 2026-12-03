@@ -10,6 +10,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from knowledge_tags import describe_document
 from state_db import StateDB
 
 _CHUNK_SIZE = 1000
@@ -51,8 +52,8 @@ async def scan_docs(
     db: StateDB,
     extensions: tuple[str, ...] = (".md", ".txt", ".pdf"),
 ) -> int:
-    db.clear_documents()
-    count = 0
+    documents = []
+    visited: set[Path] = set()
     for base in dirs:
         base_path = Path(base)
         if not base_path.exists():
@@ -60,6 +61,10 @@ async def scan_docs(
         for path in base_path.rglob("*"):
             if not path.is_file() or path.suffix.lower() not in extensions:
                 continue
+            resolved = path.resolve()
+            if resolved in visited:
+                continue
+            visited.add(resolved)
             try:
                 if path.suffix.lower() == ".pdf":
                     from pdf_utils import extract_pdf_text
@@ -75,25 +80,44 @@ async def scan_docs(
             except Exception as exc:
                 logging.warning("知识库索引失败：%s %s", path, exc)
                 continue
-            for idx, chunk in enumerate(_chunk_text(text)):
-                db.add_document(str(path), idx, path.name, chunk)
-                count += 1
-    return count
+            metadata, body = describe_document(path, text, base_path)
+            if metadata.get("index") is False:
+                continue
+            label = "标签：" + "；".join(metadata["tags"])
+            aliases = "检索别名：" + "；".join(metadata["aliases"]) if metadata["aliases"] else ""
+            for idx, chunk in enumerate(_chunk_text(body)):
+                content = "\n".join(part for part in (label, aliases, chunk) if part)
+                documents.append((str(path), idx, metadata["title"], content, {**metadata, "body": body} if idx == 0 else metadata))
+    db.replace_documents(documents)
+    return len(documents)
 
 
 def search(db: StateDB, query: str, limit: int = 5) -> list[dict[str, Any]]:
     return db.search_documents(query, limit=limit)
 
 
-def search_knowledge(db: StateDB, query: str, limit: int = 5) -> str:
-    hits = db.search_documents(query, limit=limit)
+def search_knowledge(db: StateDB, query: str = "", limit: int = 5, *, tags: list[str] | None = None) -> str:
+    topics = db.find_knowledge_topics(query, limit=min(limit, 3)) if query else []
+    selected_tags = set(tags or [])
+    topics = [topic for topic in topics if selected_tags.issubset(topic.get("tags", []))]
+    if topics:
+        parts = []
+        for topic in topics:
+            full = db.read_knowledge_topic(topic["topic_id"], limit=8000)
+            if full:
+                next_page = f"\n（正文尚有后续，可用 read_knowledge_topic 从 offset={full['next_offset']} 续读。）" if full["next_offset"] is not None else ""
+                parts.append(f"【{topic['title']}｜条目 {topic['topic_id']}】\n匹配关键词：{'；'.join(topic['matched_keywords'])}\n标签：{'；'.join(topic['tags'])}\n考据：{topic['evidence_status']}\n{full['content']}{next_page}")
+        if parts:
+            return "\n\n".join(parts)
+    hits = db.search_documents(query, limit=limit, tags=tags)
     if not hits:
         return "（本地知识库没有找到相关内容）"
     parts = []
     for hit in hits:
         # 摘要只适合预览；详细出处、人物关系需要把命中块交给模型。
         content = db.document_content(hit["path"]) or hit.get("snippet") or ""
-        parts.append(f"【{hit['title']}】\n{content}")
+        status = str(hit.get("evidence_status") or "未标注")
+        parts.append(f"【{hit['title']}｜{status}】\n{content}")
     return "\n\n".join(parts)
 
 
@@ -104,5 +128,5 @@ class RagIndex:
     async def rebuild(self, dirs: Iterable[str | Path]) -> int:
         return await scan_docs(dirs, self.db)
 
-    def query(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
-        return self.db.search_documents(query, limit=limit)
+    def query(self, query: str = "", limit: int = 5, *, tags: list[str] | None = None) -> list[dict[str, Any]]:
+        return self.db.search_documents(query, limit=limit, tags=tags)

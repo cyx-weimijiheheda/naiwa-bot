@@ -82,6 +82,39 @@ CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts USING fts5(
     title,
     content
 );
+CREATE TABLE IF NOT EXISTS knowledge_metadata (
+    path TEXT PRIMARY KEY,
+    document_path TEXT NOT NULL,
+    tags TEXT NOT NULL DEFAULT '[]',
+    aliases TEXT NOT NULL DEFAULT '[]',
+    sources TEXT NOT NULL DEFAULT '[]',
+    evidence_status TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS knowledge_tags (
+    path TEXT NOT NULL,
+    document_path TEXT NOT NULL,
+    tag TEXT NOT NULL,
+    PRIMARY KEY (path, tag)
+);
+CREATE INDEX IF NOT EXISTS idx_knowledge_tags_tag ON knowledge_tags(tag, path);
+CREATE TABLE IF NOT EXISTS knowledge_topics (
+    topic_id TEXT PRIMARY KEY,
+    document_path TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    aliases TEXT NOT NULL,
+    tags TEXT NOT NULL,
+    sources TEXT NOT NULL,
+    evidence_status TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS knowledge_keywords (
+    keyword TEXT NOT NULL,
+    normalized TEXT NOT NULL,
+    topic_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    PRIMARY KEY (keyword, topic_id, kind)
+);
+CREATE INDEX IF NOT EXISTS idx_knowledge_keyword_normalized ON knowledge_keywords(normalized);
 CREATE INDEX IF NOT EXISTS idx_reminders_due ON reminders(status, remind_at);
 CREATE INDEX IF NOT EXISTS idx_todos_user ON todos(user_id, done);
 CREATE INDEX IF NOT EXISTS idx_jobs_next_run ON jobs(enabled, next_run);
@@ -564,46 +597,172 @@ class StateDB:
         chunk_index: int,
         title: str,
         content: str,
+        metadata: dict[str, Any] | None = None,
     ) -> None:
-        self._execute(
+        with self._lock:
+            try:
+                self._insert_document(path, chunk_index, title, content, metadata or {})
+                self._conn.commit()
+            except Exception:
+                self._conn.rollback()
+                raise
+
+    def _insert_document(self, path: str, chunk_index: int, title: str, content: str, metadata: dict[str, Any]) -> None:
+        from knowledge_tags import normalize_keyword, string_list
+
+        ident = f"{path}#{chunk_index}"
+        self._conn.execute(
             "INSERT INTO knowledge_fts (path, title, content) VALUES (?, ?, ?)",
-            (f"{path}#{chunk_index}", title, content),
+            (ident, title, content),
+        )
+        tags = string_list(metadata.get("tags"))
+        self._conn.execute(
+            "INSERT OR REPLACE INTO knowledge_metadata (path, document_path, tags, aliases, sources, evidence_status) VALUES (?, ?, ?, ?, ?, ?)",
+            (ident, path, json.dumps(tags, ensure_ascii=False), json.dumps(string_list(metadata.get("aliases")), ensure_ascii=False), json.dumps(string_list(metadata.get("sources")), ensure_ascii=False), str(metadata.get("evidence_status") or "")),
+        )
+        self._conn.execute("DELETE FROM knowledge_tags WHERE path = ?", (ident,))
+        self._conn.executemany("INSERT INTO knowledge_tags (path, document_path, tag) VALUES (?, ?, ?)", [(ident, path, tag) for tag in tags])
+        if chunk_index == 0:
+            topic_id = str(metadata.get("id") or path)
+            self._conn.execute(
+                "INSERT INTO knowledge_topics (topic_id, document_path, title, content, aliases, tags, sources, evidence_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (topic_id, path, title, str(metadata.get("body") or content), json.dumps(string_list(metadata.get("aliases")), ensure_ascii=False), json.dumps(tags, ensure_ascii=False), json.dumps(string_list(metadata.get("sources")), ensure_ascii=False), str(metadata.get("evidence_status") or "")),
+            )
+            keywords = [(title, "title"), (Path(path).stem, "title")]
+            keywords += [(item, "alias") for item in string_list(metadata.get("aliases"))]
+            keywords += [(item, "tag") for item in tags]
+            self._conn.executemany(
+                "INSERT OR IGNORE INTO knowledge_keywords (keyword, normalized, topic_id, kind) VALUES (?, ?, ?, ?)",
+                [(word, normalize_keyword(word), topic_id, kind) for word, kind in keywords if word.strip()],
+            )
+
+    def replace_documents(self, documents: list[tuple]) -> None:
+        """完整扫描成功后原子替换索引，失败时保留旧索引和标签。"""
+        with self._lock:
+            try:
+                self._conn.execute("BEGIN IMMEDIATE")
+                for table in ("knowledge_fts", "knowledge_metadata", "knowledge_tags", "knowledge_topics", "knowledge_keywords"):
+                    self._conn.execute(f"DELETE FROM {table}")
+                for document in documents:
+                    self._insert_document(*document)
+                self._conn.commit()
+            except Exception:
+                self._conn.rollback()
+                raise
+
+    @staticmethod
+    def _knowledge_tag_filter(tags: list[str] | None) -> tuple[str, tuple]:
+        from knowledge_tags import string_list
+
+        selected = string_list(tags)
+        if not selected:
+            return "", ()
+        placeholders = ",".join("?" for _ in selected)
+        return (f" AND path IN (SELECT path FROM knowledge_tags WHERE tag IN ({placeholders}) GROUP BY path HAVING COUNT(DISTINCT tag) = ?)", (*selected, len(selected)))
+
+    def _knowledge_metadata_hits(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        if not rows:
+            return []
+        paths = [row["path"] for row in rows]
+        metadata = self._query("SELECT * FROM knowledge_metadata WHERE path IN (" + ",".join("?" for _ in paths) + ")", tuple(paths))
+        by_path = {row["path"]: row for row in metadata}
+        for row in rows:
+            meta = by_path.get(row["path"])
+            if meta:
+                row.update({key: json.loads(meta[key]) for key in ("tags", "aliases", "sources")})
+                row["evidence_status"] = meta["evidence_status"]
+                row["document_path"] = meta["document_path"]
+        return rows
+
+    def list_knowledge_tags(self, prefix: str = "") -> list[dict[str, Any]]:
+        return self._query(
+            "SELECT tag, COUNT(DISTINCT document_path) AS documents FROM knowledge_tags WHERE substr(tag, 1, length(?)) = ? GROUP BY tag ORDER BY documents DESC, tag",
+            (prefix, prefix),
         )
 
-    def search_documents(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
-        trimmed = query.strip()
-        if not trimmed:
+    def find_knowledge_topics(self, keyword: str, limit: int = 8) -> list[dict[str, Any]]:
+        """优先精确别名，其次输入中出现的关键词；保留歧义，不猜同名身份。"""
+        from knowledge_tags import normalize_keyword
+
+        normalized = normalize_keyword(keyword)
+        if not normalized:
             return []
+        rows = self._query(
+            "SELECT t.topic_id, t.document_path, t.title, t.aliases, t.tags, t.sources, t.evidence_status, k.keyword, k.kind, k.normalized"
+            " FROM knowledge_keywords k JOIN knowledge_topics t ON t.topic_id = k.topic_id"
+            " WHERE k.normalized = ? OR (length(k.normalized) >= 2 AND instr(?, k.normalized) > 0)",
+            (normalized, normalized),
+        )
+        matches = {}
+        for row in rows:
+            score = (100 if row["normalized"] == normalized else 0) + len(row["normalized"]) * 2 + {"alias": 6, "title": 4, "tag": 2}[row["kind"]]
+            ident = row["topic_id"]
+            if ident not in matches:
+                matches[ident] = {key: row[key] for key in ("topic_id", "document_path", "title", "evidence_status")}
+                matches[ident].update({key: json.loads(row[key]) for key in ("tags", "aliases", "sources")})
+                matches[ident].update(score=score, matched_keywords=[])
+            matches[ident]["score"] = max(matches[ident]["score"], score)
+            if row["keyword"] not in matches[ident]["matched_keywords"]:
+                matches[ident]["matched_keywords"].append(row["keyword"])
+        return sorted(matches.values(), key=lambda item: (-item["score"], item["title"]))[:max(1, min(30, int(limit)))]
+
+    def read_knowledge_topic(self, topic_id: str, offset: int = 0, limit: int = 8000) -> dict[str, Any] | None:
+        """只读索引中存在的条目；ID 不是可任意读取的文件路径。"""
+        rows = self._query("SELECT * FROM knowledge_topics WHERE topic_id = ?", (topic_id,))
+        if not rows:
+            return None
+        row = rows[0]
+        content = row["content"]
+        offset, limit = max(0, int(offset)), max(1, min(16000, int(limit)))
+        row["content"] = content[offset:offset + limit]
+        row["offset"], row["total_chars"] = offset, len(content)
+        row["next_offset"] = offset + limit if offset + limit < len(content) else None
+        row.update({key: json.loads(row[key]) for key in ("aliases", "tags", "sources")})
+        return row
+
+    def search_documents(self, query: str, limit: int = 5, *, tags: list[str] | None = None) -> list[dict[str, Any]]:
+        trimmed = query.strip()
+        limit = max(1, min(50, int(limit)))
+        tag_filter, tag_params = self._knowledge_tag_filter(tags)
+        if not trimmed:
+            if not tag_filter:
+                return []
+            rows = self._query(
+                "SELECT path, title, substr(content,1,180) AS snippet FROM knowledge_fts WHERE 1"
+                + tag_filter + " GROUP BY (SELECT document_path FROM knowledge_metadata m WHERE m.path = knowledge_fts.path) ORDER BY title LIMIT ?",
+                (*tag_params, limit),
+            )
+            return self._knowledge_metadata_hits(rows)
         try:
             fts_query = '"' + trimmed.replace('"', '""') + '"'
             rows = self._query(
                 "SELECT path, title, snippet(knowledge_fts, 2, '…', '…', '…', 12) AS snippet"
-                " FROM knowledge_fts WHERE knowledge_fts MATCH ? ORDER BY rank LIMIT ?",
-                (fts_query, int(limit)),
+                " FROM knowledge_fts WHERE knowledge_fts MATCH ?" + tag_filter + " ORDER BY rank LIMIT ?",
+                (fts_query, *tag_params, limit),
             )
         except sqlite3.OperationalError:
             rows = []
         if rows:
-            return rows
+            return self._knowledge_metadata_hits(rows)
         # FTS5 没有中文分词，整句 MATCH 基本命不中英文以外的长查询。
         # 先按整句子串兜底，再不中就把查询拆成词/三字窗逐项 LIKE 并打分。
         like = f"%{trimmed}%"
         rows = self._query(
             "SELECT path, title, content"
-            " FROM knowledge_fts WHERE title LIKE ? OR content LIKE ?"
-            " ORDER BY rowid DESC LIMIT ?",
-            (like, like, int(limit)),
+            " FROM knowledge_fts WHERE (title LIKE ? OR content LIKE ?)"
+            + tag_filter + " ORDER BY rowid DESC LIMIT ?",
+            (like, like, *tag_params, limit),
         )
         if rows:
-            return [
+            return self._knowledge_metadata_hits([
                 {
                     "path": row["path"],
                     "title": row["title"],
                     "snippet": self._snippet_around(row.get("content") or "", [trimmed]),
                 }
                 for row in rows
-            ]
-        return self._search_documents_by_terms(trimmed, int(limit))
+            ])
+        return self._knowledge_metadata_hits(self._search_documents_by_terms(trimmed, limit, tags=tags))
 
     @staticmethod
     def _knowledge_terms(query: str, max_terms: int = 24) -> list[str]:
@@ -643,7 +802,7 @@ class StateDB:
                     terms.append(candidate)
         return terms[:max_terms]
 
-    def _search_documents_by_terms(self, query: str, limit: int) -> list[dict[str, Any]]:
+    def _search_documents_by_terms(self, query: str, limit: int, *, tags: list[str] | None = None) -> list[dict[str, Any]]:
         terms = self._knowledge_terms(query)
         if not terms:
             return []
@@ -651,10 +810,11 @@ class StateDB:
         params: list[Any] = []
         for term in terms:
             params.extend([f"%{term}%", f"%{term}%"])
+        tag_filter, tag_params = self._knowledge_tag_filter(tags)
         candidates = self._query(
             "SELECT path, title, substr(content, 1, 200) AS snippet, content"
-            f" FROM knowledge_fts WHERE {clause} LIMIT 200",
-            tuple(params),
+            f" FROM knowledge_fts WHERE ({clause})" + tag_filter + " LIMIT 200",
+            (*params, *tag_params),
         )
         if not candidates:
             return []
@@ -745,7 +905,7 @@ class StateDB:
         return snippet
 
     def clear_documents(self) -> None:
-        self._execute("DELETE FROM knowledge_fts")
+        self.replace_documents([])
 
     def close(self) -> None:
         with self._lock:

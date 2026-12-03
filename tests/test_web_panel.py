@@ -93,6 +93,26 @@ def test_chat_endpoint(tmp_path):
     assert r.json()["replies"] == ["echo:你好"]
 
 
+def test_knowledge_keyword_lookup_tag_filter_and_read_are_authenticated(tmp_path):
+    panel, bridge = make_panel(tmp_path)
+    bridge.state_db.add_document("sifeng.md", 0, "司凤音乐", "资料正文", metadata={
+        "id": "meme:sifeng", "aliases": ["邦吧邦吧"], "tags": ["系列:司凤", "平台:B站"],
+        "body": "# 司凤音乐\n来源和关联曲目。",
+    })
+    client = TestClient(panel.app)
+    assert client.get("/api/knowledge/tags").status_code in (401, 403)
+    tags = client.get("/api/knowledge/tags?prefix=系列:", headers=authed(None)).json()["tags"]
+    assert tags == [{"tag": "系列:司凤", "documents": 1}]
+    topics = client.post("/api/knowledge/lookup", json={"query": "邦吧邦吧"}, headers=authed(None)).json()["topics"]
+    assert topics[0]["topic_id"] == "meme:sifeng"
+    topic = client.post("/api/knowledge/read", json={"topic_id": topics[0]["topic_id"]}, headers=authed(None))
+    assert "来源和关联曲目" in topic.json()["content"]
+    assert client.post("/api/knowledge/read", json={"topic_id": "/etc/passwd"}, headers=authed(None)).status_code == 404
+    result = client.post("/api/knowledge/search", json={"tags": ["系列:司凤"]}, headers=authed(None))
+    assert result.status_code == 200
+    assert result.json()["matches"][0]["title"] == "司凤音乐"
+
+
 def test_reminders_post(tmp_path):
     bridge = FakeBridge(tmp_path)
     panel = WebPanel(bridge)

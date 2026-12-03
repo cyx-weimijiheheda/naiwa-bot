@@ -170,6 +170,12 @@
 
   .addbar { display: flex; gap: 8px; }
   .addbar input { flex: 1; }
+  .kb-tools { border: 1px solid var(--line); border-radius: var(--r); padding: 10px; background: var(--panel); }
+  .kb-tools summary { cursor: pointer; }
+  .kb-tools .addbar { margin-top: 10px; flex-wrap: wrap; }
+  .kb-tools input { min-width: 140px; }
+  .kb-tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 130px; overflow: auto; margin-top: 10px; }
+  .kb-results { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; font: inherit; }
 
   /* ── 行（贯穿全局的左色条签名）─────────────────────── */
   .rows { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
@@ -582,6 +588,16 @@
       <button class="btn primary" id="taskAdd">提交任务</button>
       <button class="btn" id="kbRebuild" title="重新扫描 rag_dirs 里的文档">重建知识库</button>
     </div>
+    <details class="kb-tools" id="kbPanel">
+      <summary>知识库 · 标签与检索</summary>
+      <div class="addbar">
+        <input id="kbQuery" aria-label="知识库关键词" placeholder="梗名、角色、作品；也可只按标签浏览">
+        <input id="kbTags" aria-label="知识库标签" placeholder="标签：系列:滚木，平台:B站">
+        <button class="btn" id="kbSearch">检索资料</button>
+      </div>
+      <div class="kb-tags" id="kbTagList" aria-label="知识库可选标签"></div>
+      <pre class="kb-results" id="kbResults" aria-live="polite"></pre>
+    </details>
     <div class="rows" id="taskRows"></div>
   </section>
 
@@ -1153,6 +1169,7 @@ async function addTodo() {
 
 /* ── 任务 ───────────────────────────────────────────── */
 async function loadTasks() {
+  loadKnowledgeTags();
   const box = $("taskRows");
   let d;
   try { d = await api("/api/tasks?scope=" + encodeURIComponent(currentScope())); }
@@ -1208,10 +1225,50 @@ async function rebuildKnowledge() {
   $("kbRebuild").disabled = true;
   try {
     const d = await api("/api/knowledge/rebuild", { method: "POST" });
-    if (d.ok) toast("知识库已重建，共索引 " + d.indexed + " 个文本块（" + d.seconds + " 秒）", "good");
+    if (d.ok) { toast("知识库已重建，共索引 " + d.indexed + " 个文本块（" + d.seconds + " 秒）", "good"); loadKnowledgeTags(); }
     else toast("重建失败：" + (d.message || "未知原因"), "bad");
   } catch (err) { toast(err.message, "bad"); }
   finally { $("kbRebuild").disabled = false; }
+}
+
+function selectedKnowledgeTags() {
+  return [...new Set($("kbTags").value.split(/[,，;；\n]/).map(s => s.trim()).filter(Boolean))];
+}
+
+async function loadKnowledgeTags() {
+  try {
+    const d = await api("/api/knowledge/tags");
+    const selected = new Set(selectedKnowledgeTags());
+    const box = $("kbTagList");
+    box.replaceChildren();
+    for (const item of d.tags || []) {
+      const button = document.createElement("button");
+      button.className = "btn";
+      button.type = "button";
+      button.setAttribute("aria-pressed", selected.has(item.tag) ? "true" : "false");
+      button.textContent = (selected.has(item.tag) ? "✓ " : "") + item.tag + " · " + item.documents;
+      button.addEventListener("click", () => {
+        const tags = new Set(selectedKnowledgeTags());
+        if (tags.has(item.tag)) tags.delete(item.tag); else tags.add(item.tag);
+        $("kbTags").value = [...tags].join("，");
+        loadKnowledgeTags();
+        searchKnowledge();
+      });
+      box.append(button);
+    }
+    if (!box.childNodes.length) box.textContent = "尚无标签，重建知识库后显示。";
+  } catch (_) { $("kbTagList").textContent = "暂时无法读取标签。"; }
+}
+
+async function searchKnowledge() {
+  $("kbSearch").disabled = true;
+  try {
+    const d = await api("/api/knowledge/search", { method: "POST", body: {
+      query: $("kbQuery").value.trim(), tags: selectedKnowledgeTags(), limit: 8,
+    }});
+    $("kbResults").textContent = d.notice || d.results || "没有找到相关资料。";
+  } catch (err) { $("kbResults").textContent = err.message; }
+  finally { $("kbSearch").disabled = false; }
 }
 
 /* ── 行操作（事件委托）───────────────────────────────── */
@@ -1889,6 +1946,9 @@ $("todoText").addEventListener("keydown", (e) => { if (e.key === "Enter") addTod
 $("taskAdd").addEventListener("click", addTask);
 $("taskText").addEventListener("keydown", (e) => { if (e.key === "Enter") addTask(); });
 $("kbRebuild").addEventListener("click", rebuildKnowledge);
+$("kbSearch").addEventListener("click", searchKnowledge);
+$("kbQuery").addEventListener("keydown", e => { if (e.key === "Enter") searchKnowledge(); });
+$("kbTags").addEventListener("keydown", e => { if (e.key === "Enter") { loadKnowledgeTags(); searchKnowledge(); } });
 
 $("ctxRefresh").addEventListener("click", loadContexts);
 $("ctxClose").addEventListener("click", () => { $("ctxView").hidden = true; });
