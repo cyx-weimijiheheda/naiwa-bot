@@ -170,12 +170,11 @@
 
   .addbar { display: flex; gap: 8px; }
   .addbar input { flex: 1; }
-  .kb-tools { border: 1px solid var(--line); border-radius: var(--r); padding: 10px; background: var(--panel); }
-  .kb-tools summary { cursor: pointer; }
-  .kb-tools .addbar { margin-top: 10px; flex-wrap: wrap; }
+  .kb-tools { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: auto; gap: 10px; border: 1px solid var(--line); border-radius: var(--r); padding: 10px; background: var(--panel); }
+  .kb-tools .addbar { flex-wrap: wrap; }
   .kb-tools input { min-width: 140px; }
-  .kb-tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 130px; overflow: auto; margin-top: 10px; }
-  .kb-results { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; font: inherit; }
+  .kb-tags { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: 6px; max-height: 130px; overflow: auto; }
+  .kb-results { flex: 1; min-height: 100px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; font: inherit; }
 
   /* ── 行（贯穿全局的左色条签名）─────────────────────── */
   .rows { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
@@ -536,6 +535,7 @@
   <button           data-tab="reminders"  role="tab">提醒</button>
   <button           data-tab="todos"      role="tab">待办</button>
   <button           data-tab="tasks"      role="tab">任务</button>
+  <button           data-tab="knowledge"  role="tab">知识库</button>
   <button           data-tab="contexts"   role="tab">上下文</button>
   <button           data-tab="chat"       role="tab">聊天</button>
   <button           data-tab="settings"   role="tab">设置</button>
@@ -586,10 +586,18 @@
     <div class="addbar">
       <input id="taskText" placeholder="交给机器人执行的任务">
       <button class="btn primary" id="taskAdd">提交任务</button>
-      <button class="btn" id="kbRebuild" title="重新扫描 rag_dirs 里的文档">重建知识库</button>
     </div>
-    <details class="kb-tools" id="kbPanel">
-      <summary>知识库 · 标签与检索</summary>
+    <div class="rows" id="taskRows"></div>
+  </section>
+
+  <!-- 知识库 -->
+  <section class="panel" id="panel-knowledge">
+    <div class="toolbar">
+      <b>知识库</b>
+      <span class="meta">全局共享 · 关键词与标签检索</span>
+      <button class="btn" id="kbRebuild" title="重新读取本地资料，更新检索索引">重建知识库</button>
+    </div>
+    <div class="kb-tools" id="kbPanel">
       <div class="addbar">
         <input id="kbQuery" aria-label="知识库关键词" placeholder="梗名、角色、作品；也可只按标签浏览">
         <input id="kbTags" aria-label="知识库标签" placeholder="标签：系列:滚木，平台:B站">
@@ -597,8 +605,7 @@
       </div>
       <div class="kb-tags" id="kbTagList" aria-label="知识库可选标签"></div>
       <pre class="kb-results" id="kbResults" aria-live="polite"></pre>
-    </details>
-    <div class="rows" id="taskRows"></div>
+    </div>
   </section>
 
   <!-- 上下文 -->
@@ -792,6 +799,7 @@ function switchTab(name) {
   stopLogPolling();
   if (name === "logs") { loadLogs(true); if (state.logs.follow) startLogPolling(); }
   else if (name === "tasks") loadTasks();
+  else if (name === "knowledge") loadKnowledgeTags();
   else if (name === "todos") loadTodos();
   else if (name === "reminders") loadReminders();
   else if (name === "contexts") loadContexts();
@@ -1169,7 +1177,6 @@ async function addTodo() {
 
 /* ── 任务 ───────────────────────────────────────────── */
 async function loadTasks() {
-  loadKnowledgeTags();
   const box = $("taskRows");
   let d;
   try { d = await api("/api/tasks?scope=" + encodeURIComponent(currentScope())); }
