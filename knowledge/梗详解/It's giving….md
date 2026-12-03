@@ -63,6 +63,8 @@ sources: ["https://ling.yale.edu/media/272/download?inline", "https://www.npr.or
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：It's giving…。
 
 ## 常见含义与语境

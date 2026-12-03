@@ -52,6 +52,8 @@ sources: ["https://en.wikipedia.org/wiki/Gunshow", "https://en.wikipedia.org/wik
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：This is fine。
 
 ## 常见含义与语境

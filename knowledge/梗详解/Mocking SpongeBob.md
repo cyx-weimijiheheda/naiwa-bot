@@ -51,6 +51,8 @@ sources: ["https://en.wikipedia.org/wiki/SpongeBob_SquarePants", "https://knowyo
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：Mocking SpongeBob。
 
 ## 常见含义与语境

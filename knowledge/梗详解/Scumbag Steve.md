@@ -49,6 +49,8 @@ Scumbag Steve 是 2011 年初在 Reddit 起势的"建议动物"（Advice Animal�
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：Scumbag Steve。
 
 ## 常见含义与语境

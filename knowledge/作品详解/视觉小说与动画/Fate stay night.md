@@ -67,6 +67,8 @@ sources: ["https://www.bilibili.com/read/cv1926748/", "https://zh.wikipedia.org/
 
 ## 历史资料与署名（原文保留）
 
+
+
 ## 同一原作的不同路线
 
 卫宫士郎卷入圣杯战争，与Saber等角色相遇。视觉小说的Fate、Unlimited Blade Works、Heaven’s Feel是不同路线；TV、剧场版改编各有侧重点，不应把三个结局无缝拼成连续事件。Fate/Zero有前传关联但另作独立索引。
@@ -84,8 +86,3 @@ sources: ["https://www.bilibili.com/read/cv1926748/", "https://zh.wikipedia.org/
 群友全揽任务：“正义的伙伴先别一人接全组作业。”原创。只接具体情境，不背长篇价值论，不随意泄露身份谜底，和FGO的英灵养成梗区分。
 
 ## 可复核来源与边界
-
-- [来源 1](https://www.bilibili.com/read/cv1926748/)
-- [来源 2](https://zh.wikipedia.org/wiki/Fate/stay_night)
-
-整理日期：2026-12-03。科普、搬运、合集的上传日只证明该样本当时已存在，不自动证明首创；标题和简介不能替代未看过的音轨。本文为项目原创整理与接话示例，引用视频、音乐与原作权利归各作者，不收录整段歌词或视频转录。

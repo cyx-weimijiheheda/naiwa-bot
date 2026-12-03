@@ -60,6 +60,8 @@ sources: ["https://knowyourmeme.com/memes/big-chungus", "https://www.dictionary.
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：Big Chungus。
 
 ## 常见含义与语境

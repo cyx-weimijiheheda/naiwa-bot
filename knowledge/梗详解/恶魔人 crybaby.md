@@ -52,6 +52,8 @@ sources: ["https://ja.wikipedia.org/wiki/DEVILMAN_crybaby"]
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：恶魔人 crybaby。
 
 ## 常见含义与语境

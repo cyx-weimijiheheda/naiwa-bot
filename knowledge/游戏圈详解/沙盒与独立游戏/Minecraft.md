@@ -82,6 +82,8 @@ sources: ["https://www.bilibili.com/video/BV1RNCAYEEQp/", "https://www.bilibili.
 
 ## 历史资料与署名（原文保留）
 
+
+
 ## 作品、角色和语境
 
 方块建造、生存和红石装置是主要语境。苦力怕是会接近并爆炸的生物，嘶声与家园突然毁坏形成玩家共同记忆，不是所有绿色像素角色都叫苦力怕。
@@ -99,10 +101,3 @@ Java、基岩、模组和自制动画要分清。标题写“囚禁后变异”�
 群友刚把项目拼好：“听见苦力怕那个嘶了，先存档。”原创。需要具体玩法时问版本/模组；现实磁盘和代码操作不要用玩梗掩盖后果。
 
 ## 可复核来源与边界
-
-- [来源 1](https://www.bilibili.com/video/BV1RNCAYEEQp/)
-- [来源 2](https://www.bilibili.com/video/BV1Nu4y1B7iJ/)
-- [来源 3](https://www.bilibili.com/video/BV1CgLczbELm/)
-- [来源 4](https://www.bilibili.com/read/cv20557805/)
-
-整理日期：2026-12-03。科普、搬运、合集的上传日只证明该样本当时已存在，不自动证明首创；标题和简介不能替代未看过的音轨。本文为项目原创整理与接话示例，引用视频、音乐与原作权利归各作者，不收录整段歌词或视频转录。

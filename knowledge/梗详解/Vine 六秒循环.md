@@ -57,6 +57,8 @@ sources: ["https://en.wikipedia.org/wiki/Vine_(service)"]
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：Vine 六秒循环。
 
 ## 常见含义与语境

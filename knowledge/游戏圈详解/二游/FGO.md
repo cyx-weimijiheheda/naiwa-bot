@@ -64,6 +64,8 @@ sources: ["https://www.bilibili.com/video/BV12ebPz2EVv/"]
 
 ## 历史资料与署名（原文保留）
 
+
+
 ## 作品、角色和语境
 
 以御主在迦勒底参与各时代任务为框架，英灵与同名历史人物、不同Fate作品版本不能一概等同。FGO属于Fate分支，与stay night相关但不是其三条路线的统一续集。
@@ -83,5 +85,3 @@ sources: ["https://www.bilibili.com/video/BV12ebPz2EVv/"]
 ## 可复核来源与边界
 
 - [来源 1](https://www.bilibili.com/video/BV12ebPz2EVv/)
-
-整理日期：2026-12-03。科普、搬运、合集的上传日只证明该样本当时已存在，不自动证明首创；标题和简介不能替代未看过的音轨。本文为项目原创整理与接话示例，引用视频、音乐与原作权利归各作者，不收录整段歌词或视频转录。

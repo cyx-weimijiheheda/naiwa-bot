@@ -81,6 +81,8 @@ sources: ["https://www.bilibili.com/video/BV1ghDyBiETr/", "https://www.bilibili.
 
 ## 历史资料与署名（原文保留）
 
+
+
 ## 作品、角色和语境
 
 音游以节奏输入和判定为核心；手元是展示手部实际操作的画面，并不自动等于作弊证明或绝对成绩凭据。FC、AP及综合评级名在不同游戏有不同定义，不能把一个游戏阈值套全部音游。
@@ -98,9 +100,3 @@ sources: ["https://www.bilibili.com/video/BV1ghDyBiETr/", "https://www.bilibili.
 群友同时开十个任务：“你这待办不是并行，是谱面突然考全押了。”原创。严肃问设置时按具体游戏版本解答，不用音游优越感嘲笑新手。
 
 ## 可复核来源与边界
-
-- [来源 1](https://www.bilibili.com/video/BV1ghDyBiETr/)
-- [来源 2](https://www.bilibili.com/video/BV1so4y1X7tL/)
-- [来源 3](https://www.bilibili.com/opus/964982596321673239)
-
-整理日期：2026-12-03。科普、搬运、合集的上传日只证明该样本当时已存在，不自动证明首创；标题和简介不能替代未看过的音轨。本文为项目原创整理与接话示例，引用视频、音乐与原作权利归各作者，不收录整段歌词或视频转录。

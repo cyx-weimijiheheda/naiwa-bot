@@ -54,6 +54,8 @@ SBTI 全称 **Silly Big Personality Test**，直译「傻乎乎的大人格测�
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：SBTI。
 
 ## 常见含义与语境

@@ -62,6 +62,8 @@ main character energy 也有三种。夸：她今天走红毯那段真有 main c
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：NPC；main character energy。
 
 ## 常见含义与语境

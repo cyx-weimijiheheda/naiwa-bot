@@ -52,6 +52,8 @@ sources: ["https://en.wikipedia.org/wiki/Bruh"]
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：Bruh moment。
 
 ## 常见含义与语境

@@ -51,6 +51,8 @@ sources: ["https://www.wired.com/story/distracted-boyfriend-meme-photographer-in
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：Distracted Boyfriend。
 
 ## 常见含义与语境

@@ -56,6 +56,8 @@ Rage Comics 的用法更简单：把情绪画出来。Forever Alone 是孤独，
 
 ## 历史资料与署名（原文保留）
 
+
+
 检索别名：Rage Comics；Trollface。
 
 ## 常见含义与语境
