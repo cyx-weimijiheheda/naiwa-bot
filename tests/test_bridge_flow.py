@@ -67,7 +67,7 @@ def test_private_message_flow():
                 payload = json.loads(raw)
                 if payload.get("action") == "send_private_msg":
                     replies.append(payload["params"]["message"])
-                    if len(replies) >= 2:
+                    if len(replies) >= 1:
                         break
 
         async with websockets.serve(ws_handler, "127.0.0.1", 0) as server:
@@ -97,7 +97,7 @@ def test_private_message_flow():
                 bridge = Bridge(cfg, store, AgentClient(cfg))
                 task = asyncio.create_task(bridge.connect_loop())
                 for _ in range(50):
-                    if len(replies) >= 2:
+                    if len(replies) >= 1:
                         break
                     await asyncio.sleep(0.1)
                 task.cancel()
@@ -105,8 +105,8 @@ def test_private_message_flow():
                     await task
                 except asyncio.CancelledError:
                     pass
-        assert replies[0] == "收到，我先看下"
-        assert "假的 Codex 回复" in replies[1]
+        assert len(replies) == 1
+        assert "假的 Codex 回复" in replies[0]
 
     asyncio.run(scenario())
 
@@ -134,7 +134,7 @@ def test_roleplay_message_flow():
                 payload = json.loads(raw)
                 if payload.get("action") == "send_private_msg":
                     replies.append(payload["params"]["message"])
-                    if len(replies) >= 2:
+                    if len(replies) >= 1:
                         break
 
         async with websockets.serve(ws_handler, "127.0.0.1", 0) as server:
@@ -168,7 +168,7 @@ def test_roleplay_message_flow():
                 bridge = Bridge(cfg, store, AgentClient(cfg))
                 task = asyncio.create_task(bridge.connect_loop())
                 for _ in range(50):
-                    if len(replies) >= 2:
+                    if len(replies) >= 1:
                         break
                     await asyncio.sleep(0.1)
                 task.cancel()
@@ -178,8 +178,8 @@ def test_roleplay_message_flow():
                     pass
                 prompt_text = prompt_file.read_text(encoding="utf-8")
                 os.environ.pop("FAKE_AGENT_PROMPT_FILE", None)
-        assert replies[0] in ("收到，我处理一下。", "好的，稍等。", "了解。")
-        assert "假的 Codex 回复" in replies[1]
+        assert len(replies) == 1
+        assert "假的 Codex 回复" in replies[0]
         # 人设已移进 system instructions，user prompt 不再重复一份；
         # 这里只验证走了人格分支而不是普通工作模式。
         assert "[普通工作模式]" not in prompt_text

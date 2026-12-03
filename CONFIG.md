@@ -1,4 +1,4 @@
-# 奶娃 Bot 配置手册
+# 配置手册
 
 全部可配置项及默认值。**[config.example.json](config.example.json) 只保留必填与最常用的几项**，
 其余配置留空时使用内置默认值，按需调整即可。
@@ -44,7 +44,7 @@
 | `group_whitelist` | `[]` | 生效的群号列表；留空 = 不限制。建议只填自己可控的群 |
 | `group_full_access_qq` | `[]` | 群里允许使用命令执行与文件读写的成员；留空 = 沿用 `full_access_qq` |
 | `group_full_access_control_enabled` | `true` | 是否优先执行真实 `full_access_qq` 成员指定的交流对象、语气与动作；默认开启，不改变工具授权，保存后热更新 |
-| `group_full_access_control_rules` | `（空）` | 可信成员指令的补充规则，例如认真要求不接梗、指定对象时直接对其说话；留空使用内置规则，保存后热更新 |
+| `group_full_access_control_rules` | `""` | 可信成员指令的补充规则，例如认真要求不接梗、指定对象时直接对其说话；留空使用内置规则，保存后热更新 |
 | `group_offline_recovery_enabled` | `true` | 启动/重连后静默补读缺失群消息，去重保存并压缩后加入本群背景；默认开启，不回复历史消息。开关热更新，开启后下次连接或遇到尚未补读的群时生效 |
 | `group_offline_lookback_hours` | `24` | 离线补读最多回溯多少小时，1–720；默认 24。首次运行也按此范围补读，较早消息不拉取 |
 | `group_offline_max_messages` | `300` | 每群每次连接最多读取的历史条数（含翻页重叠与已知消息），1–2000；默认 300，超过上限的较早记录不补读 |
@@ -103,10 +103,10 @@
 | `shell_enabled` | `true` | 允许执行命令（限制在 `workdir` 内） |
 | `file_tools_enabled` | `true` | 允许读写文件（限制在 `workdir` 内） |
 | `web_search_enabled` | `true` | 允许联网搜索 |
-| `web_search_max_calls` | `2` | 每次模型调用最多发起的联网搜索次数；三个搜索工具共享，0 = 不发起 |
-| `web_search_cache_seconds` | `300` | 同账号相同查询的进程内缓存秒数；0 = 不缓存，不跨账号共享 |
+| `web_search_max_calls` | `2` | 每次模型调用最多发起的联网搜索次数，三个搜索工具共享预算；0 = 不发起 |
+| `web_search_cache_seconds` | `300` | 同账号相同查询结果的进程内缓存秒数；0 = 不缓存；不同账号不共享结果 |
 | `web_search_timeout_seconds` | `25` | 外部搜索脚本/国内搜索的超时秒数 |
-| `tool_call_limit` | `12` | 每次模型调用的全部工具调用上限，避免空转；复杂任务可适当提高 |
+| `tool_call_limit` | `12` | 每次模型调用的工具调用总上限，防止模型反复调用工具空转 |
 | `knowledge_tool_enabled` | `true` | 允许助手检索本地知识库（`/知识库 重建` 建立的索引） |
 | `skills_tool_enabled` | `true` | 允许助手调用 `skills/` 下的外部技能 |
 | `github_token` | `""` | 可选：GitHub 技能用的 token，填了能提高 API 限额 |
@@ -196,8 +196,8 @@ PDF 转文字、视频抽帧 + 字幕 + 语音转写。
 | `casual_phrases` | `["早", "早安", "早上好", "哎", "唉", "好累", "在"]` | 明显是闲聊的短句，例如 `早`、`好累` |
 | `task_follow_idle_sec` | `7200` | 上一轮是任务时，多久内的短回复继续当任务（秒） |
 | `task_auto_length` | `60` | 超过多少字自动当任务处理 |
-| `task_ack_lines` | `["收到，我先看下", "这个我处理一下"]` | 收到任务先回的短句（可随机选一条） |
-| `ack_delay_sec` | `0.8` | 先回「收到」的延迟（秒） |
+| `task_ack_lines` | `[]` | 旧配置兼容字段，已停用；任务交给模型直接回应，不自动发送确认短句 |
+| `ack_delay_sec` | `0` | 旧配置兼容字段，已停用；不再延迟发送确认短句 |
 
 ## 任务分阶段
 
@@ -214,9 +214,7 @@ PDF 转文字、视频抽帧 + 字幕 + 语音转写。
 
 ## 人格设定
 
-本仓库的示例配置加载奶娃人格：`persona_name=奶娃`，`persona_prompt_file=prompts/naiwa-chat.md`，`rag_dirs=["knowledge"]`。下表是底层配置加载器的默认值；不使用示例配置且人格留空时才回退普通助手。
-
-`persona_prompt` 非空会覆盖人设文件；跟随仓库人设时设为空。更新人设后重启，更新资料后重建知识库。参考 [README](README.md#自定义人格) 和 [资料来源说明](knowledge/资料编写与来源说明.md)。
+留空为通用助手；填写后按设定的人设回应。
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -226,7 +224,7 @@ PDF 转文字、视频抽帧 + 字幕 + 语音转写。
 | `persona_prompt_file` | `""` | 长人设写在文件里，启动时读入 `persona_prompt`；`persona_prompt` 非空时以它为准 |
 | `persona_skill` | `""` | 技能名：填了会提示模型先读 `<persona_skill_home>/<技能>/SKILL.md` |
 | `persona_skill_home` | `~/.agents/skills` | 技能目录根，默认 `~/.agents/skills` |
-| `persona_ack_lines` | `["收到，我处理一下。", "好的，稍等。"]` | 人格模式下收到任务的短回应 |
+| `persona_ack_lines` | `[]` | 旧配置兼容字段，已停用；由模型结合当前消息用奶娃语气回应 |
 | `persona_chat_max_chars` | `40` | 闲聊时单条消息的软上限字数（超出会拆成多条） |
 | `persona_chat_max_segments` | `4` | 闲聊最多拆成几条消息 |
 | `persona_chat_delay_sec` | `1.0` | 拆开发送时每条之间的间隔（秒） |
@@ -348,6 +346,19 @@ PDF 转文字、视频抽帧 + 字幕 + 语音转写。
 | `inbox_log_max_bytes` | `65536` | 消息日志最多多少字节 |
 | `decisions_dir` | `decisions` | 旧版决断目录 |
 
+## QQ 互动
+
+戳一戳与消息引用；可在 Web 面板保存后热更新。
+
+| 键 | 默认值 | 说明 |
+| --- | --- | --- |
+| `qq_poke_enabled` | `true` | 戳一戳总开关：接收和主动发送；仍遵守私聊/群白名单 |
+| `qq_poke_reply_enabled` | `true` | 被戳到机器人时是否唤醒模型；别人互戳与机器人自己发起的戳不触发 |
+| `qq_poke_reply_cooldown_seconds` | `30` | 同会话同成员的戳戳回应冷却秒数；0 = 不冷却 |
+| `qq_poke_cooldown_seconds` | `30` | 同会话同目标的主动戳人冷却秒数；每轮最多一次 |
+| `qq_reply_read_enabled` | `true` | 读取收到的引用原文/媒体；不可用时明确告诉模型，不猜原文 |
+| `qq_reply_enabled` | `true` | 允许模型引用当前会话已知消息；分段回复只引用首段，仅未提交时回退普通文字；送达不确定时不自动重发 |
+
 ## 回复发送
 
 长回复怎么拆、怎么合并转发。
@@ -376,26 +387,3 @@ PDF 转文字、视频抽帧 + 字幕 + 语音转写。
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
 | `restart_command` | `""` | `/restart` 命令执行的命令，例如 `systemctl restart qq-agent-bridge`；留空时 macOS 尝试 launchd，其它平台跳过 |
-
-## QQ 互动
-
-以下项目可在 Web 面板“设置 → QQ 互动”中保存后热更新。
-
-| 键 | 默认值 | 说明 |
-| --- | --- | --- |
-| `qq_poke_enabled` | `true` | 戳一戳总开关，包括接收和主动发送 |
-| `qq_poke_reply_enabled` | `true` | 被戳到奶娃时是否唤醒模型；群和私聊仍遵守各自白名单 |
-| `qq_poke_reply_cooldown_seconds` | `30` | 同会话同成员的戳戳回应冷却秒数，0 = 不冷却 |
-| `qq_poke_cooldown_seconds` | `30` | 同会话同目标的主动戳人冷却秒数；每轮最多一次 |
-| `qq_reply_read_enabled` | `true` | 读取收到的引用原文及引用图片/视频/文件，不递归追溯嵌套引用 |
-| `qq_reply_enabled` | `true` | 允许主动引用当前会话已知消息；分段只引用首段，仅未提交时回退普通文本；送达不确定时不自动重发 |
-
-被戳通知不要求额外 @，但只响应戳到机器人自己的事件。好友互戳、机器人自己发起的戳不会再次唤醒模型。接收回应与主动戳人的冷却分别计时，按会话和成员隔离。新功能代码首次部署需要重启机器人；之后上述设置可热更新。
-
-## 本地缓存清理
-
-Web 面板“设置 → 缓存清理”按临时媒体、语音缓存、轮转日志备份、联网搜索缓存分别统计数量与占用，并提供逐类清理按钮。无需保存配置即可使用。
-
-文件类默认只清理早于 24 小时的缓存，保留时间可选择 1–8760 小时；语音缓存使用 `voice_cache_dir`，临时媒体使用项目 `tmp/`，日志仅清理 `log_file` 的数字编号备份。不会跟随符号链接，不清理数据库及附属文件、长期记忆、配置、待发送文件或当前日志。语音目录若指向项目/数据目录本身、资料目录等非独立缓存位置，服务端拒绝清理。
-
-处理消息或运行任务期间，文件类清理返回忙碌提示；内存搜索缓存可单独清空，不取消进行中的搜索。清理前显示确认信息，完成后刷新占用；缓存文件删除不可撤销。

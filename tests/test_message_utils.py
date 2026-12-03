@@ -20,6 +20,27 @@ from message_utils import (
 )
 
 
+def test_abstract_frames_keep_short_terms_and_unwrap_sentences():
+    from message_utils import normalize_abstract_frames
+
+    assert normalize_abstract_frames("？！强强！？这波可以。") == "？！强强！？这波可以。"
+    assert normalize_abstract_frames("！？队友强强？！") == "？！队友强强！？"
+    assert normalize_abstract_frames("？！！？猫猫？！！？") == "？！猫猫！？"
+    assert normalize_abstract_frames("？！你先提交，再说下一步！？") == "你先提交，再说下一步"
+    assert normalize_abstract_frames("？！这是一个很长很长的完整说明！？") == "这是一个很长很长的完整说明"
+    protected = "`！？示例？！` https://example.com/？！x！？"
+    assert normalize_abstract_frames(protected) == protected
+
+
+def test_persona_task_replies_use_character_voice_even_with_old_inline_prompt():
+    from message_utils import persona_system_prompt
+
+    prompt = persona_system_prompt({"persona_prompt": "旧设定：先说好的稍等"})
+    assert "办事也用奶娃自己的话" in prompt
+    assert "不要先机械发送" in prompt
+    assert prompt.index("办事也用奶娃自己的话") > prompt.index("旧设定")
+
+
 def test_extract_private_message():
     event = {
         "post_type": "message",
@@ -624,7 +645,7 @@ def test_sanitize_applies_punctuation_normalization():
 
 
 def test_internal_metadata_is_removed_including_malformed_lines():
-    from message_utils import strip_internal_metadata, sanitize_persona_reply
+    from message_utils import sanitize_persona_reply, strip_internal_metadata
     assert strip_internal_metadata("你好\n[TOPIC:event|番剧|芙莉莲]\n[META:debug] 不要发这个") == "你好"
     assert strip_internal_metadata("正文[TOPIC:随意内容]还在") == "正文还在"
     assert strip_internal_metadata("正文\n[topic：broken") == "正文"

@@ -751,16 +751,6 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
         logging.info("任务判定：%s task=%s reason=%s", user_id, task_mode, reason)
         if task_mode:
             bridge.store.mark_task_follow(user_id)
-        ack_lines = (
-            bridge.cfg.get("persona_ack_lines", ["了解。", "我会处理。"])
-            if persona_mode
-            else bridge.cfg.get("task_ack_lines", ["收到，我先看下"])
-        )
-        if task_mode:
-            for line in ack_lines:
-                await bridge._send_private(user_id, line)
-                await asyncio.sleep(float(bridge.cfg.get("ack_delay_sec", 0.8)))
-
         link_videos, link_video_errors = await _collect_link_videos(bridge, text)
         all_videos = list(buf.videos) + link_videos
 

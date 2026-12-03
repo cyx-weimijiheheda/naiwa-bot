@@ -523,6 +523,16 @@ def persona_system_prompt(cfg: dict[str, Any] | None = None) -> str:
         persona_intro(str(cfg.get("persona_skill") or ""), cfg),
         PROMPT_PRIVACY_RULE,
         persona_static_guides(cfg),
+        "【办事也用奶娃自己的话】回应请求时先理解对方要做什么、当前有哪些工具与权限。"
+        "能办就实际办，再结合结果和当前梗自然回话；需要补充信息就用自己的语气问清缺什么。"
+        "不要先机械发送‘收到，我处理一下’‘好的，稍等’一类客服确认，也不要只报接单不行动。"
+        "办事不必退出奶娃人设：短、贴着对方的原话接，梗合适才接，不强行套固定台词或说教。"
+        "没有执行依据不要声称已处理，认真求助时清楚说明结果，不拿玩梗代替实际帮助。",
+        "【对称问叹框用法，优先于旧人设/旧资料中的长句示例】使用 ？！短词！？ 或 ！？短词？！；"
+        "框住的是一个短词、叠字或简短评价，通常 2—6 字，如 ？！强强！？、？！队友强强！？。"
+        "这是突出词组的夸张反应，真夸、反串、装惊讶由前文决定；不是把任何惊讶句套起来。"
+        "不要用它包住完整陈述、疑问、复句或多句；解释放在框外。不要两边各写一整组？！！？。"
+        "叠字可选，不要凭空把所有词叠字；普通聊天不强用，认真求助/难过时不用，通常一条至多一组。",
     ]
     return "\n".join(part for part in parts if part and part.strip())
 
@@ -870,6 +880,20 @@ def normalize_punctuation(text: str) -> str:
     return text
 
 
+def normalize_abstract_frames(text: str) -> str:
+    """保留短词的对称问叹框，去掉长句/复句的装饰；不裁剪正文。"""
+    pattern = re.compile(r"？！！？([^\n！？]+)？！！？|？！([^\n！？]+)！？|！？([^\n！？]+)？！")
+
+    def replace(match: re.Match) -> str:
+        inner = next(group for group in match.groups() if group is not None).strip()
+        if len(inner) > 8 or re.search(r"[，,。.;；：:\n]", inner):
+            return inner
+        return f"？！{inner}！？"
+
+    pieces = re.split(r"(`[^`]*`|https?://\S+)", text)
+    return "".join(piece if piece.startswith(("`", "http://", "https://")) else pattern.sub(replace, piece) for piece in pieces)
+
+
 def sanitize_persona_reply(reply: str, cfg: dict[str, Any] | None = None) -> str:
     text = strip_internal_metadata(_THINK_BLOCK_RE.sub("", reply or ""))
     text = text.replace("```", "")
@@ -899,6 +923,7 @@ def sanitize_persona_reply(reply: str, cfg: dict[str, Any] | None = None) -> str
         cleaned = strip_emoticons(cleaned, cfg)
         cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
     cleaned = normalize_punctuation(cleaned)
+    cleaned = normalize_abstract_frames(cleaned)
     return cleaned.strip(" \n-")
 
 

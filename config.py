@@ -121,7 +121,7 @@ DEFAULTS: dict[str, Any] = {
     "persona_skill_home": "~/.agents/skills",  # 技能目录根，persona_skill 从这里找
     "persona_enabled": True,  # 是否启用"人格模式"
     "persona_skill": "",  # 填技能名则提示模型先读 <persona_skill_home>/<技能>/SKILL.md
-    "persona_ack_lines": ["收到，我处理一下。", "好的，稍等。"],
+    "persona_ack_lines": [],  # 兼容旧配置；不再自动发送确认短句
     "persona_chat_max_chars": 40,
     "persona_chat_max_segments": 4,
     "persona_chat_delay_sec": 1.0,
@@ -129,7 +129,7 @@ DEFAULTS: dict[str, Any] = {
     "persona_reset_turns": 150,
     "persona_reset_hours": 24,
     "persona_memory_file": "memory.md",
-    "ack_delay_sec": 0.8,
+    "ack_delay_sec": 0,  # 兼容旧配置；自动确认已移除
     # ---------- 提示词覆盖（留空即用内置通用版）----------
     "chat_style_guide": "",
     "media_frequency_guide": "",
@@ -212,7 +212,7 @@ DEFAULTS: dict[str, Any] = {
     "casual_phrases": ["早", "早安", "早上好", "哎", "唉", "好累", "在"],
     "task_follow_idle_sec": 7200,
     "task_auto_length": 60,
-    "task_ack_lines": ["收到，我先看下", "这个我处理一下"],
+    "task_ack_lines": [],  # 兼容旧配置；由模型结合消息和人设直接回应
     # ---------- 主动消息（默认关闭）----------
     "proactive_enabled": False,
     "proactive_fixed_times": ["09:30", "21:30"],
