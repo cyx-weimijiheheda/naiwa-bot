@@ -113,6 +113,62 @@ def test_knowledge_keyword_lookup_tag_filter_and_read_are_authenticated(tmp_path
     assert result.json()["matches"][0]["title"] == "司凤音乐"
 
 
+def test_knowledge_cards_render_markdown_once_per_topic_and_filter_before_pagination(tmp_path):
+    panel, bridge = make_panel(tmp_path)
+    markdown = """# 正文标题
+
+## 使用场景
+
+**重点**，`代码`，~~删除线~~。
+
+- 列表项
+
+> 引用
+
+| 变体 | 含义 |
+| --- | --- |
+| 测试 | 说明 |
+
+```python
+print('<escaped>')
+```
+
+[来源](https://example.com/source)
+<script>window.pwned = true</script>
+<img src=x onerror=alert(1)>
+[坏链接](javascript:alert(1))
+"""
+    for i in range(3):
+        bridge.state_db.add_document("long.md", i, "同一个条目", f"命中词 分块{i}", metadata={
+            "id": "meme:long", "aliases": ["旧别名"], "tags": ["系列:测试", "考据:有可核来源"],
+            "body": markdown,
+        })
+    bridge.state_db.add_document("other.md", 0, "另一个条目", "命中词", metadata={
+        "id": "meme:other", "tags": ["系列:测试"], "body": "# 另一个条目\n\n**正文二**",
+    })
+    client = TestClient(panel.app)
+    assert client.post("/api/knowledge/cards", json={}).status_code == 401
+    response = client.post("/api/knowledge/cards", json={"tags": ["系列:测试"], "limit": 1}, headers=authed(None))
+    data = response.json()
+    assert data["total"] == 2
+    assert data["next_offset"] == 1
+    second = client.post("/api/knowledge/cards", json={"tags": ["系列:测试"], "limit": 1, "offset": 1}, headers=authed(None)).json()
+    assert second["next_offset"] is None
+    assert data["topics"][0]["topic_id"] != second["topics"][0]["topic_id"]
+    result = client.post("/api/knowledge/cards", json={"query": "旧别名是什么", "tags": ["考据:有可核来源"]}, headers=authed(None)).json()
+    assert result["total"] == 1
+    html = result["topics"][0]["html"]
+    for fragment in ("<h2>使用场景</h2>", "<strong>重点</strong>", "<code>代码</code>", "<s>删除线</s>", "<ul>", "<blockquote>", "<table>", 'class="language-python"', 'href="https://example.com/source"'):
+        assert fragment in html
+    for fragment in ("<script>", "<img src=x", 'href="javascript:', "<h1>"):
+        assert fragment not in html
+    assert "&lt;script&gt;" in html
+    assert "&lt;escaped&gt;" in html
+    assert "document_path" not in result["topics"][0]
+    empty = client.post("/api/knowledge/cards", json={"tags": ["不存在的标签"]}, headers=authed(None)).json()
+    assert empty == {"topics": [], "total": 0, "next_offset": None}
+
+
 def test_reminders_post(tmp_path):
     bridge = FakeBridge(tmp_path)
     panel = WebPanel(bridge)

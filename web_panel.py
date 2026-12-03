@@ -83,6 +83,11 @@ class KnowledgeReadIn(BaseModel):
     offset: int = Field(default=0, ge=0)
 
 
+class KnowledgeBrowseIn(SearchIn):
+    limit: int = Field(default=12, ge=1, le=50)
+    offset: int = Field(default=0, ge=0)
+
+
 class IdScopeIn(BaseModel):
     id: int
     scope: str = ""
@@ -1347,6 +1352,21 @@ class WebPanel:
                         "matches": bridge.state_db.search_documents(body.query, body.limit, tags=body.tags)}
             except Exception:
                 return {"results": [], "notice": "知识库尚未构建，可在下方点「重建知识库」"}
+
+        @app.post("/api/knowledge/cards", dependencies=[Depends(self._require_auth)])
+        async def api_knowledge_cards(body: KnowledgeBrowseIn) -> dict[str, Any]:
+            from knowledge_markdown import render_knowledge_markdown
+
+            result = bridge.state_db.browse_knowledge_topics(
+                body.query, body.tags, limit=body.limit, offset=body.offset,
+            )
+            for topic in result["topics"]:
+                content = topic.pop("content")
+                # 卡片标题已独立显示，不再重复正文开头的一级标题。
+                content = re.sub(r"^\s*# [^\n]+\n+", "", content, count=1)
+                topic["html"] = render_knowledge_markdown(content)
+                topic.pop("document_path", None)
+            return result
 
         @app.post("/api/knowledge/rebuild", dependencies=[Depends(self._require_auth)])
         async def api_knowledge_rebuild() -> dict[str, Any]:

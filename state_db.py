@@ -713,6 +713,54 @@ class StateDB:
                 matches[ident]["matched_keywords"].append(row["keyword"])
         return sorted(matches.values(), key=lambda item: (-item["score"], item["title"]))[:max(1, min(30, int(limit)))]
 
+    def browse_knowledge_topics(
+        self, query: str = "", tags: list[str] | None = None, limit: int = 12, offset: int = 0,
+    ) -> dict[str, Any]:
+        """按规范条目分页，标签取交集；同一正文的多个 FTS 分块只占一张卡片。"""
+        from knowledge_tags import string_list
+
+        limit, offset = max(1, min(50, int(limit))), max(0, int(offset))
+        selected = string_list(tags)
+        where = ["1"]
+        params: list[Any] = []
+        if selected:
+            marks = ",".join("?" for _ in selected)
+            where.append(
+                "t.document_path IN (SELECT document_path FROM knowledge_tags WHERE tag IN ("
+                + marks + ") GROUP BY document_path HAVING COUNT(DISTINCT tag) = ?)"
+            )
+            params.extend([*selected, len(selected)])
+        matched = self.find_knowledge_topics(query, limit=30) if query.strip() else []
+        ids = [topic["topic_id"] for topic in matched]
+        if query.strip():
+            # 保留别名/自然语言定位，同时搜索整篇正文，不受 FTS 分块数量限制。
+            clauses = []
+            if ids:
+                clauses.append("t.topic_id IN (" + ",".join("?" for _ in ids) + ")")
+                params.extend(ids)
+            terms = [query.strip()]
+            if not ids:
+                terms += self._knowledge_terms(query)
+            for term in dict.fromkeys(terms):
+                escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                clauses.append("(t.title LIKE ? ESCAPE '\\' OR t.content LIKE ? ESCAPE '\\' OR t.aliases LIKE ? ESCAPE '\\')")
+                params.extend([f"%{escaped}%"] * 3)
+            where.append("(" + " OR ".join(clauses) + ")")
+        condition = " AND ".join(where)
+        total = self._query("SELECT COUNT(*) AS n FROM knowledge_topics t WHERE " + condition, tuple(params))[0]["n"]
+        order = ""
+        if ids:
+            order = "CASE t.topic_id " + " ".join(f"WHEN ? THEN {i}" for i in range(len(ids))) + f" ELSE {len(ids)} END, "
+        topics = self._query(
+            "SELECT t.* FROM knowledge_topics t WHERE " + condition + " ORDER BY " + order
+            + "t.title COLLATE NOCASE, t.topic_id LIMIT ? OFFSET ?",
+            (*params, *ids, limit, offset),
+        )
+        for topic in topics:
+            topic.update({key: json.loads(topic[key]) for key in ("aliases", "tags", "sources")})
+        return {"topics": topics, "total": total,
+                "next_offset": offset + len(topics) if offset + len(topics) < total else None}
+
     def read_knowledge_topic(self, topic_id: str, offset: int = 0, limit: int = 8000) -> dict[str, Any] | None:
         """只读索引中存在的条目；ID 不是可任意读取的文件路径。"""
         rows = self._query("SELECT * FROM knowledge_topics WHERE topic_id = ?", (topic_id,))

@@ -174,7 +174,36 @@
   .kb-tools .addbar { flex-wrap: wrap; }
   .kb-tools input { min-width: 140px; }
   .kb-tags { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: 6px; max-height: 130px; overflow: auto; }
-  .kb-results { flex: 1; min-height: 100px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; font: inherit; }
+  .kb-results { flex: none; min-height: 100px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 2px; }
+  .kb-card { flex: none; min-width: 0; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r); background: var(--panel-2); padding: 14px; overflow-wrap: anywhere; }
+  .kb-card h2 { margin: 0 0 8px; font-size: 16px; }
+  .kb-card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .kb-card-tag { border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; color: var(--fg-dim); font-size: 11px; }
+  .kb-evidence { margin: 8px 0 12px; color: var(--fg-dim); font-size: 12px; }
+  .kb-card-body { min-width: 0; line-height: 1.8; }
+  .kb-card.is-collapsed .kb-card-body { max-height: 260px; overflow: hidden; mask-image: linear-gradient(#000 85%, transparent); }
+  .kb-markdown > :first-child { margin-top: 0; }
+  .kb-markdown > :last-child { margin-bottom: 0; }
+  .kb-markdown h1, .kb-markdown h2, .kb-markdown h3 { margin: 18px 0 8px; line-height: 1.5; }
+  .kb-markdown h1 { font-size: 19px; }
+  .kb-markdown h2 { font-size: 16px; }
+  .kb-markdown h3 { font-size: 14px; }
+  .kb-markdown p { margin: 8px 0; }
+  .kb-markdown ul, .kb-markdown ol { padding-left: 24px; }
+  .kb-markdown blockquote { margin: 12px 0; padding: 4px 12px; border-left: 3px solid var(--accent); color: var(--fg-dim); background: var(--panel); }
+  .kb-markdown a, .kb-sources a { color: var(--accent); overflow-wrap: anywhere; }
+  .kb-markdown code { font-family: var(--mono); font-size: .9em; background: var(--bg); padding: 2px 4px; border-radius: 3px; }
+  .kb-markdown pre { max-width: 100%; overflow: auto; padding: 12px; background: var(--bg); border-radius: var(--r); }
+  .kb-markdown pre code { padding: 0; white-space: pre; overflow-wrap: normal; }
+  .kb-markdown table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; margin: 12px 0; }
+  .kb-markdown th, .kb-markdown td { padding: 7px 10px; border: 1px solid var(--line); text-align: left; min-width: 80px; }
+  .kb-markdown th { background: var(--panel); }
+  .kb-markdown img { display: block; max-width: 100%; height: auto; }
+  .kb-card-footer { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-top: 12px; }
+  .kb-sources { flex: 1; min-width: 140px; color: var(--fg-dim); font-size: 12px; }
+  .kb-sources summary { cursor: pointer; padding: 7px 0; }
+  .kb-sources ul { padding-left: 18px; }
+  #kbMore[hidden], .kb-card-toggle[hidden] { display: none; }
 
   /* ── 行（贯穿全局的左色条签名）─────────────────────── */
   .rows { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
@@ -604,7 +633,9 @@
         <button class="btn" id="kbSearch">检索资料</button>
       </div>
       <div class="kb-tags" id="kbTagList" aria-label="知识库可选标签"></div>
-      <pre class="kb-results" id="kbResults" aria-live="polite"></pre>
+      <div class="meta" id="kbResultMeta" role="status"></div>
+      <div class="kb-results" id="kbResults" aria-label="知识库条目" aria-live="polite"></div>
+      <button class="btn" id="kbMore" hidden>加载更多条目</button>
     </div>
   </section>
 
@@ -799,7 +830,7 @@ function switchTab(name) {
   stopLogPolling();
   if (name === "logs") { loadLogs(true); if (state.logs.follow) startLogPolling(); }
   else if (name === "tasks") loadTasks();
-  else if (name === "knowledge") loadKnowledgeTags();
+  else if (name === "knowledge") { loadKnowledgeTags(); searchKnowledge(); }
   else if (name === "todos") loadTodos();
   else if (name === "reminders") loadReminders();
   else if (name === "contexts") loadContexts();
@@ -1232,7 +1263,7 @@ async function rebuildKnowledge() {
   $("kbRebuild").disabled = true;
   try {
     const d = await api("/api/knowledge/rebuild", { method: "POST" });
-    if (d.ok) { toast("知识库已重建，共索引 " + d.indexed + " 个文本块（" + d.seconds + " 秒）", "good"); loadKnowledgeTags(); }
+    if (d.ok) { toast("知识库已重建，共索引 " + d.indexed + " 个文本块（" + d.seconds + " 秒）", "good"); loadKnowledgeTags(); searchKnowledge(); }
     else toast("重建失败：" + (d.message || "未知原因"), "bad");
   } catch (err) { toast(err.message, "bad"); }
   finally { $("kbRebuild").disabled = false; }
@@ -1267,15 +1298,151 @@ async function loadKnowledgeTags() {
   } catch (_) { $("kbTagList").textContent = "暂时无法读取标签。"; }
 }
 
-async function searchKnowledge() {
+let kbSearchVersion = 0;
+let kbNextOffset = null;
+let kbActiveQuery = null;
+let kbCardCounter = 0;
+
+function knowledgeCard(topic) {
+  const card = document.createElement("article");
+  card.className = "kb-card is-collapsed";
+  card.dataset.topicId = topic.topic_id;
+  const heading = document.createElement("h2");
+  heading.textContent = topic.title;
+  card.append(heading);
+  const tags = document.createElement("div");
+  tags.className = "kb-card-tags";
+  for (const tag of topic.tags || []) {
+    const badge = document.createElement("span");
+    badge.className = "kb-card-tag";
+    badge.textContent = tag;
+    tags.append(badge);
+  }
+  card.append(tags);
+  if (topic.evidence_status) {
+    const evidence = document.createElement("p");
+    evidence.className = "kb-evidence";
+    evidence.textContent = topic.evidence_status;
+    card.append(evidence);
+  }
+  const body = document.createElement("div");
+  body.className = "kb-card-body kb-markdown";
+  body.id = "kb-card-body-" + (++kbCardCounter);
+  // HTML 仅来自服务端关闭原始 HTML 的 Markdown 解析器，元数据全部用 textContent。
+  body.innerHTML = topic.html || "";
+  for (const link of body.querySelectorAll("a")) {
+    const raw = link.getAttribute("href") || "";
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(raw) && !raw.startsWith("//")) {
+      try {
+        const path = decodeURIComponent(new URL(raw, location.href).pathname);
+        if (path.endsWith(".md")) {
+          link.addEventListener("click", e => {
+            e.preventDefault();
+            $("kbQuery").value = path.split("/").pop().replace(/\.md$/, "");
+            $("kbTags").value = "";
+            loadKnowledgeTags();
+            searchKnowledge();
+          });
+        }
+      } catch (_) { /* 非标准链接按普通 Markdown 链接处理。 */ }
+    }
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  for (const img of body.querySelectorAll("img")) {
+    img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
+  }
+  card.append(body);
+  const footer = document.createElement("div");
+  footer.className = "kb-card-footer";
+  const toggle = document.createElement("button");
+  toggle.className = "btn kb-card-toggle";
+  toggle.textContent = "展开全文";
+  toggle.setAttribute("aria-controls", body.id);
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.addEventListener("click", () => {
+    const expanded = card.classList.toggle("is-expanded");
+    card.classList.toggle("is-collapsed", !expanded);
+    toggle.textContent = expanded ? "收起正文" : "展开全文";
+    toggle.setAttribute("aria-expanded", String(expanded));
+    card.scrollIntoView({block: "start", inline: "nearest"});
+  });
+  footer.append(toggle);
+  const sources = (topic.sources || []).filter(source => {
+    try { return ["http:", "https:"].includes(new URL(source).protocol); }
+    catch (_) { return false; }
+  });
+  if (sources.length) {
+    const details = document.createElement("details");
+    details.className = "kb-sources";
+    const summary = document.createElement("summary");
+    summary.textContent = "查看来源（" + sources.length + "）";
+    const list = document.createElement("ul");
+    sources.forEach((source, index) => {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = source;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "来源 " + (index + 1) + " · " + new URL(source).hostname;
+      item.append(link);
+      list.append(item);
+    });
+    details.append(summary, list);
+    footer.append(details);
+  }
+  card.append(footer);
+  return card;
+}
+
+async function searchKnowledge(append = false) {
+  // 点击事件会传 MouseEvent；只有显式 true 才是继续分页。
+  append = append === true;
+  if (append && kbNextOffset === null) return;
+  if (!append) {
+    kbSearchVersion++;
+    kbActiveQuery = {query: $("kbQuery").value.trim(), tags: selectedKnowledgeTags()};
+    kbNextOffset = null;
+    $("kbMore").hidden = true;
+    $("kbResults").replaceChildren();
+    $("kbResults").scrollTop = 0;
+  }
+  const version = kbSearchVersion;
+  const offset = append ? kbNextOffset : 0;
   $("kbSearch").disabled = true;
+  $("kbMore").disabled = true;
+  $("kbResultMeta").textContent = "正在读取资料…";
   try {
-    const d = await api("/api/knowledge/search", { method: "POST", body: {
-      query: $("kbQuery").value.trim(), tags: selectedKnowledgeTags(), limit: 8,
+    const d = await api("/api/knowledge/cards", { method: "POST", body: {
+      ...kbActiveQuery, limit: 12, offset,
     }});
-    $("kbResults").textContent = d.notice || d.results || "没有找到相关资料。";
-  } catch (err) { $("kbResults").textContent = err.message; }
-  finally { $("kbSearch").disabled = false; }
+    if (version !== kbSearchVersion) return;
+    const box = $("kbResults");
+    const cards = (d.topics || []).map(knowledgeCard);
+    box.append(...cards);
+    for (const card of cards) {
+      const body = card.querySelector(".kb-card-body");
+      if (!body.querySelector("img") && body.scrollHeight <= body.clientHeight + 1) {
+        card.classList.remove("is-collapsed");
+        card.querySelector(".kb-card-toggle").hidden = true;
+      }
+    }
+    kbNextOffset = d.next_offset;
+    $("kbMore").hidden = kbNextOffset === null;
+    $("kbResultMeta").textContent = "已显示 " + box.querySelectorAll(".kb-card").length + " / " + d.total + " 个条目";
+    if (!d.total) box.append(emptyRow("没有找到匹配条目，可调整关键词或取消部分标签。"));
+  } catch (err) {
+    if (version !== kbSearchVersion) return;
+    $("kbResultMeta").textContent = "资料读取失败";
+    if (!append) $("kbResults").replaceChildren(emptyRow(err.message));
+    else toast(err.message, "bad");
+  } finally {
+    if (version === kbSearchVersion) {
+      $("kbSearch").disabled = false;
+      $("kbMore").disabled = false;
+    }
+  }
 }
 
 /* ── 行操作（事件委托）───────────────────────────────── */
@@ -1954,6 +2121,7 @@ $("taskAdd").addEventListener("click", addTask);
 $("taskText").addEventListener("keydown", (e) => { if (e.key === "Enter") addTask(); });
 $("kbRebuild").addEventListener("click", rebuildKnowledge);
 $("kbSearch").addEventListener("click", searchKnowledge);
+$("kbMore").addEventListener("click", () => searchKnowledge(true));
 $("kbQuery").addEventListener("keydown", e => { if (e.key === "Enter") searchKnowledge(); });
 $("kbTags").addEventListener("keydown", e => { if (e.key === "Enter") { loadKnowledgeTags(); searchKnowledge(); } });
 
