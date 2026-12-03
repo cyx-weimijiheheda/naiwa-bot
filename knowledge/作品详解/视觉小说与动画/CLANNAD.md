@@ -1,7 +1,7 @@
 ---
 id: "work:clannad"
 title: "CLANNAD：游戏、动画与团子文化"
-aliases: ["CLANNAD", "Clannad", "克兰纳德", "团子大家族", "人生CLANNAD", "古河渚", "冈崎朋也", "After Story", "AS"]
+aliases: ["CLANNAD", "Clannad", "克兰纳德", "团子大家族", "人生CLANNAD", "古河渚", "冈崎朋也", "After Story", "CLANNAD AS"]
 tags: ["类型:作品", "媒介:视觉小说", "媒介:动画", "厂牌:Key", "圈层:Galgame", "场景:团子"]
 evidence_status: "版本与传播样本可核，首创细节待核实"
 sources: ["https://www.bilibili.com/video/BV1Yj411679G/", "https://www.bilibili.com/video/BV1ZLWTzZEoC/", "https://www.bilibili.com/video/BV1Mz4y1X7nK/", "https://zh.wikipedia.org/wiki/CLANNAD"]

@@ -1,0 +1,1859 @@
+{
+  "retrieved": "2026-12-03",
+  "scope": "新增/人工修订条目的来源定位记录；旧百科摘编的署名、修订历史与许可保留在原文件。",
+  "limitations": [
+    "未逐条完整观看视频，元数据和抽样画面只支撑相应层次的描述。",
+    "搜索接口部分请求返回非JSON后未持续重试，改用公开网页检索；不声称全网收齐。",
+    "搬运、科普与合集不是首创证明；未核实的原声、日期、作者保留待核实。"
+  ],
+  "sources": [
+    {
+      "url": "https://www.bilibili.com/video/BV1SbiTeXEXz/",
+      "documents": [
+        "franchise:umamusume"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "赛马娘诗歌剧曼波原版_哔哩哔哩_bilibili",
+      "bvid": "BV1SbiTeXEXz"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1wYY1zPENC/",
+      "documents": [
+        "franchise:umamusume",
+        "meme:hachimi"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "原版哈基米，但是曼波_哔哩哔哩_bilibili",
+      "bvid": "BV1wYY1zPENC"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1gM4m1D7e8/",
+      "documents": [
+        "franchise:umamusume",
+        "meme:hachimi"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "报告哈基米 我叫曼波_哔哩哔哩_bilibili",
+      "bvid": "BV1gM4m1D7e8"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV15f3Bz2EW4/",
+      "documents": [
+        "franchise:umamusume"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "哈基米：我在人世间踽踽独哈_哔哩哔哩_bilibili",
+      "bvid": "BV15f3Bz2EW4"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1D44y1r7ux/",
+      "documents": [
+        "work:atri"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1D44y1r7ux"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV13z4y1E795/",
+      "documents": [
+        "work:atri"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV13z4y1E795"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1pGgs6qEJp/",
+      "documents": [
+        "work:atri"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1pGgs6qEJp"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Yj411679G/",
+      "documents": [
+        "work:clannad"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1Yj411679G"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ZLWTzZEoC/",
+      "documents": [
+        "work:clannad"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1ZLWTzZEoC"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Mz4y1X7nK/",
+      "documents": [
+        "work:clannad"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1Mz4y1X7nK"
+    },
+    {
+      "url": "https://zh.wikipedia.org/wiki/CLANNAD",
+      "documents": [
+        "work:clannad"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/read/cv1926748/",
+      "documents": [
+        "work:fate-stay-night",
+        "franchise:fate"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://zh.wikipedia.org/wiki/Fate/stay_night",
+      "documents": [
+        "work:fate-stay-night"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://zh.wikipedia.org/wiki/Fate",
+      "documents": [
+        "franchise:fate"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/opus/960611990323068936",
+      "documents": [
+        "work:school-days"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://zh.wikipedia.org/wiki/School_Days",
+      "documents": [
+        "work:school-days"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1pv411b73z/",
+      "documents": [
+        "work:steins-gate"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1pv411b73z"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ax411L7BT/",
+      "documents": [
+        "work:steins-gate"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1ax411L7BT"
+    },
+    {
+      "url": "https://zh.wikipedia.org/wiki/命运石之门",
+      "documents": [
+        "work:steins-gate"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Bp4y1H7WD/",
+      "documents": [
+        "work:ddlc"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "如何叫醒一个DDLC玩家_哔哩哔哩_bilibili",
+      "bvid": "BV1Bp4y1H7WD"
+    },
+    {
+      "url": "https://www.bilibili.com/opus/863373999443279875",
+      "documents": [
+        "work:ddlc"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/opus/348990144621468515",
+      "documents": [
+        "work:ddlc"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/opus/740550725365399635",
+      "documents": [
+        "franchise:yuzusoft"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/read/cv10358390/",
+      "documents": [
+        "franchise:yuzusoft"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1dUwJzMEja/",
+      "documents": [
+        "franchise:yuzusoft"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1dUwJzMEja"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1eUyuYTEMC/",
+      "documents": [
+        "franchise:yuzusoft"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1eUyuYTEMC"
+    },
+    {
+      "url": "https://www.bilibili.com/read/cv8336587",
+      "documents": [
+        "work:white-album-2"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Pf4y1U78A/",
+      "documents": [
+        "work:white-album-2"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1Pf4y1U78A"
+    },
+    {
+      "url": "https://zh.wikipedia.org/wiki/白色相簿2",
+      "documents": [
+        "work:white-album-2"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1KJ4m1N7Q6/",
+      "documents": [
+        "work:the-hungry-lamb"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1KJ4m1N7Q6"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1kedvBGEtJ/",
+      "documents": [
+        "work:the-hungry-lamb"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1kedvBGEtJ"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV19r421T75P/",
+      "documents": [
+        "work:the-hungry-lamb"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV19r421T75P"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1vw4m1k75W/",
+      "documents": [
+        "work:the-hungry-lamb"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1vw4m1k75W"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1yn1kzZEdj/",
+      "documents": [
+        "抽象标点与奶娃语气"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "B站公开视频接口的标题/简介元数据；非全片转录",
+      "origin_verified": false,
+      "bvid": "BV1yn1kzZEdj",
+      "title": "？！强强！？",
+      "uploader": "我不是饼干人",
+      "published_utc": "2026-12-02T10:30:10+00:00"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1NX1izkEPN/",
+      "documents": [
+        "抽象标点与奶娃语气"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "B站公开视频接口的标题/简介元数据；非全片转录",
+      "origin_verified": false,
+      "bvid": "BV1NX1izkEPN",
+      "title": "？！队友强强！？",
+      "uploader": "糕儿哟PC",
+      "published_utc": "2026-12-01T13:08:08+00:00"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV15qFHzqEPb/",
+      "documents": [
+        "抽象标点与奶娃语气"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "B站公开视频接口的标题/简介元数据；非全片转录",
+      "origin_verified": false,
+      "bvid": "BV15qFHzqEPb",
+      "title": "!?强强?!!?强强?!!?强强?!!?强强?!!?强强?!!?强强?!!?强强?!!?强强?!!?强强?!!?强强?!!?强强?!!?强强?!!?强强?!",
+      "uploader": "zgr_is_this",
+      "published_utc": "2026-02-07T08:22:08+00:00"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1JQAazUE4A/",
+      "documents": [
+        "抽象标点与奶娃语气",
+        "game:arknights"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开元数据及抽样关键帧；未完整转录音轨，不能据此确认首创",
+      "origin_verified": false,
+      "bvid": "BV1JQAazUE4A",
+      "title": "【baigei梗科普】！？xx？！是什么梗？",
+      "uploader": "baigei梗科普",
+      "published_utc": "2026-02-28T12:27:08+00:00"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1nS4G6rEzb/",
+      "documents": [
+        "meme:mj-universe",
+        "meme:mj-disambiguation"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1nS4G6rEzb"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1qKTj6ZEz9/",
+      "documents": [
+        "meme:mj-universe",
+        "meme:mj-disambiguation"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1qKTj6ZEz9"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1VyHc6mEFx/",
+      "documents": [
+        "meme:mj-universe"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1VyHc6mEFx"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1idxs6wEzo/",
+      "documents": [
+        "meme:mj-universe"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1idxs6wEzo"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1fSkrzME3P/",
+      "documents": [
+        "meme:mj-universe"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1fSkrzME3P"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1B8bv66ECb/",
+      "documents": [
+        "meme:mj-disambiguation"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开元数据及抽样关键帧；未完整转录音轨，不能据此确认首创",
+      "origin_verified": false,
+      "bvid": "BV1B8bv66ECb",
+      "title": "MJ是什么梗？【梗学堂】",
+      "uploader": "梗学堂",
+      "published_utc": "2026-08-17T08:47:51+00:00"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1AV4y1d7Y2/",
+      "documents": [
+        "meme:mj-disambiguation"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1AV4y1d7Y2"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV16gEP6oEzU/",
+      "documents": [
+        "meme:mj-disambiguation"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV16gEP6oEzU"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1xrkezhEev/",
+      "documents": [
+        "meme:hang-to-la"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1xrkezhEev"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV13TMnzmEj6/",
+      "documents": [
+        "meme:hajimi-big-dog"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV13TMnzmEj6"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1qvMN6AErq/",
+      "documents": [
+        "meme:hajimi-big-dog"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1qvMN6AErq"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1kNKU6REBg/",
+      "documents": [
+        "meme:hajimi-big-dog"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1kNKU6REBg"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1XGdmYvEgf/",
+      "documents": [
+        "meme:brainrot"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1XGdmYvEgf"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV14a3e6zEnf/",
+      "documents": [
+        "meme:brainrot"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV14a3e6zEnf"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1SHbazbEBa/",
+      "documents": [
+        "meme:brainrot"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1SHbazbEBa"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ek1kzCEiB/",
+      "documents": [
+        "meme:shenren"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1ek1kzCEiB"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1XgkvzrETv/",
+      "documents": [
+        "meme:shenren"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1XgkvzrETv"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1hmqwBUEvf/",
+      "documents": [
+        "meme:maodie-hiss",
+        "meme:hachimi"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1hmqwBUEvf"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1DMduY9E5K/",
+      "documents": [
+        "meme:maodie-hiss"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1DMduY9E5K"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1epE7zKEzy/",
+      "documents": [
+        "meme:maodie-hiss"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1epE7zKEzy"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1tmWu6vEBr/",
+      "documents": [
+        "meme:gangsai-67"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1tmWu6vEBr"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1sxkqzuEfG/",
+      "documents": [
+        "meme:gangsai-67"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1sxkqzuEfG"
+    },
+    {
+      "url": "https://www.bilibili.com/list/ml2445107913",
+      "documents": [
+        "meme:gangsai-67"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV12eNueuEcN/",
+      "documents": [
+        "meme:gangsai-67"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV12eNueuEcN"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ffkKBsEQB/",
+      "documents": [
+        "meme:sifeng-wall",
+        "game:naruto-mobile"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1ffkKBsEQB"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1LxHB6xEGu/",
+      "documents": [
+        "meme:sifeng-wall"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1LxHB6xEGu"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1mgHd6bEDj/",
+      "documents": [
+        "meme:sifeng-music"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开元数据及抽样关键帧；未完整转录音轨，不能据此确认首创",
+      "origin_verified": false,
+      "bvid": "BV1mgHd6bEDj",
+      "title": "司凤音乐是什么梗【梗指南】",
+      "uploader": "梗指南",
+      "published_utc": "2026-10-09T04:05:00+00:00"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Gmpu6rE3G/",
+      "documents": [
+        "meme:sifeng-music"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1Gmpu6rE3G"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1wwp76LEjC/",
+      "documents": [
+        "meme:sifeng-music"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1wwp76LEjC"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1nAWc6YENs/",
+      "documents": [
+        "meme:sifeng-music"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1nAWc6YENs"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1dkHZ6LEy7/",
+      "documents": [
+        "meme:sifeng-music"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1dkHZ6LEy7"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1L9Mf6SEYB/",
+      "documents": [
+        "meme:old-pastor"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开元数据及抽样关键帧；未完整转录音轨，不能据此确认首创",
+      "origin_verified": false,
+      "bvid": "BV1L9Mf6SEYB",
+      "title": "【白给梗科普】老牧师是什么梗？",
+      "uploader": "baigei梗科普",
+      "published_utc": "2026-08-04T05:30:07+00:00"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1EojU6jEth/",
+      "documents": [
+        "meme:old-pastor"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1EojU6jEth"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV14qNQ6qEFR/",
+      "documents": [
+        "meme:old-pastor",
+        "meme:pastor-band"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV14qNQ6qEFR"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1MZNF6wE2C/",
+      "documents": [
+        "meme:old-pastor"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1MZNF6wE2C"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV17ibG6MEsZ/",
+      "documents": [
+        "meme:old-pastor"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV17ibG6MEsZ"
+    },
+    {
+      "url": "https://www.douyin.com/shipin/7644385369232115763",
+      "documents": [
+        "meme:old-pastor"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5321599045862057.html",
+      "documents": [
+        "meme:old-pastor"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1iUGP6uEL4/",
+      "documents": [
+        "meme:pastor-band"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开元数据及抽样关键帧；未完整转录音轨，不能据此确认首创",
+      "origin_verified": false,
+      "bvid": "BV1iUGP6uEL4",
+      "title": "老牧师乐队是什么梗？素材来自网络#老牧师 #18码 #大嘴歌 #抽象",
+      "uploader": "什么烂梗",
+      "published_utc": "2026-07-31T12:12:53+00:00"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV16mM76kEU1/",
+      "documents": [
+        "meme:pastor-band"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV16mM76kEU1"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1o2td6xEZh/",
+      "documents": [
+        "meme:gunmu"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "B站公开视频接口的标题/简介元数据；非全片转录",
+      "origin_verified": false,
+      "bvid": "BV1o2td6xEZh",
+      "title": "十万个梗百科之：滚木 #电棍otto #棍母 #孙笑川 #梗百科",
+      "uploader": "十万个梗百科-本人",
+      "published_utc": "2026-09-03T09:49:00+00:00"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV11JJ16REfz/",
+      "documents": [
+        "meme:gunmu"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV11JJ16REfz"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ZPaz6REap/",
+      "documents": [
+        "meme:gunmu"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1ZPaz6REap"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1vV1tzTE9k/",
+      "documents": [
+        "meme:gunmu"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1vV1tzTE9k"
+    },
+    {
+      "url": "https://zh.wikipedia.org/wiki/吉吉国文化",
+      "documents": [
+        "meme:gunmu",
+        "meme:otto-caicaibei",
+        "game:lol"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Mx4y1s7FQ/",
+      "documents": [
+        "meme:otto-caicaibei"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1Mx4y1s7FQ"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1B2R3YkEt9/",
+      "documents": [
+        "meme:otto-caicaibei"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1B2R3YkEt9"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1921iYjEh2/",
+      "documents": [
+        "meme:otto-caicaibei"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1921iYjEh2"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1C88165ESh/",
+      "documents": [
+        "meme:fei-eight-cents"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开元数据及抽样关键帧；未完整转录音轨，不能据此确认首创",
+      "origin_verified": false,
+      "bvid": "BV1C88165ESh",
+      "title": "飞八分钱是什么梗？哦对了！",
+      "uploader": "零宝懂点啥",
+      "published_utc": "2026-08-22T08:00:12+00:00"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1dSpzeHEjt/",
+      "documents": [
+        "meme:fei-eight-cents"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1dSpzeHEjt"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1QJVxzkE67/",
+      "documents": [
+        "meme:fei-eight-cents"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1QJVxzkE67"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1M341zoEJZ/",
+      "documents": [
+        "meme:fei-eight-cents"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1M341zoEJZ"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1wJX9B9Evj/",
+      "documents": [
+        "meme:fei-eight-cents"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1wJX9B9Evj"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV12fAHzAEMH/",
+      "documents": [
+        "meme:fei-eight-cents"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV12fAHzAEMH"
+    },
+    {
+      "url": "https://www.ptxz.com/news/31239.htm",
+      "documents": [
+        "meme:fei-eight-cents"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1VBBbBeEFs/",
+      "documents": [
+        "meme:love-yourself"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1VBBbBeEFs"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1R3tA6zEps/",
+      "documents": [
+        "meme:love-yourself"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1R3tA6zEps"
+    },
+    {
+      "url": "https://zh.wikipedia.org/wiki/中国大陆网络用语列表",
+      "documents": [
+        "meme:love-yourself"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV12ebPz2EVv/",
+      "documents": [
+        "game:fgo"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开视频网页/搜索索引元数据，未逐条观看",
+      "origin_verified": false,
+      "title": "孔明1技能强化！1技能额外获得宝威oc，50充能大拐回来辣！【FGO】_哔哩哔哩bilibili_FGO",
+      "bvid": "BV12ebPz2EVv"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1oVfjB9EGw/",
+      "documents": [
+        "game:nikke"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开视频网页/搜索索引元数据，未逐条观看",
+      "origin_verified": false,
+      "title": "〖温〗❤️Doro也能这么可爱嘛？❤️我要欧润吉！娃娃脸手势舞翻跳_哔哩哔哩_bilibili",
+      "bvid": "BV1oVfjB9EGw"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1hE411v7g1/",
+      "documents": [
+        "game:priconne"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1hE411v7g1"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV18T411i7Tb/",
+      "documents": [
+        "game:priconne"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV18T411i7Tb"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1GhetzvEVy/",
+      "documents": [
+        "game:genshin"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1GhetzvEVy"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1a34y1k7r4/",
+      "documents": [
+        "game:genshin"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1a34y1k7r4"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV16d4y127JM/",
+      "documents": [
+        "game:genshin"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV16d4y127JM"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Puege7EDx/",
+      "documents": [
+        "game:girls-frontline"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "露尼西亚问指挥官你在干什么_哔哩哔哩_bilibili",
+      "bvid": "BV1Puege7EDx"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1jc411C7qh/",
+      "documents": [
+        "game:girls-frontline"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "【少女前线/新款45姐】少前2：追放神秘人物即将登场？！——3、2、1!!404小队小队长UMP45(45姐/钢……铁拳)45姐：这就是命运吧~_哔哩哔哩bilibili_少女前线",
+      "bvid": "BV1jc411C7qh"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ts4y1h71M/",
+      "documents": [
+        "game:honkai3"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "【崩坏3/终章】承自「往昔」跨越「现在」直至「未来」_崩坏3",
+      "bvid": "BV1ts4y1h71M"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1TE41147Di/",
+      "documents": [
+        "game:honkai3"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "《崩坏3》动画合集（无水印+补帧）_哔哩哔哩_bilibili",
+      "bvid": "BV1TE41147Di"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Ut411v74a/",
+      "documents": [
+        "game:honkai3"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1Ut411v74a"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV14C4y1p7LP/",
+      "documents": [
+        "game:honkai3"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开视频网页/搜索索引元数据，未逐条观看",
+      "origin_verified": false,
+      "title": "〖崩坏3rd〗高压挑战－朔夜观星 （划掉）辉骑士•月魄－泰然自若、攻守兼备等－已完结_哔哩哔哩_bilibili",
+      "bvid": "BV14C4y1p7LP"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1zL411Z7Vt/",
+      "documents": [
+        "game:star-rail"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1zL411Z7Vt"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1vM4y187y7/",
+      "documents": [
+        "game:star-rail"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1vM4y187y7"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1QNGRzDEnQ/",
+      "documents": [
+        "game:star-rail"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1QNGRzDEnQ"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV13M4m117rA/",
+      "documents": [
+        "game:star-rail"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV13M4m117rA"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1QX4y1B73f/",
+      "documents": [
+        "game:pgr"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开视频网页/搜索索引元数据，未逐条观看",
+      "origin_verified": false,
+      "title": "战双梗百科【指挥官】_游戏热门视频",
+      "bvid": "BV1QX4y1B73f"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ir42187EQ/",
+      "documents": [
+        "game:path-nowhere"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "无期迷途 监管事件 寻猫记",
+      "bvid": "BV1ir42187EQ"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV17D4y197i6/",
+      "documents": [
+        "game:arknights"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV17D4y197i6"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV13tHe6BEVV/",
+      "documents": [
+        "game:arknights"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV13tHe6BEVV"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Yopw6HEnj/",
+      "documents": [
+        "game:arknights"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1Yopw6HEnj"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ga4y1M7Zr/",
+      "documents": [
+        "game:azur-lane"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "〖4月月度困难〗胡花前炮队自律一刀。胡滕老矣，尚能饭否？_游戏热门视频",
+      "bvid": "BV1ga4y1M7Zr"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1z44vexExY/",
+      "documents": [
+        "game:azur-lane"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开视频网页/搜索索引元数据，未逐条观看",
+      "origin_verified": false,
+      "title": "〖碧蓝航线〗第一视角带你浏览日服7周年线下活动现场_哔哩哔哩_bilibili",
+      "bvid": "BV1z44vexExY"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1NXto6GEjT/",
+      "documents": [
+        "game:zenless"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1NXto6GEjT"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1jHuj6vEUe/",
+      "documents": [
+        "game:zenless"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1jHuj6vEUe"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1vD4y1L7xC/",
+      "documents": [
+        "game:blue-archive"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开视频网页/搜索索引元数据，未逐条观看",
+      "origin_verified": false,
+      "title": "\"抢银行\"出自哪里？《银 行 往 事》 (《碧蓝档案》剧情)_哔哩哔哩bilibili_剧情",
+      "bvid": "BV1vD4y1L7xC"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1oVXcYqEiD/",
+      "documents": [
+        "game:blue-archive",
+        "game:touhou"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "🔥 琪露诺的完美算术教室 但是国风版 🔥_哔哩哔哩_bilibili",
+      "bvid": "BV1oVXcYqEiD"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1t94y157Ge/",
+      "documents": [
+        "game:reverse1999"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1t94y157Ge"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1YZymYyERL/",
+      "documents": [
+        "game:reverse1999"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1YZymYyERL"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1uy411e77w/",
+      "documents": [
+        "game:reverse1999"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1uy411e77w"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1KH4y197os/",
+      "documents": [
+        "game:reverse1999"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1KH4y197os"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1bf421Q7bB/",
+      "documents": [
+        "game:wuthering"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1bf421Q7bB"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1KzcJzHEWC/",
+      "documents": [
+        "game:wuthering"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1KzcJzHEWC"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Gb1wB3ErY/",
+      "documents": [
+        "game:zelda"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "《塞尔达传说:旷野之息》全流程+全收集+保姆级新手攻略_游戏热门视频",
+      "bvid": "BV1Gb1wB3ErY"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1id4y1Z7mw/",
+      "documents": [
+        "game:zelda"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "〖塞尔达王国之泪〗一招BUG搞定呀哈哈，讓你轻松运输不會失敗 | 呀哈哈 BUG运输 | 游戏攻略 | 塞尔达传说 王国之泪_游戏热门视频",
+      "bvid": "BV1id4y1Z7mw"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV18r4y1U7xn/",
+      "documents": [
+        "game:pokemon"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "〖宝可梦全图鉴〗001：自带种子的“蒜头王八”-妙蛙种子_哔哩哔哩_bilibili",
+      "bvid": "BV18r4y1U7xn"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Wt411Q7AW/",
+      "documents": [
+        "game:pokemon"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "妙蛙种子被叫蒜头王八？神奇宝贝中还有不少奇怪的诨名！_哔哩哔哩_bilibili",
+      "bvid": "BV1Wt411Q7AW"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1gt411D7jg/",
+      "documents": [
+        "game:pokemon"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "“你说它叫什么？”“妙蛙种子” “啥？蒜头王八吗？”91岁奶奶神奇宝贝大问答 没笑给你发钱_哔哩哔哩_bilibili",
+      "bvid": "BV1gt411D7jg"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Rb411T7x3/",
+      "documents": [
+        "game:sekiro"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "剑圣，掏枪吧！PS4《只狼》最新解说影片_哔哩哔哩_bilibili",
+      "bvid": "BV1Rb411T7x3"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1DL4y1Y7NY/",
+      "documents": [
+        "game:sekiro"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "〖只狼〗犹豫，就会败北（电影级混剪/高燃/动作/拼刀/打铁/CG/催泪/1080P/60帧）_游戏集锦",
+      "bvid": "BV1DL4y1Y7NY"
+    },
+    {
+      "url": "https://www.bilibili.com/opus/783963881168961536",
+      "documents": [
+        "game:sekiro"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/read/cv1140968/",
+      "documents": [
+        "game:monster-hunter"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1wV41127Cs/",
+      "documents": [
+        "game:monster-hunter"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "花式猫车，耻辱下播—黑龙初见实况【怪物猎人世界】_哔哩哔哩_bilibili",
+      "bvid": "BV1wV41127Cs"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ZA41197bA/",
+      "documents": [
+        "game:monster-hunter"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "当魂系玩家进入怪物猎人世界，初见灭尽龙，我承认，我草率了……（2）_哔哩哔哩bilibili_怪物猎人",
+      "bvid": "BV1ZA41197bA"
+    },
+    {
+      "url": "https://www.bilibili.com/read/cv15697838/",
+      "documents": [
+        "game:souls"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1U34y1r75m/",
+      "documents": [
+        "game:yugioh"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1U34y1r75m"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ne411y73A/",
+      "documents": [
+        "game:yugioh"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1ne411y73A"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ob411w73u/",
+      "documents": [
+        "game:hearthstone"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1ob411w73u"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1G48k6SEhN/",
+      "documents": [
+        "game:hearthstone"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "〖每日炉石BUG〗远古bug再现，变形也能触发魔像勇士！！_炉石传说",
+      "bvid": "BV1G48k6SEhN"
+    },
+    {
+      "url": "https://www.bilibili.com/opus/1178488998294716425",
+      "documents": [
+        "game:hearthstone"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1qG4y1M7VM/",
+      "documents": [
+        "game:touhou"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "【东方非想天则】⑨太弱？不会玩⑨？笨蛋也能学会的琪露诺基础教程来啦！-老夕纸NeKo-东方project -哔哩哔哩视频",
+      "bvid": "BV1qG4y1M7VM"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Tb4y1t7t4/",
+      "documents": [
+        "game:touhou"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "【琪露诺的完美算数教室】天才⑨GO! GO!-芝士杀老师-东方-哔哩哔哩视频",
+      "bvid": "BV1Tb4y1t7t4"
+    },
+    {
+      "url": "https://www.bilibili.com/opus/416498784178383404",
+      "documents": [
+        "game:touhou"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1RNCAYEEQp/",
+      "documents": [
+        "game:minecraft"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "不同版本的MC的苦力怕即将爆炸的音效_哔哩哔哩_bilibili",
+      "bvid": "BV1RNCAYEEQp"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Nu4y1B7iJ/",
+      "documents": [
+        "game:minecraft"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "我的世界：逆天特性，苦力怕可被驯服，完全无害化！-图图图酱吖-图图图酱吖-哔哩哔哩视频",
+      "bvid": "BV1Nu4y1B7iJ"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1CgLczbELm/",
+      "documents": [
+        "game:minecraft"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "我的世界：不要尝试将苦力怕囚禁起来，否则它可能会发生变异！-游戏阿磊菌-游戏阿磊菌-哔哩哔哩视频",
+      "bvid": "BV1CgLczbELm"
+    },
+    {
+      "url": "https://www.bilibili.com/read/cv20557805/",
+      "documents": [
+        "game:minecraft"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1qdMkzWEkB/",
+      "documents": [
+        "game:pvz"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "杂交版（手机端）试玩：冒险1-11~1-12_哔哩哔哩bilibili_植物大战僵尸",
+      "bvid": "BV1qdMkzWEkB"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1DtNyz6EYR/",
+      "documents": [
+        "game:pvz"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "杂交版：携带原版植物过关！_PVZ",
+      "bvid": "BV1DtNyz6EYR"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1MGtS6xEeM/",
+      "documents": [
+        "game:terraria"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1MGtS6xEeM"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1XW411x7Xn/",
+      "documents": [
+        "game:terraria"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1XW411x7Xn"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1414y1i7K1/",
+      "documents": [
+        "game:terraria"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV1414y1i7K1"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV18m4y1u7ez/",
+      "documents": [
+        "game:terraria"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false,
+      "bvid": "BV18m4y1u7ez"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1cqY5eDEFP/",
+      "documents": [
+        "game:apex"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开视频网页/搜索索引元数据，未逐条观看",
+      "origin_verified": false,
+      "title": "〖APEX〗cc队伍虚心请教！三明治：多学多记！_游戏热门视频",
+      "bvid": "BV1cqY5eDEFP"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV12x4y1Y71Y/",
+      "documents": [
+        "game:apex",
+        "game:cs2"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "《csboy》马西西名场面之:《尿分叉了，可能是那根毛挡住了枪位》_游戏热门视频",
+      "bvid": "BV12x4y1Y71Y"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1wq2oB7EYx/",
+      "documents": [
+        "game:cs2"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开视频网页/搜索索引元数据，未逐条观看",
+      "origin_verified": false,
+      "title": "从来见过这样被反杀的🤣玩机器难绷大表哥贴脸瞄头开枪被MAKA大狙反杀！对面虽然不是kennys但也是法国人！趣事+1！_哔哩哔哩bilibili",
+      "bvid": "BV1wq2oB7EYx"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1wrWvz1EYo/",
+      "documents": [
+        "game:dota2"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开视频网页/搜索索引元数据，未逐条观看",
+      "origin_verified": false,
+      "title": "到 底 先 手 谁？_DOTA2_精彩集锦",
+      "bvid": "BV1wrWvz1EYo"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1U2h36bE7p/",
+      "documents": [
+        "game:delta-force"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开视频网页/搜索索引元数据，未逐条观看",
+      "origin_verified": false,
+      "title": "向@高司令-速凌电竞 致敬_哔哩哔哩bilibili_第一视角",
+      "bvid": "BV1U2h36bE7p"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV12s411k7V5/",
+      "documents": [
+        "game:overwatch"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "守望先锋MV《半藏 VS 源氏 (HANZO VS GENJI)》_哔哩哔哩_bilibili",
+      "bvid": "BV12s411k7V5"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1CTG2z7Ecw/",
+      "documents": [
+        "game:overwatch"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "决斗领域源氏剑气技能流（结尾有配装）_游戏热门视频",
+      "bvid": "BV1CTG2z7Ecw"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV14u4y1w7ew/",
+      "documents": [
+        "game:valorant"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "《无畏契约动画》正在仔细观察皮蛋的盖可_哔哩哔哩_bilibili",
+      "bvid": "BV14u4y1w7ew"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1cHZDBWEzP/",
+      "documents": [
+        "game:valorant"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "〖有声版〗捷风贤者温馨小剧场！_哔哩哔哩_bilibili",
+      "bvid": "BV1cHZDBWEzP"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1iKyhBREDM/",
+      "documents": [
+        "game:valorant"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "无畏契约盖可皮蛋_游戏热门视频",
+      "bvid": "BV1iKyhBREDM"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1NE411f7LX/",
+      "documents": [
+        "game:naruto-mobile"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "〖火影手游替身术讲解〗替身怎么用，什么时候用，怎么骗替身这些问题的答案就在视频里，萌新攻略_哔哩哔哩_bilibili",
+      "bvid": "BV1NE411f7LX"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1gX4y127Ap/",
+      "documents": [
+        "game:naruto-mobile"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "火影萌新角斗场简单上影思路,影以下别瞎骗替身了〖 鸣人首波爆料 〗_哔哩哔哩bilibili_火影忍者手游",
+      "bvid": "BV1gX4y127Ap"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1Aj411B7Kw/",
+      "documents": [
+        "game:naruto-mobile"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "【段位笔记】密卷 通灵 骗替身？细致理解基本功！-S山山s-S山山s-哔哩哔哩视频",
+      "bvid": "BV1Aj411B7Kw"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1myLxzGEGb/",
+      "documents": [
+        "game:honor-kings"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "上野中下辅都尽力啦——中路篇_哔哩哔哩bilibili_王者荣耀",
+      "bvid": "BV1myLxzGEGb"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1MYhA6TEiK/",
+      "documents": [
+        "game:honor-kings"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "《各显神通》_哔哩哔哩bilibili_王者荣耀",
+      "bvid": "BV1MYhA6TEiK"
+    },
+    {
+      "url": "https://www.bilibili.com/read/app/7932171",
+      "documents": [
+        "game:lol"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1ghDyBiETr/",
+      "documents": [
+        "game:rhythm"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "你游竟然有190押！？ [Phigros] 全谱面五押及以上谱面段落",
+      "bvid": "BV1ghDyBiETr"
+    },
+    {
+      "url": "https://www.bilibili.com/video/BV1so4y1X7tL/",
+      "documents": [
+        "game:rhythm"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "网页检索标题与摘要，未逐条观看",
+      "origin_verified": false,
+      "title": "〖Phigros〗Burn(Haocore Mix)（打击音效演示）_PHIGROS_演示",
+      "bvid": "BV1so4y1X7tL"
+    },
+    {
+      "url": "https://www.bilibili.com/opus/964982596321673239",
+      "documents": [
+        "game:rhythm"
+      ],
+      "retrieved": "2026-12-03",
+      "evidence": "公开页面/检索摘要；并非完整内容复核",
+      "origin_verified": false
+    }
+  ]
+}

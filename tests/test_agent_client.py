@@ -1,4 +1,5 @@
 import asyncio
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -53,6 +54,27 @@ def make_client(tmp_path, monkeypatch, **cfg_overrides):
     cfg.update(cfg_overrides)
     client = AgentClient(cfg)
     return client
+
+
+def test_knowledge_tools_are_registered_for_group_and_read_local_topics(tmp_path, monkeypatch):
+    from state_db import StateDB
+
+    client = make_client(tmp_path, monkeypatch, memory_enabled=False)
+    db = StateDB(tmp_path / "state.db")
+    db.add_document("topic.md", 0, "司凤音乐", "音色说明", metadata={
+        "id": "meme:sifeng", "aliases": ["邦吧邦吧"],
+        "tags": ["系列:司凤"], "body": "# 司凤音乐\n具体来源和变体。",
+    })
+    monkeypatch.setattr(client, "_get_state_db", lambda: db)
+    agent = client._get_agent("m", None, 10, group=True, persona=True, full_access=False)
+    functions = {tool.name: tool for tool in agent.tools if getattr(tool, "name", None)}
+    assert {"search_knowledge", "find_knowledge_topics", "read_knowledge_topic", "list_knowledge_tags"} <= functions.keys()
+    topics = json.loads(functions["find_knowledge_topics"].entrypoint("邦吧邦吧"))
+    result = json.loads(functions["read_knowledge_topic"].entrypoint(topics[0]["topic_id"]))
+    assert "具体来源和变体" in result["content"]
+    assert "任意本机文件" in functions["read_knowledge_topic"].description
+    assert "不要先机械发送" in agent.instructions
+    db.close()
 
 
 def test_offline_summary_has_no_tools_memory_history_or_persistent_thread(tmp_path, monkeypatch):

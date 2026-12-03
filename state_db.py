@@ -695,6 +695,13 @@ class StateDB:
         )
         matches = {}
         for row in rows:
+            # AS/MC/AP/MJ 等拉丁简称不能命中 please、example 等单词内部。
+            # 汉字旁仍允许，例如“MJ是什么”，全角英文已在入库/查询时归一。
+            word = row["normalized"]
+            left = r"(?<![a-z0-9_])" if re.match(r"[a-z0-9_]", word) else ""
+            right = r"(?![a-z0-9_])" if re.search(r"[a-z0-9_]$", word) else ""
+            if not re.search(left + re.escape(word) + right, normalized):
+                continue
             score = (100 if row["normalized"] == normalized else 0) + len(row["normalized"]) * 2 + {"alias": 6, "title": 4, "tag": 2}[row["kind"]]
             ident = row["topic_id"]
             if ident not in matches:

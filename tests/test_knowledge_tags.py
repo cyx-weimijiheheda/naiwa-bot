@@ -61,6 +61,16 @@ def test_shared_alias_stays_ambiguous_but_duplicate_topic_id_is_rejected(tmp_pat
     assert any(row["tag"] == "系列:MJ宇宙" for row in db.list_knowledge_tags())
 
 
+def test_latin_aliases_respect_word_boundaries_next_to_chinese(tmp_path):
+    write_topic(tmp_path / "a.md", "clannad", ["AS", "MJ"], [], "名称说明。")
+    db = StateDB(tmp_path / "state.db")
+    asyncio.run(scan_docs([tmp_path], db))
+    assert not db.find_knowledge_topics("please explain the task")
+    assert db.find_knowledge_topics("ｍｊ是什么")[0]["topic_id"] == "clannad"
+    assert db.find_knowledge_topics("Tell me about MJ, please")[0]["topic_id"] == "clannad"
+    assert not db.find_knowledge_topics("mjextra")
+
+
 def test_overlapping_roots_do_not_duplicate_and_navigation_is_not_indexed(tmp_path):
     nested = tmp_path / "sub"
     nested.mkdir()
