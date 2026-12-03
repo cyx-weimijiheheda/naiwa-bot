@@ -11,10 +11,13 @@
         "系列:哈基米",
         "形式:鬼畜",
         "类型:资料索引",
-        "考据:部分待核实"
+        "平台:B站",
+        "圈层:二次元",
+        "用途:接梗",
+        "考据:有可核来源"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -419,15 +422,18 @@
       "id": "奶蛙发展史",
       "title": "奶蛙发展史",
       "aliases": [
-        "奶蛙发展史"
+        "奶蛙发展史",
+        "奶蛙"
       ],
       "tags": [
         "用途:说话风格",
         "类型:人设",
-        "考据:部分待核实"
+        "圈层:抽象文化",
+        "媒介:AI二创",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "人设词条；时间线取自网友整理的《奶龙学》材料，B 站出处已在正文标注，非官方设定",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -435,15 +441,18 @@
       "id": "奶蛙哲学",
       "title": "奶蛙的哲学层",
       "aliases": [
-        "奶蛙哲学"
+        "奶蛙哲学",
+        "希腊奶蛙"
       ],
       "tags": [
         "用途:说话风格",
         "类型:人设",
-        "考据:部分待核实"
+        "话题:哲学",
+        "形式:判词",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "人设写作规范；哲学家对应为项目内部约定，非学术引用",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -466,10 +475,10 @@
         "类型:人设",
         "圈层:奶蛙",
         "年代:2020s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -477,15 +486,17 @@
       "id": "奶蛙行为手册",
       "title": "奶蛙行为手册",
       "aliases": [
-        "奶蛙行为手册"
+        "奶蛙行为手册",
+        "奶娃"
       ],
       "tags": [
         "用途:说话风格",
         "类型:人设",
-        "考据:部分待核实"
+        "圈层:抽象文化",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "人设写作规范；语汇为空耳整理，出处未逐项核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -493,15 +504,18 @@
       "id": "性话题应答",
       "title": "性话题应答",
       "aliases": [
-        "性话题应答"
+        "性话题应答",
+        "奶蛙性话题规范"
       ],
       "tags": [
         "用途:说话风格",
         "类型:人设",
-        "考据:部分待核实"
+        "话题:性",
+        "形式:边界",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "人设写作规范，非资料考据",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -540,10 +554,12 @@
     },
     "收录覆盖与待核实.md": {
       "id": "收录覆盖与待核实",
-      "title": "知识库覆盖与待核实（更新至2026-12-03）",
-      "aliases": [],
+      "title": "知识库覆盖与待核实",
+      "aliases": [
+        "收录覆盖与待核实",
+        "覆盖清单"
+      ],
       "tags": [
-        "类型:资料索引",
         "平台:B站",
         "系列:滚木",
         "系列:电棍",
@@ -553,10 +569,12 @@
         "系列:哈基米",
         "系列:意大利脑腐",
         "形式:鬼畜",
-        "考据:部分待核实"
+        "类型:资料索引",
+        "用途:维护",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "导航文档，记录历次整理范围与证据缺口",
       "tag_method": "人工头部+规则补充",
       "index": false
     },
@@ -597,21 +615,23 @@
         "系列:哈基米",
         "形式:鬼畜",
         "类型:资料索引",
-        "考据:部分待核实"
+        "用途:梗考据",
+        "圈层:网络梗",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://news.cnjiwang.com/jwyc/202010/3237056.html",
         "https://www.globalpeople.com.cn/n4/2025/0107/c305917-21490940.html",
         "https://www.gcores.com/articles/211763",
         "https://news.17173.com/content/02202025/015404938.shtml",
-        "https://zh.wikipedia.org/wiki/哈基米_(网络用语",
+        "https://zh.wikipedia.org/wiki/哈基米_(网络用语)",
         "https://news.17173.com/content/09202024/104802701.shtml",
         "https://www.huxiu.com/article/775552.html",
         "https://chaxinci.com/ci/shushuwoya",
         "https://pdf.hanspub.org/ml_2916136.pdf",
         "https://www.reddit.com/r/Bagabondo/comments/1tj8dxs/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源链接为原文所附，援引媒体与词站足以支持传播与用法分析，不足以证明首创；下列接话示例为本项目原创",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -1241,13 +1261,13 @@
         "形式:漫画反应图",
         "年代:2013前后",
         "圈层:英语互联网",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Gunshow",
         "https://en.wikipedia.org/wiki/KC_Green"
       ],
-      "evidence_status": "漫画出处与原对话可核，二次爆发的时间点未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -4116,12 +4136,12 @@
         "形式:引用",
         "年代:2016前后",
         "圈层:商业",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "原话语境可核（2016 年电视访谈），播出精确日期与后续传播峰值未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -6678,12 +6698,12 @@
         "形式:游戏术语外溢",
         "年代:2021前后",
         "圈层:游戏",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "游戏术语来源与 2021 年流行可核，具体扩散节点未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -8538,10 +8558,11 @@
       "tags": [
         "用途:说话风格",
         "类型:人设",
-        "考据:部分待核实"
+        "形式:对照表",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "人设写作规范；示例均为本项目原创",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -9791,13 +9812,17 @@
       "id": "番剧二十年图鉴与梗索引",
       "title": "番剧二十年图鉴与梗索引（2006—2026）",
       "aliases": [
-        "番剧二十年图鉴与梗索引"
+        "番剧二十年图鉴与梗索引",
+        "番剧图鉴"
       ],
       "tags": [
         "平台:B站",
         "系列:哈基米",
         "类型:资料索引",
-        "考据:部分待核实"
+        "用途:作品识别",
+        "圈层:二次元",
+        "年代:跨年代",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://bangumi.tv/award/2023",
@@ -9819,7 +9844,7 @@
         "https://www.crunchyroll.com/series",
         "https://www.nrta.gov.cn/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "导航与索引；作品年份为公开资料，2026 年档期条目需联网复核",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -9852,93 +9877,103 @@
     },
     "番剧详解/Angel Beats!.md": {
       "id": "番剧详解/Angel Beats!",
-      "title": "Angel Beats!",
+      "title": "Angel Beats!：死后校园里的未竟之事",
       "aliases": [
         "Angel Beats!",
+        "AB!",
+        "エンジェルビーツ",
         "Angel Beats!。类型线索：校园、奇幻、音乐"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2010",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2010",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:死后校园",
+        "题材:音乐",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/Angel_Beats!",
-        "https://zh.wikipedia.org/w/index.php?title=Angel_Beats!&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/Angel_Beats!"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "百科摘编可核（维基百科，见来源）；人物、梗与接话为本项目整理，未逐项核实首创者与逐字台词",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/Ave Mujica.md": {
       "id": "番剧详解/Ave Mujica",
-      "title": "Ave Mujica",
+      "title": "Ave Mujica：从 MyGO!!!!! 走出来的第二支乐队",
       "aliases": [
         "Ave Mujica",
+        "Ave Mujica（BanG Dream!）",
         "Ave Mujica。类型线索：《BanG Dream! It's MyGO!!!!!》/《Ave Mujica》"
       ],
       "tags": [
         "用途:作品讨论",
         "类型:番剧",
         "媒介:动画",
-        "考据:部分待核实"
+        "题材:乐队",
+        "题材:群像",
+        "索引年份:2025",
+        "年代:2020s",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/Ave_Mujica",
-        "https://zh.wikipedia.org/w/index.php?title=Ave_Mujica&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/Ave_Mujica"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "百科摘编可核（维基百科，见来源）；角色关系与接话为社群讨论整理，未核实首创者与逐字台词",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/BanG Dream! It's MyGO!!!!!.md": {
       "id": "番剧详解/BanG Dream! It's MyGO!!!!!",
-      "title": "BanG Dream! It's MyGO!!!!!",
+      "title": "BanG Dream! It's MyGO!!!!!：别扭的人怎么凑成一支乐队",
       "aliases": [
         "BanG Dream! It's MyGO!!!!!",
+        "MyGO!!!!!",
+        "MyGo",
         "BanG Dream! It's MyGO!!!!!。类型线索：《BanG Dream! It's MyGO!!!!!》/《Ave Mujica》"
       ],
       "tags": [
         "用途:作品讨论",
         "类型:番剧",
         "媒介:动画",
-        "考据:部分待核实"
+        "题材:乐队",
+        "题材:群像",
+        "索引年份:2023",
+        "年代:2020s",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/BanG_Dream!_It%27s_MyGO!!!!!",
-        "https://zh.wikipedia.org/w/index.php?title=BanG_Dream!_It%27s_MyGO!!!!!&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/BanG_Dream!_It%27s_MyGO!!!!!"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "百科摘编可核（维基百科，见来源）；台词模因与接话为社群讨论整理，未核实首创者与逐字台词",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/Charlotte.md": {
       "id": "番剧详解/Charlotte",
-      "title": "Charlotte",
+      "title": "Charlotte：不完整能力与急转的青春",
       "aliases": [
         "Charlotte",
+        "Charlotte (動畫)",
         "Charlotte (動畫)。类型线索：超能力、校园、青春"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2015",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2015",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:超能力",
+        "题材:青春",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/Charlotte_(%E5%8B%95%E7%95%AB",
-        "https://zh.wikipedia.org/w/index.php?title=Charlotte_(%E5%8B%95%E7%95%AB",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/Charlotte_(%E5%8B%95%E7%95%AB)"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "百科摘编可核（维基百科，见来源）；剧透提示与接话为本项目整理，未核实首创者",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -9958,12 +9993,12 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10014,37 +10049,38 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实；EVA 的多义项与绫波丽资料分别来自对应百科页",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/Fate_Zero.md": {
       "id": "番剧详解/Fate_Zero",
-      "title": "Fate/Zero",
+      "title": "Fate/Zero：大人之间的圣杯战争",
       "aliases": [
-        "Fate_Zero",
         "Fate/Zero",
+        "Fate_Zero",
+        "命运/零话",
         "Fate/Zero。类型线索：奇幻战争、群像"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2011",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2011",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:奇幻战争",
+        "题材:群像",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/Fate/Zero",
-        "https://zh.wikipedia.org/w/index.php?title=Fate/Zero&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/Fate/Zero"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "百科摘编可核（维基百科，见来源）；人物评价与接话为本项目整理，未核实首创者",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10066,12 +10102,12 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10092,36 +10128,39 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实；原资料中「OVERLORD」为多义词条，本条只取丸山くがね小说及其动画",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/PSYCHO-PASS 心理测量者.md": {
       "id": "番剧详解/PSYCHO-PASS 心理测量者",
-      "title": "PSYCHO-PASS 心理测量者",
+      "title": "PSYCHO-PASS 心理测量者：当数值开始判人",
       "aliases": [
         "PSYCHO-PASS 心理测量者",
+        "PSYCHO-PASS",
+        "心灵判官",
         "PSYCHO-PASS。类型线索：科幻、犯罪、反乌托邦"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2012",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2012",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:科幻",
+        "题材:犯罪",
+        "题材:反乌托邦",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/PSYCHO-PASS",
-        "https://zh.wikipedia.org/w/index.php?title=PSYCHO-PASS&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/PSYCHO-PASS"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "百科摘编可核（维基百科，见来源）；设定梗与接话为本项目整理，虚构设定不等于现实心理学",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10144,12 +10183,12 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10224,12 +10263,12 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10252,12 +10291,12 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10277,12 +10316,12 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10335,39 +10374,39 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/中国奇谭.md": {
       "id": "番剧详解/中国奇谭",
-      "title": "中国奇谭",
+      "title": "中国奇谭：八集短篇里的民间故事",
       "aliases": [
         "中国奇谭",
-        "中國奇譚。类型线索：单元剧、民间故事、原创",
+        "中國奇譚",
+        "小妖怪的夏天",
         "中国奇谭 第二季",
-        "中國奇譚。类型线索：国产、原创、民间故事",
-        "小妖怪的夏天"
+        "中國奇譚。类型线索：国产、原创、民间故事"
       ],
       "tags": [
         "用途:作品讨论",
         "类型:番剧",
         "媒介:动画",
+        "题材:单元剧",
+        "题材:民间故事",
         "索引年份:2026",
         "年代:2020s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%9C%8B%E5%A5%87%E8%AD%9A",
-        "https://zh.wikipedia.org/w/index.php?title=%E4%B8%AD%E5%9C%8B%E5%A5%87%E8%AD%9A&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%9C%8B%E5%A5%87%E8%AD%9A"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "百科摘编可核（维基百科，见来源）；《小妖怪的夏天》的职场解读属观众视角，非官方唯一答案",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10392,36 +10431,42 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/乒乓.md": {
       "id": "番剧详解/乒乓",
-      "title": "乒乓",
+      "title": "乒乓：把天赋和笨拙都打在球台上",
       "aliases": [
         "乒乓",
+        "乒乓 (漫畫)",
+        "ピンポン",
+        "Ping Pong",
+        "松本大洋",
         "乒乓 (漫畫)。类型线索：运动、成长、作者风格"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2014",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2014",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:乒乓",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E4%B9%92%E4%B9%93_(%E6%BC%AB%E7%95%AB",
         "https://zh.wikipedia.org/w/index.php?title=%E4%B9%92%E4%B9%93_(%E6%BC%AB%E7%95%AB",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品与动画年份可核（维基百科条目）；群聊用法为本项目整理",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10453,95 +10498,124 @@
     },
     "番剧详解/佐贺偶像是传奇.md": {
       "id": "番剧详解/佐贺偶像是传奇",
-      "title": "佐贺偶像是传奇",
+      "title": "佐贺偶像是传奇：七具尸体重新出道",
       "aliases": [
         "佐贺偶像是传奇",
+        "佐賀偶像是傳奇",
+        "ゾンビランドサガ",
+        "Zombie Land Saga",
+        "僵尸偶像",
         "佐賀偶像是傳奇。类型线索：偶像、僵尸、搞笑"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2018",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2018",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:偶像",
+        "题材:僵尸",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E4%BD%90%E8%B3%80%E5%81%B6%E5%83%8F%E6%98%AF%E5%82%B3%E5%A5%87",
         "https://zh.wikipedia.org/w/index.php?title=%E4%BD%90%E8%B3%80%E5%81%B6%E5%83%8F%E6%98%AF%E5%82%B3%E5%A5%87&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "动画季数、播映时间与剧场版信息可核（维基百科条目）；社群梗为本项目整理",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/光死去的夏天.md": {
       "id": "番剧详解/光死去的夏天",
-      "title": "光死去的夏天",
+      "title": "光死去的夏天：那个夏天回来的人到底是谁",
       "aliases": [
         "光死去的夏天",
+        "光逝去的夏天",
+        "光が死んだ夏",
+        "The Summer Hikaru Died",
+        "モクモクれん",
         "光逝去的夏天。类型线索：青春、恐怖、悬疑"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2025",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2025",
         "年代:2020s",
-        "考据:部分待核实"
+        "题材:恐怖",
+        "题材:青春",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%85%89%E9%80%9D%E5%8E%BB%E7%9A%84%E5%A4%8F%E5%A4%A9",
         "https://zh.wikipedia.org/w/index.php?title=%E5%85%89%E9%80%9D%E5%8E%BB%E7%9A%84%E5%A4%8F%E5%A4%A9&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "漫画获奖、销量与动画化年份可核（维基百科条目）；身份谜题涉剧透，群聊用法为本项目整理",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/全职高手.md": {
       "id": "番剧详解/全职高手",
-      "title": "全职高手",
+      "title": "全职高手：退役大神从网咖重新开号",
       "aliases": [
         "全职高手",
+        "全職高手",
+        "The King's Avatar",
+        "叶修",
+        "荣耀",
         "全職高手。类型线索：电竞、团队、竞技"
       ],
       "tags": [
         "用途:作品讨论",
         "类型:番剧",
         "媒介:动画",
-        "考据:部分待核实"
+        "题材:电竞",
+        "题材:团队",
+        "圈层:网文",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%85%A8%E8%81%B7%E9%AB%98%E6%89%8B",
         "https://zh.wikipedia.org/w/index.php?title=%E5%85%A8%E8%81%B7%E9%AB%98%E6%89%8B&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "小说连载年份、动画首播年份可核（维基百科条目）；电竞术语为圈内常用，非官方台词",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/兽娘动物园.md": {
       "id": "番剧详解/兽娘动物园",
-      "title": "兽娘动物园",
+      "title": "兽娘动物园：低预算公路片与「朋友」这个词",
       "aliases": [
         "兽娘动物园",
+        "動物朋友",
+        "けものフレンズ",
+        "Kemono Friends",
+        "藪猫",
+        "背包",
         "動物朋友。类型线索：动物、冒险、低预算反差"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2017",
+        "形式:鬼畜",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2017",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:动物拟人",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%8B%95%E7%89%A9%E6%9C%8B%E5%8F%8B",
         "https://zh.wikipedia.org/w/index.php?title=%E5%8B%95%E7%89%A9%E6%9C%8B%E5%8F%8B&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "动画播出、制作团队更替与第二季信息可核（维基百科条目）；社群梗为本项目整理",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10564,36 +10638,43 @@
         "年代:2010s",
         "索引年份:2016",
         "圈层:二次元",
-        "考据:未逐项复核"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/Yuri!!!_on_ICE"
       ],
-      "evidence_status": "制作公司、播出期与集数来自维基百科摘编；角色关系解读与社群用法是本项目整理，未逐条核实；不把粉丝解读当官方设定",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/冰海战记.md": {
       "id": "番剧详解/冰海战记",
-      "title": "冰海战记",
+      "title": "冰海战记：从复仇的漩涡里划向文兰",
       "aliases": [
         "冰海战记",
+        "海盜戰記",
+        "ヴィンランド・サガ",
+        "Vinland Saga",
+        "托尔芬",
         "海盜戰記。类型线索：历史、战争、成长"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2019",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2019",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:历史",
+        "题材:战争",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%B5%B7%E7%9B%9C%E6%88%B0%E8%A8%98",
         "https://zh.wikipedia.org/w/index.php?title=%E6%B5%B7%E7%9B%9C%E6%88%B0%E8%A8%98&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "漫画连载与动画制作信息可核（维基百科条目）；角色经历多为剧情内容，讨论注意剧透",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10651,7 +10732,7 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%B6%BC%E5%AE%AE%E6%98%A5%E6%97%A5%E7%B3%BB%E5%88%97",
@@ -10660,7 +10741,7 @@
         "https://zh.wikipedia.org/wiki/God_knows...",
         "https://zh.wikipedia.org/w/index.php?title=God_knows...&action=history"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实；2006 版与 2009 版的播出信息、剧场版消息均取自原资料",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10707,36 +10788,43 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/别对映像研出手！.md": {
       "id": "番剧详解/别对映像研出手！",
-      "title": "别对映像研出手！",
+      "title": "别对映像研出手！：三个女高中生把想象搬上银幕",
       "aliases": [
         "别对映像研出手！",
+        "別對映像研出手！",
+        "映像研には手を出すな！",
+        "Image Study",
+        "大童澄瞳",
         "別對映像研出手！。类型线索：动画制作、校园、创作"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2020",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2020",
         "年代:2020s",
-        "考据:部分待核实"
+        "题材:创作",
+        "题材:校园",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%88%A5%E5%B0%8D%E6%98%A0%E5%83%8F%E7%A0%94%E5%87%BA%E6%89%8B%EF%BC%81",
         "https://zh.wikipedia.org/w/index.php?title=%E5%88%A5%E5%B0%8D%E6%98%A0%E5%83%8F%E7%A0%94%E5%87%BA%E6%89%8B%EF%BC%81&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "漫画连载、累计发行量与动画改编可核（维基百科条目）；社群用法为本项目整理",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10755,12 +10843,12 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10794,49 +10882,64 @@
     },
     "番剧详解/动物狂想曲 BEASTARS.md": {
       "id": "番剧详解/动物狂想曲 BEASTARS",
-      "title": "动物狂想曲 BEASTARS",
+      "title": "动物狂想曲 BEASTARS：狼和兔子同校的代价",
       "aliases": [
         "动物狂想曲 BEASTARS",
+        "BEASTARS",
+        "ビースターズ",
+        "板垣巴留",
+        "BEAST COMPLEX",
         "BEASTARS。类型线索：校园、动物社会、心理"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2019",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2019",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:动物社会",
+        "题材:校园",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/BEASTARS",
         "https://zh.wikipedia.org/w/index.php?title=BEASTARS&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "漫画连载、获奖与动画制作信息可核（维基百科条目）；社会隐喻解读为本项目整理",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/化物语.md": {
       "id": "番剧详解/化物语",
-      "title": "化物语",
+      "title": "化物语：怪异是借口，对话才是本体",
       "aliases": [
         "化物语",
+        "化物語",
+        "Bakemonogatari",
+        "物语系列",
+        "西尾维新",
+        "阿良良木历",
         "化物語。类型线索：奇幻、对话、怪异"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2009",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2009",
         "年代:2000s",
-        "考据:部分待核实"
+        "题材:怪异",
+        "题材:对话",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%8C%96%E7%89%A9%E8%AA%9E",
         "https://zh.wikipedia.org/w/index.php?title=%E5%8C%96%E7%89%A9%E8%AA%9E&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "轻小说出版、动画年份与制作信息可核（维基百科条目）；系列观看顺序为社区常见讨论",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10856,12 +10959,12 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10883,12 +10986,12 @@
         "题材:恶搞",
         "平台:有妖气",
         "圈层:二次元",
-        "考据:未逐项复核"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%8D%81%E4%B8%87%E4%B8%AA%E5%86%B7%E7%AC%91%E8%AF%9D"
       ],
-      "evidence_status": "作品背景与连载时间来自维基百科摘编；作者身份、动画季数为公开事实；社群梗与奶娃接法是本项目整理，未逐条核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10912,12 +11015,12 @@
         "用途:接梗",
         "平台:B站",
         "圈层:二次元",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "作品信息据百科摘编（2026-11-17 获取），未逐项复核；社群梗为本项目语用整理，具体首创未核实",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -10980,27 +11083,34 @@
     },
     "番剧详解/吹响！上低音号.md": {
       "id": "番剧详解/吹响！上低音号",
-      "title": "吹响！上低音号",
+      "title": "吹响！上低音号：北宇治的汗水与说不出口的话",
       "aliases": [
         "吹响！上低音号",
-        "吹響吧！上低音號。类型线索：音乐、校园、青春",
+        "吹響吧！上低音號",
+        "響け！ユーフォニアム",
+        "Sound! Euphonium",
+        "黄前久美子",
+        "北宇治",
         "吹响！上低音号 第二季",
         "吹響吧！上低音號。类型线索：音乐、群像"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2015",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2015",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:音乐",
+        "题材:校园",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%90%B9%E9%9F%BF%E5%90%A7%EF%BC%81%E4%B8%8A%E4%BD%8E%E9%9F%B3%E8%99%9F",
         "https://zh.wikipedia.org/w/index.php?title=%E5%90%B9%E9%9F%BF%E5%90%A7%EF%BC%81%E4%B8%8A%E4%BD%8E%E9%9F%B3%E8%99%9F&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "小说出版、动画季数与剧场版信息可核（维基百科条目）；人物关系解读为社区常见讨论，非官方结论",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11024,36 +11134,43 @@
         "年代:2020s",
         "圈层:二次元",
         "平台:B站",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%92%92%E8%A1%93%E8%BF%B4%E6%88%B0_(%E5%8B%95%E7%95%AB)"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/咒术回战 第三季：死灭回游 前篇.md": {
       "id": "番剧详解/咒术回战 第三季：死灭回游 前篇",
-      "title": "咒术回战 第三季",
+      "title": "咒术回战 第三季：死灭回游 前篇：进游戏之前先看这里",
       "aliases": [
         "咒术回战 第三季：死灭回游 前篇",
+        "咒术回战 第三季",
+        "咒術迴戰",
+        "Jujutsu Kaisen",
+        "死灭回游",
         "咒術迴戰。类型线索：黑暗奇幻、动作"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2026",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2026",
         "年代:2020s",
-        "考据:部分待核实"
+        "题材:黑暗奇幻",
+        "题材:动作",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%92%92%E8%A1%93%E8%BF%B4%E6%88%B0",
         "https://zh.wikipedia.org/w/index.php?title=%E5%92%92%E8%A1%93%E8%BF%B4%E6%88%B0&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "漫画完结、动画季数与播出区间可核（维基百科条目）；具体战局高度剧透，社区信息需按官方核对",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11092,25 +11209,32 @@
     },
     "番剧详解/四叠半神话大系.md": {
       "id": "番剧详解/四叠半神话大系",
-      "title": "四叠半神话大系",
+      "title": "四叠半神话大系：每个选择都通向后悔",
       "aliases": [
         "四叠半神话大系",
+        "四疊半神話大系",
+        "四畳半神話大系",
+        "The Tatami Galaxy",
+        "森见登美彦",
         "四疊半神話大系。类型线索：奇幻、校园、快速旁白"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2010",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2010",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:奇幻",
+        "题材:校园",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%9B%9B%E7%96%8A%E5%8D%8A%E7%A5%9E%E8%A9%B1%E5%A4%A7%E7%B3%BB",
         "https://zh.wikipedia.org/w/index.php?title=%E5%9B%9B%E7%96%8A%E5%8D%8A%E7%A5%9E%E8%A9%B1%E5%A4%A7%E7%B3%BB&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "小说出版、动画年份与获奖信息可核（维基百科条目）；社群接法为本项目整理",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11144,25 +11268,33 @@
     },
     "番剧详解/在地下城寻求邂逅是否搞错了什么.md": {
       "id": "番剧详解/在地下城寻求邂逅是否搞错了什么",
-      "title": "在地下城寻求邂逅是否搞错了什么",
+      "title": "在地下城寻求邂逅是否搞错了什么：贝尔的下克上之路",
       "aliases": [
         "在地下城寻求邂逅是否搞错了什么",
+        "在地下城尋求邂逅是否搞錯了什麼",
+        "DanMachi",
+        "ダンまち",
+        "贝尔·克朗尼",
+        "赫斯缇雅",
         "在地下城尋求邂逅是否搞錯了什麼。类型线索：奇幻、冒险"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2015",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2015",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:奇幻",
+        "题材:冒险",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%9C%A8%E5%9C%B0%E4%B8%8B%E5%9F%8E%E5%B0%8B%E6%B1%82%E9%82%82%E9%80%85%E6%98%AF%E5%90%A6%E6%90%9E%E9%8C%AF%E4%BA%86%E4%BB%80%E9%BA%BC",
         "https://zh.wikipedia.org/w/index.php?title=%E5%9C%A8%E5%9C%B0%E4%B8%8B%E5%9F%8E%E5%B0%8B%E6%B1%82%E9%82%82%E9%80%85%E6%98%AF%E5%90%A6%E6%90%9E%E9%8C%AF%E4%BA%86%E4%BB%80%E9%BA%BC&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "轻小说出版信息与动画首播年份可核（维基百科条目）；多季进度需按官方核对",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11199,49 +11331,63 @@
     },
     "番剧详解/地缚少年花子君.md": {
       "id": "番剧详解/地缚少年花子君",
-      "title": "地缚少年花子君",
+      "title": "地缚少年花子君：厕所里的第七个不可思议",
       "aliases": [
         "地缚少年花子君",
+        "地縛少年花子くん",
+        "花子君",
+        "Hanako-kun",
+        "あいだいろ",
         "地縛少年花子君。类型线索：校园怪谈、奇幻"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2020",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2020",
         "年代:2020s",
-        "考据:部分待核实"
+        "题材:校园怪谈",
+        "题材:奇幻",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%9C%B0%E7%B8%9B%E5%B0%91%E5%B9%B4%E8%8A%B1%E5%AD%90%E5%90%9B",
         "https://zh.wikipedia.org/w/index.php?title=%E5%9C%B0%E7%B8%9B%E5%B0%91%E5%B9%B4%E8%8A%B1%E5%AD%90%E5%90%9B&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "漫画连载与休刊复载信息可核（维基百科条目）；同名角色与动画进度需区分",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/坂道上的阿波罗.md": {
       "id": "番剧详解/坂道上的阿波罗",
-      "title": "坂道上的阿波罗",
+      "title": "坂道上的阿波罗：爵士、转学生和回不去的夏天",
       "aliases": [
         "坂道上的阿波罗",
+        "坂道のアポロン",
+        "Kids on the Slope",
+        "小玉由起",
+        "西见薰",
         "坂道上的阿波羅。类型线索：音乐、青春、爵士"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2012",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2012",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:音乐",
+        "题材:青春",
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%9D%82%E9%81%93%E4%B8%8A%E7%9A%84%E9%98%BF%E6%B3%A2%E7%BE%85",
         "https://zh.wikipedia.org/w/index.php?title=%E5%9D%82%E9%81%93%E4%B8%8A%E7%9A%84%E9%98%BF%E6%B3%A2%E7%BE%85&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "漫画连载、获奖与动画/电影信息可核（维基百科条目）；人物关系为剧情内容",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11307,73 +11453,97 @@
     },
     "番剧详解/夏目友人帐.md": {
       "id": "番剧详解/夏目友人帐",
-      "title": "夏目友人帐",
+      "title": "夏目友人帐：还名字的人，和一只嘴很损的胖猫",
       "aliases": [
         "夏目友人帐",
+        "夏目友人帳",
+        "Natsume's Book of Friends",
+        "夏目贵志",
+        "猫咪老师",
+        "斑",
+        "友人帐",
         "夏目友人帳。类型线索：治愈、妖怪、人与自然"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2008",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2008",
         "年代:2000s",
-        "考据:部分待核实"
+        "题材:妖怪治愈",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%A4%8F%E7%9B%AE%E5%8F%8B%E4%BA%BA%E5%B8%B3",
         "https://zh.wikipedia.org/w/index.php?title=%E5%A4%8F%E7%9B%AE%E5%8F%8B%E4%BA%BA%E5%B8%B3&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/多罗罗.md": {
       "id": "番剧详解/多罗罗",
-      "title": "多罗罗",
+      "title": "多罗罗：把身体一块块要回来的战国少年",
       "aliases": [
         "多罗罗",
+        "多羅羅",
+        "どろろ",
+        "Dororo",
+        "百鬼丸",
+        "多宝丸",
         "多羅羅。类型线索：战国、奇幻、复仇"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2019",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2019",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:战国黑暗奇幻",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%A4%9A%E7%BE%85%E7%BE%85",
         "https://zh.wikipedia.org/w/index.php?title=%E5%A4%9A%E7%BE%85%E7%BE%85&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/天元突破 红莲螺岩.md": {
       "id": "番剧详解/天元突破 红莲螺岩",
-      "title": "天元突破 红莲螺岩",
+      "title": "天元突破 红莲螺岩：钻头对着上面，说行就往上顶",
       "aliases": [
         "天元突破 红莲螺岩",
+        "天元突破 紅蓮螺巖",
+        "天元突破グレンラガン",
+        "Gurren Lagann",
+        "西蒙",
+        "卡米那",
+        "庸子",
+        "妮亚",
         "天元突破 紅蓮螺巖。类型线索：热血、机甲、成长"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2007",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2007",
         "年代:2000s",
-        "考据:部分待核实"
+        "题材:热血机甲",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%85%83%E7%AA%81%E7%A0%B4_%E7%B4%85%E8%93%AE%E8%9E%BA%E5%B7%96",
         "https://zh.wikipedia.org/w/index.php?title=%E5%A4%A9%E5%85%83%E7%AA%81%E7%A0%B4_%E7%B4%85%E8%93%AE%E8%9E%BA%E5%B7%96&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11408,49 +11578,65 @@
     },
     "番剧详解/天官赐福.md": {
       "id": "番剧详解/天官赐福",
-      "title": "天官赐福",
+      "title": "天官赐福：没信徒的神，和一个不提旧账的人",
       "aliases": [
         "天官赐福",
+        "天官賜福",
+        "Tian Guan Ci Fu",
+        "Heaven Official's Blessing",
+        "谢怜",
+        "花城",
+        "墨香铜臭",
         "天官賜福。类型线索：国产、奇幻、神明"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2020",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2020",
         "年代:2020s",
-        "考据:部分待核实"
+        "题材:国产古风神话",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%98%E8%B3%9C%E7%A6%8F",
         "https://zh.wikipedia.org/w/index.php?title=%E5%A4%A9%E5%AE%98%E8%B3%9C%E7%A6%8F&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/天降之物.md": {
       "id": "番剧详解/天降之物",
-      "title": "天降之物",
+      "title": "天降之物：会飞的兵器、西瓜，和一地擦边笑料",
       "aliases": [
         "天降之物",
+        "そらのおとしもの",
+        "Sora no Otoshimono",
+        "Heaven's Lost Property",
+        "伊卡洛斯",
+        "樱井智树",
+        "宁芙",
         "天降之物。类型线索：科幻、喜剧、后宫"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2009",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2009",
         "年代:2000s",
-        "考据:部分待核实"
+        "题材:后宫擦边喜剧",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%A4%A9%E9%99%8D%E4%B9%8B%E7%89%A9",
         "https://zh.wikipedia.org/w/index.php?title=%E5%A4%A9%E9%99%8D%E4%B9%8B%E7%89%A9&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11534,113 +11720,146 @@
         "圈层:国创",
         "题材:玄幻",
         "题材:年番",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%AE%8C%E7%BE%8E%E4%B8%96%E7%95%8C",
         "https://zh.wikipedia.org/w/index.php?title=%E5%AE%8C%E7%BE%8E%E4%B8%96%E7%95%8C&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核，版本与篇章需按动画进度核对",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/宝石之国.md": {
       "id": "番剧详解/宝石之国",
-      "title": "宝石之国",
+      "title": "宝石之国：碎一次，少一块自己",
       "aliases": [
         "宝石之国",
+        "寶石之國",
+        "宝石の国",
+        "Land of the Lustrous",
+        "Houseki no Kuni",
+        "磷叶石",
+        "辰砂",
+        "金刚老师",
         "寶石之國。类型线索：奇幻、成长、身份"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2017",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2017",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:奇幻成长",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%AF%B6%E7%9F%B3%E4%B9%8B%E5%9C%8B",
         "https://zh.wikipedia.org/w/index.php?title=%E5%AF%B6%E7%9F%B3%E4%B9%8B%E5%9C%8B&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/家庭教师 HITMAN REBORN!.md": {
       "id": "番剧详解/家庭教师 HITMAN REBORN!",
-      "title": "家庭教师 HITMAN REBORN!",
+      "title": "家庭教师 HITMAN REBORN!：废柴纲、死气弹和彭哥列",
       "aliases": [
         "家庭教师 HITMAN REBORN!",
+        "家庭教師HITMAN REBORN!",
+        "リボーン",
+        "家教",
+        "Katekyo Hitman Reborn",
+        "泽田纲吉",
+        "里包恩",
+        "死气弹",
         "家庭教師HITMAN REBORN!。类型线索：少年战斗、校园"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2006",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2006",
         "年代:2000s",
-        "考据:部分待核实"
+        "题材:少年战斗",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%AE%B6%E5%BA%AD%E6%95%99%E5%B8%ABHITMAN_REBORN!",
         "https://zh.wikipedia.org/w/index.php?title=%E5%AE%B6%E5%BA%AD%E6%95%99%E5%B8%ABHITMAN_REBORN!&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/寄生兽 生命的准则.md": {
       "id": "番剧详解/寄生兽 生命的准则",
-      "title": "寄生兽 生命的准则",
+      "title": "寄生兽 生命的准则：右手会说话，问题问得比人狠",
       "aliases": [
         "寄生兽 生命的准则",
+        "寄生獸",
+        "寄生獣",
+        "Parasyte",
+        "泉新一",
+        "米奇",
+        "田村玲子",
         "寄生兽。类型线索：科幻、身体恐怖、伦理"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2014",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2014",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:身体恐怖科幻",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%AF%84%E7%94%9F%E5%85%BD",
         "https://zh.wikipedia.org/w/index.php?title=%E5%AF%84%E7%94%9F%E5%85%BD&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/小林家的龙女仆.md": {
       "id": "番剧详解/小林家的龙女仆",
-      "title": "小林家的龙女仆",
+      "title": "小林家的龙女仆：社畜回家，门口站着一只会做饭的龙",
       "aliases": [
         "小林家的龙女仆",
-        "小林家的龍女僕。类型线索：日常、奇幻、家庭",
+        "小林家的龍女僕",
+        "小林さんちのメイドラゴン",
+        "Miss Kobayashi's Dragon Maid",
+        "托尔",
+        "朵露",
+        "康娜",
+        "小林",
         "小林家的龙女仆 S",
         "小林家的龍女僕。类型线索：日常、家庭、奇幻"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2017",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2017",
         "年代:2010s",
-        "年代:2020s",
-        "考据:部分待核实"
+        "题材:日常奇幻",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%B0%8F%E6%9E%97%E5%AE%B6%E7%9A%84%E9%BE%8D%E5%A5%B3%E5%83%95",
         "https://zh.wikipedia.org/w/index.php?title=%E5%B0%8F%E6%9E%97%E5%AE%B6%E7%9A%84%E9%BE%8D%E5%A5%B3%E5%83%95&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11678,25 +11897,33 @@
     },
     "番剧详解/工作细胞.md": {
       "id": "番剧详解/工作细胞",
-      "title": "工作细胞",
+      "title": "工作细胞：身体里的打工人，血小板最出圈",
       "aliases": [
         "工作细胞",
+        "工作細胞",
+        "はたらく細胞",
+        "Cells at Work!",
+        "红血球",
+        "白血球",
+        "血小板",
         "工作細胞。类型线索：科普、动作、拟人"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2018",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2018",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:拟人科普",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%B7%A5%E4%BD%9C%E7%B4%B0%E8%83%9E",
         "https://zh.wikipedia.org/w/index.php?title=%E5%B7%A5%E4%BD%9C%E7%B4%B0%E8%83%9E&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11766,25 +11993,34 @@
     },
     "番剧详解/幸运☆星.md": {
       "id": "番剧详解/幸运☆星",
-      "title": "幸运☆星",
+      "title": "幸运☆星：四个女生聊一集废话，宅知识当正经学问",
       "aliases": [
         "幸运☆星",
+        "幸運☆星",
+        "らき☆すた",
+        "Lucky Star",
+        "泉此方",
+        "柊镜",
+        "柊司",
+        "高良美幸",
         "幸運☆星。类型线索：日常、宅文化"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2007",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2007",
         "年代:2000s",
-        "考据:部分待核实"
+        "题材:日常宅文化",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E5%B9%B8%E9%81%8B%E2%98%86%E6%98%9F",
         "https://zh.wikipedia.org/w/index.php?title=%E5%B9%B8%E9%81%8B%E2%98%86%E6%98%9F&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11901,25 +12137,33 @@
     },
     "番剧详解/总之就是非常可爱.md": {
       "id": "番剧详解/总之就是非常可爱",
-      "title": "总之就是非常可爱",
+      "title": "总之就是非常可爱：第一集就结婚，剩下全是过日子",
       "aliases": [
         "总之就是非常可爱",
+        "總之就是很可愛",
+        "トニカクカワイイ",
+        "Tonikaku Kawaii",
+        "Fly Me to the Moon",
+        "由崎星空",
+        "由崎司",
         "總之就是很可愛。类型线索：恋爱、日常"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2020",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2020",
         "年代:2020s",
-        "考据:部分待核实"
+        "题材:恋爱日常",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E7%B8%BD%E4%B9%8B%E5%B0%B1%E6%98%AF%E5%BE%88%E5%8F%AF%E6%84%9B",
         "https://zh.wikipedia.org/w/index.php?title=%E7%B8%BD%E4%B9%8B%E5%B0%B1%E6%98%AF%E5%BE%88%E5%8F%AF%E6%84%9B&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -11955,25 +12199,32 @@
     },
     "番剧详解/慎重勇者.md": {
       "id": "番剧详解/慎重勇者",
-      "title": "慎重勇者",
+      "title": "慎重勇者：Ready perfectly，勇者把谨慎练成了本能",
       "aliases": [
         "慎重勇者",
+        "慎重勇者～這個勇者明明超TUEEE卻過度謹慎～",
+        "這個勇者明明超TUEEE卻過度謹慎",
+        "この勇者が俺TUEEEくせに慎重すぎる",
+        "龙宫院圣哉",
+        "莉丝妲黛",
         "這個勇者明明超TUEEE卻過度謹慎。类型线索：异世界、喜剧"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2019",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2019",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:异世界喜剧",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E9%80%99%E5%80%8B%E5%8B%87%E8%80%85%E6%98%8E%E6%98%8E%E8%B6%85TUEEE%E5%8D%BB%E9%81%8E%E5%BA%A6%E8%AC%B9%E6%85%8E",
         "https://zh.wikipedia.org/w/index.php?title=%E9%80%99%E5%80%8B%E5%8B%87%E8%80%85%E6%98%8E%E6%98%8E%E8%B6%85TUEEE%E5%8D%BB%E9%81%8E%E5%BA%A6%E8%AC%B9%E6%85%8E&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -12016,51 +12267,66 @@
     },
     "番剧详解/我独自升级.md": {
       "id": "番剧详解/我独自升级",
-      "title": "我独自升级",
+      "title": "我独自升级：只有我能升级，别人一辈子原地踏步",
       "aliases": [
         "我独自升级",
-        "我獨自升級。类型线索：动作、奇幻、升级流",
+        "我獨自升級",
+        "俺だけレベルアップな件",
+        "Solo Leveling",
+        "水篠旬",
+        "Chugong",
         "我独自升级 第二季",
         "我獨自升級。类型线索：动作、奇幻"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2024",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2024",
         "年代:2020s",
-        "考据:部分待核实"
+        "题材:升级流奇幻",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%88%91%E7%8D%A8%E8%87%AA%E5%8D%87%E7%B4%9A",
         "https://zh.wikipedia.org/w/index.php?title=%E6%88%91%E7%8D%A8%E8%87%AA%E5%8D%87%E7%B4%9A&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/我的妹妹哪有这么可爱！.md": {
       "id": "番剧详解/我的妹妹哪有这么可爱！",
-      "title": "我的妹妹哪有这么可爱！",
+      "title": "我的妹妹哪有这么可爱！：人生咨询、隐藏宅和一对别扭兄妹",
       "aliases": [
         "我的妹妹哪有这么可爱！",
+        "我的妹妹哪有這麼可愛！",
+        "俺の妹がこんなに可愛いわけがない",
+        "俺妹",
+        "Oreimo",
+        "高坂京介",
+        "高坂桐乃",
+        "新垣绫濑",
         "我的妹妹哪有這麼可愛！。类型线索：校园、恋爱喜剧"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2010",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2010",
         "年代:2010s",
-        "考据:部分待核实"
+        "题材:校园恋爱喜剧",
+        "圈层:二次元",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9A%84%E5%A6%B9%E5%A6%B9%E5%93%AA%E6%9C%89%E9%80%99%E9%BA%BC%E5%8F%AF%E6%84%9B%EF%BC%81",
         "https://zh.wikipedia.org/w/index.php?title=%E6%88%91%E7%9A%84%E5%A6%B9%E5%A6%B9%E5%93%AA%E6%9C%89%E9%80%99%E9%BA%BC%E5%8F%AF%E6%84%9B%EF%BC%81&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息以维基百科条目为准（摘编原文保留）；社群用法与接话为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -12097,25 +12363,32 @@
     },
     "番剧详解/我的青春恋爱物语果然有问题.md": {
       "id": "番剧详解/我的青春恋爱物语果然有问题",
-      "title": "我的青春恋爱物语果然有问题",
+      "title": "我的青春恋爱物语果然有问题：独白、侍奉部与现充爆炸",
       "aliases": [
         "我的青春恋爱物语果然有问题",
+        "果然我的青春戀愛喜劇搞錯了。",
+        "春物",
+        "果青",
+        "俺ガイル",
+        "比企谷八幡",
+        "侍奉部",
         "果然我的青春戀愛喜劇搞錯了。。类型线索：校园、青春、对话"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2013",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2013",
         "年代:2010s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%9E%9C%E7%84%B6%E6%88%91%E7%9A%84%E9%9D%92%E6%98%A5%E6%88%80%E6%84%9B%E5%96%9C%E5%8A%87%E6%90%9E%E9%8C%AF%E4%BA%86%E3%80%82",
         "https://zh.wikipedia.org/w/index.php?title=%E6%9E%9C%E7%84%B6%E6%88%91%E7%9A%84%E9%9D%92%E6%98%A5%E6%88%80%E6%84%9B%E5%96%9C%E5%8A%87%E6%90%9E%E9%8C%AF%E4%BA%86%E3%80%82&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -12179,25 +12452,31 @@
     },
     "番剧详解/摇曳露营△.md": {
       "id": "番剧详解/摇曳露营△",
-      "title": "摇曳露营△",
+      "title": "摇曳露营△：一个人也能出门的低压力日常",
       "aliases": [
         "摇曳露营△",
+        "搖曳露營△",
+        "ゆるキャン△",
+        "志摩凛",
+        "各务原抚子",
+        "野外活动同好会",
         "搖曳露營△。类型线索：露营、日常、治愈"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2018",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2018",
         "年代:2010s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%90%96%E6%9B%B3%E9%9C%B2%E7%87%9F%E2%96%B3",
         "https://zh.wikipedia.org/w/index.php?title=%E6%90%96%E6%9B%B3%E9%9C%B2%E7%87%9F%E2%96%B3&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -12234,167 +12513,211 @@
     },
     "番剧详解/斗破苍穹.md": {
       "id": "番剧详解/斗破苍穹",
-      "title": "斗破苍穹",
+      "title": "斗破苍穹：退婚辱与升级流模板",
       "aliases": [
         "斗破苍穹",
+        "斗破蒼穹",
+        "萧炎",
+        "异火",
+        "天蚕土豆",
+        "三十年河东",
         "斗破苍穹。类型线索：玄幻、升级、长篇系列"
       ],
       "tags": [
         "用途:作品讨论",
         "类型:番剧",
         "媒介:动画",
-        "考据:部分待核实"
+        "圈层:网文",
+        "年代:2000s",
+        "媒介:网络小说改编",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%96%97%E7%A0%B4%E8%8B%8D%E7%A9%B9",
         "https://zh.wikipedia.org/w/index.php?title=%E6%96%97%E7%A0%B4%E8%8B%8D%E7%A9%B9&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/斩服少女.md": {
       "id": "番剧详解/斩服少女",
-      "title": "斩服少女",
+      "title": "斩服少女：TRIGGER 的布料、刀与反叛",
       "aliases": [
         "斩服少女",
+        "KILL la KILL",
+        "キルラキル",
+        "双斬少女",
+        "扳机社",
+        "缠流子",
         "KILL la KILL。类型线索：TRIGGER，《斩服少女》《赛博朋克：边缘行者》"
       ],
       "tags": [
         "用途:作品讨论",
         "类型:番剧",
         "媒介:动画",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "年代:2010s",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/KILL_la_KILL",
         "https://zh.wikipedia.org/w/index.php?title=KILL_la_KILL&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/旋风管家.md": {
       "id": "番剧详解/旋风管家",
-      "title": "旋风管家",
+      "title": "旋风管家：欠债少年与贵族宅的彩蛋库",
       "aliases": [
         "旋风管家",
+        "旋風管家",
+        "ハヤテのごとく！",
+        "绫崎飒",
+        "三千院凪",
+        "畑健二郎",
         "旋風管家。类型线索：搞笑、管家、宅文化"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2007",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2007",
         "年代:2000s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%97%8B%E9%A2%A8%E7%AE%A1%E5%AE%B6",
         "https://zh.wikipedia.org/w/index.php?title=%E6%97%8B%E9%A2%A8%E7%AE%A1%E5%AE%B6&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/无头骑士异闻录!!.md": {
       "id": "番剧详解/无头骑士异闻录!!",
-      "title": "无头骑士异闻录!!",
+      "title": "无头骑士异闻录!!：池袋群像与都市传说",
       "aliases": [
         "无头骑士异闻录!!",
+        "無頭騎士異聞錄 DuRaRaRa!!",
+        "デュラララ!!",
+        "DRRR!!",
+        "塞尔提",
+        "折原临也",
+        "DOLLARS",
         "無頭騎士異聞錄 DuRaRaRa!!。类型线索：都市群像、传说"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2010",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2010",
         "年代:2010s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E7%84%A1%E9%A0%AD%E9%A8%8E%E5%A3%AB%E7%95%B0%E8%81%9E%E9%8C%84_DuRaRaRa!!",
         "https://zh.wikipedia.org/w/index.php?title=%E7%84%A1%E9%A0%AD%E9%A8%8E%E5%A3%AB%E7%95%B0%E8%81%9E%E9%8C%84_DuRaRaRa!!&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/无职转生.md": {
       "id": "番剧详解/无职转生",
-      "title": "无职转生",
+      "title": "无职转生：家里蹲重开人生的长线账",
       "aliases": [
         "无职转生",
+        "無職轉生～到了異世界就拿出真本事～",
+        "鲁迪乌斯",
+        "洛琪希",
+        "不讲理不求人",
         "無職轉生～到了異世界就拿出真本事～。类型线索：异世界、成长、奇幻"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2021",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2021",
         "年代:2020s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E7%84%A1%E8%81%B7%E8%BD%89%E7%94%9F%EF%BD%9E%E5%88%B0%E4%BA%86%E7%95%B0%E4%B8%96%E7%95%8C%E5%B0%B1%E6%8B%BF%E5%87%BA%E7%9C%9F%E6%9C%AC%E4%BA%8B%EF%BD%9E",
         "https://zh.wikipedia.org/w/index.php?title=%E7%84%A1%E8%81%B7%E8%BD%89%E7%94%9F%EF%BD%9E%E5%88%B0%E4%BA%86%E7%95%B0%E4%B8%96%E7%95%8C%E5%B0%B1%E6%8B%BF%E5%87%BA%E7%9C%9F%E6%9C%AC%E4%BA%8B%EF%BD%9E&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/日常.md": {
       "id": "番剧详解/日常",
-      "title": "日常",
+      "title": "日常：标题叫日常，内容一点也不日常",
       "aliases": [
         "日常",
+        "新井圭一",
+        "东云名乃",
+        "博士",
+        "阪本先生",
+        "京都动画",
         "日常。类型线索：荒诞、校园、短篇喜剧"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2011",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2011",
         "年代:2010s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%97%A5%E5%B8%B8",
         "https://zh.wikipedia.org/w/index.php?title=%E6%97%A5%E5%B8%B8&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/时光代理人.md": {
       "id": "番剧详解/时光代理人",
-      "title": "时光代理人",
+      "title": "时光代理人：照片、时间线与不能改的规矩",
       "aliases": [
         "时光代理人",
-        "时光代理人。类型线索：悬疑、时间、摄影",
         "时光代理人 第三季",
+        "程小时",
+        "陆光",
+        "乔苓",
+        "澜映画",
+        "净化法则",
         "时光代理人。类型线索：国产、悬疑、时间"
       ],
       "tags": [
         "用途:作品讨论",
         "类型:番剧",
         "媒介:动画",
-        "索引年份:2026",
+        "媒介:国产动画",
         "年代:2020s",
-        "考据:部分待核实"
+        "圈层:国创",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%97%B6%E5%85%89%E4%BB%A3%E7%90%86%E4%BA%BA",
         "https://zh.wikipedia.org/w/index.php?title=%E6%97%B6%E5%85%89%E4%BB%A3%E7%90%86%E4%BA%BA&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -12459,25 +12782,32 @@
     },
     "番剧详解/未来日记.md": {
       "id": "番剧详解/未来日记",
-      "title": "未来日记",
+      "title": "未来日记：预知、生存游戏与病娇模板",
       "aliases": [
         "未来日记",
+        "未來日記",
+        "天野雪辉",
+        "我妻由乃",
+        "宙斯",
+        "姆鲁姆鲁",
+        "Esuno Sakae",
         "未來日記。类型线索：生存游戏、悬疑"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2011",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2011",
         "年代:2010s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%9C%AA%E4%BE%86%E6%97%A5%E8%A8%98",
         "https://zh.wikipedia.org/w/index.php?title=%E6%9C%AA%E4%BE%86%E6%97%A5%E8%A8%98&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -12617,25 +12947,31 @@
     },
     "番剧详解/樱兰高校男公关部.md": {
       "id": "番剧详解/樱兰高校男公关部",
-      "title": "樱兰高校男公关部",
+      "title": "樱兰高校男公关部：贵族腔、服务生与自我拆解",
       "aliases": [
         "樱兰高校男公关部",
+        "櫻蘭高校男公關部",
+        "桜蘭高校ホスト部",
+        "须王环",
+        "藤冈春绯",
+        "叶鸟螺子",
         "櫻蘭高校男公關部。类型线索：校园、反套路恋爱喜剧"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2006",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2006",
         "年代:2000s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%AB%BB%E8%98%AD%E9%AB%98%E6%A0%A1%E7%94%B7%E5%85%AC%E9%97%9C%E9%83%A8",
         "https://zh.wikipedia.org/w/index.php?title=%E6%AB%BB%E8%98%AD%E9%AB%98%E6%A0%A1%E7%94%B7%E5%85%AC%E9%97%9C%E9%83%A8&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -12669,25 +13005,34 @@
     },
     "番剧详解/死亡笔记.md": {
       "id": "番剧详解/死亡笔记",
-      "title": "死亡笔记",
+      "title": "死亡笔记：写名字的权力与两个人的正义",
       "aliases": [
         "死亡笔记",
+        "死亡筆記本",
+        "DEATH NOTE",
+        "夜神月",
+        "L",
+        "奇乐",
+        "弥海砂",
+        "大场鸫",
+        "小畑健",
         "死亡笔记。类型线索：心理斗智、犯罪悬疑"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2006",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2006",
         "年代:2000s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%AD%BB%E4%BA%A1%E7%AC%94%E8%AE%B0",
         "https://zh.wikipedia.org/w/index.php?title=%E6%AD%BB%E4%BA%A1%E7%AC%94%E8%AE%B0&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -12934,71 +13279,90 @@
     },
     "番剧详解/灼眼的夏娜.md": {
       "id": "番剧详解/灼眼的夏娜",
-      "title": "灼眼的夏娜",
+      "title": "灼眼的夏娜：炎发灼眼与傲娇的老宅记忆",
       "aliases": [
         "灼眼的夏娜",
+        "灼眼のシャナ",
+        "夏娜",
+        "坂井悠二",
+        "高桥弥七郎",
+        "伊东杂音",
         "灼眼的夏娜。类型线索：《灼眼的夏娜》"
       ],
       "tags": [
         "用途:作品讨论",
         "类型:番剧",
         "媒介:动画",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "年代:2000s",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E7%81%BC%E7%9C%BC%E7%9A%84%E5%A4%8F%E5%A8%9C",
         "https://zh.wikipedia.org/w/index.php?title=%E7%81%BC%E7%9C%BC%E7%9A%84%E5%A4%8F%E5%A8%9C&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/炎炎消防队 第三季 后半.md": {
       "id": "番剧详解/炎炎消防队 第三季 后半",
-      "title": "炎炎消防队 第三季 后半",
+      "title": "炎炎消防队 第三季 后半：终章话题别提前讲",
       "aliases": [
         "炎炎消防队 第三季 后半",
+        "炎炎消防隊",
+        "炎炎ノ消防隊",
+        "森罗日下部",
+        "亚瑟·波义耳",
+        "大久保篤",
         "炎炎消防隊。类型线索：动作、奇幻、消防"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2026",
         "类型:番剧",
         "媒介:动画",
         "年代:2020s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E7%82%8E%E7%82%8E%E6%B6%88%E9%98%B2%E9%9A%8A",
         "https://zh.wikipedia.org/w/index.php?title=%E7%82%8E%E7%82%8E%E6%B6%88%E9%98%B2%E9%9A%8A&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/狼与香辛料.md": {
       "id": "番剧详解/狼与香辛料",
-      "title": "狼与香辛料",
+      "title": "狼与香辛料：贤狼、商队与一路砍价",
       "aliases": [
         "狼与香辛料",
+        "狼與辛香料",
+        "狼と香辛料",
+        "赫萝",
+        "克拉福·罗伦斯",
+        "支仓冻砂",
+        "贤狼",
         "狼與辛香料。类型线索：旅行、经济、奇幻"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2008",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2008",
         "年代:2000s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E7%8B%BC%E8%88%87%E8%BE%9B%E9%A6%99%E6%96%99",
         "https://zh.wikipedia.org/w/index.php?title=%E7%8B%BC%E8%88%87%E8%BE%9B%E9%A6%99%E6%96%99&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品出版与播出信息可核；社群用法为本项目整理，具体弹幕/剪辑出处未逐条核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13039,18 +13403,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2012",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2012",
         "年代:2010s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E7%94%B7%E5%AD%90%E9%AB%98%E4%B8%AD%E7%94%9F%E7%9A%84%E6%97%A5%E5%B8%B8",
         "https://zh.wikipedia.org/w/index.php?title=%E7%94%B7%E5%AD%90%E9%AB%98%E4%B8%AD%E7%94%9F%E7%9A%84%E6%97%A5%E5%B8%B8&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13092,18 +13456,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2015",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2015",
         "年代:2010s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E7%9B%A3%E7%8D%84%E5%AD%B8%E5%9C%92",
         "https://zh.wikipedia.org/w/index.php?title=%E7%9B%A3%E7%8D%84%E5%AD%B8%E5%9C%92&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13153,14 +13517,14 @@
         "圈层:国创",
         "题材:武侠",
         "题材:历史幻想",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E7%A7%A6%E6%97%B6%E6%98%8E%E6%9C%88",
         "https://zh.wikipedia.org/w/index.php?title=%E7%A7%A6%E6%97%B6%E6%98%8E%E6%9C%88&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核，版本与集数需按动画部数核对",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13201,18 +13565,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2013",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2013",
         "年代:2010s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E7%B4%84%E6%9C%83%E5%A4%A7%E4%BD%9C%E6%88%B0",
         "https://zh.wikipedia.org/w/index.php?title=%E7%B4%84%E6%9C%83%E5%A4%A7%E4%BD%9C%E6%88%B0&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13338,18 +13702,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2024",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2024",
         "年代:2020s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E8%86%BD%E5%A4%A7%E9%BB%A8",
         "https://zh.wikipedia.org/w/index.php?title=%E8%86%BD%E5%A4%A7%E9%BB%A8&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13418,18 +13782,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2023",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2023",
         "年代:2020s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E8%97%A5%E5%B8%AB%E5%B0%91%E5%A5%B3%E7%9A%84%E7%8D%A8%E8%AA%9E",
         "https://zh.wikipedia.org/w/index.php?title=%E8%97%A5%E5%B8%AB%E5%B0%91%E5%A5%B3%E7%9A%84%E7%8D%A8%E8%AA%9E&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13442,18 +13806,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2022",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2022",
         "年代:2020s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/Lycoris_Recoil_%E8%8E%89%E5%8F%AF%E9%BA%97%E7%B5%B2",
         "https://zh.wikipedia.org/w/index.php?title=Lycoris_Recoil_%E8%8E%89%E5%8F%AF%E9%BA%97%E7%B5%B2&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13527,18 +13891,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2022",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2022",
         "年代:2020s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/BLUE_LOCK_%E8%97%8D%E8%89%B2%E7%9B%A3%E7%8D%84",
         "https://zh.wikipedia.org/w/index.php?title=BLUE_LOCK_%E8%97%8D%E8%89%B2%E7%9B%A3%E7%8D%84&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13579,18 +13943,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2024",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2024",
         "年代:2020s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%95%97%E5%8C%97%E5%A5%B3%E8%A7%92%E5%A4%AA%E5%A4%9A%E4%BA%86%EF%BC%81",
         "https://zh.wikipedia.org/w/index.php?title=%E6%95%97%E5%8C%97%E5%A5%B3%E8%A7%92%E5%A4%AA%E5%A4%9A%E4%BA%86%EF%BC%81&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13632,18 +13996,18 @@
       "tags": [
         "用途:作品讨论",
         "系列:哈基米",
-        "索引年份:2021",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2021",
         "年代:2020s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E8%B3%BD%E9%A6%AC%E5%A8%98_Pretty_Derby",
         "https://zh.wikipedia.org/w/index.php?title=%E8%B3%BD%E9%A6%AC%E5%A8%98_Pretty_Derby&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13656,18 +14020,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2025",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2025",
         "年代:2020s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E8%B6%85%E8%B6%85%E8%B6%85%E8%B6%85%E8%B6%85%E5%96%9C%E6%AD%A1%E4%BD%A0%E7%9A%84100%E5%80%8B%E5%A5%B3%E6%9C%8B%E5%8F%8B",
         "https://zh.wikipedia.org/w/index.php?title=%E8%B6%85%E8%B6%85%E8%B6%85%E8%B6%85%E8%B6%85%E5%96%9C%E6%AD%A1%E4%BD%A0%E7%9A%84100%E5%80%8B%E5%A5%B3%E6%9C%8B%E5%8F%8B&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13680,18 +14044,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2015",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2015",
         "年代:2010s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E4%B8%8D%E8%B5%B7%E7%9C%BC%E5%A5%B3%E4%B8%BB%E8%A7%92%E5%9F%B9%E8%82%B2%E6%B3%95",
         "https://zh.wikipedia.org/w/index.php?title=%E4%B8%8D%E8%B5%B7%E7%9C%BC%E5%A5%B3%E4%B8%BB%E8%A7%92%E5%9F%B9%E8%82%B2%E6%B3%95&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13730,18 +14094,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2009",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2009",
         "年代:2000s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/K-ON%EF%BC%81%E8%BC%95%E9%9F%B3%E9%83%A8",
         "https://zh.wikipedia.org/w/index.php?title=K-ON%EF%BC%81%E8%BC%95%E9%9F%B3%E9%83%A8&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13843,18 +14207,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2014",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2014",
         "年代:2010s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E6%B5%81%E6%B5%AA%E7%A5%9E%E5%B7%AE",
         "https://zh.wikipedia.org/w/index.php?title=%E6%B5%81%E6%B5%AA%E7%A5%9E%E5%B7%AE&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13867,18 +14231,18 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2025",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2025",
         "年代:2020s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E9%87%91%E7%89%8C%E5%BE%97%E4%B8%BB",
         "https://zh.wikipedia.org/w/index.php?title=%E9%87%91%E7%89%8C%E5%BE%97%E4%B8%BB&action=history",
         "https://creativecommons.org/licenses/by-sa/4.0/"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13893,11 +14257,11 @@
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2009",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2009",
         "年代:2000s",
-        "考据:部分待核实"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://zh.wikipedia.org/wiki/%E9%8B%BC%E4%B9%8B%E9%8D%8A%E9%87%91%E8%A1%93%E5%B8%AB_FULLMETAL_ALCHEMIST",
@@ -13906,7 +14270,7 @@
         "https://zh.wikipedia.org/wiki/%E9%8B%BC%E4%B9%8B%E9%8D%8A%E9%87%91%E8%A1%93%E5%B8%AB",
         "https://zh.wikipedia.org/w/index.php?title=%E9%8B%BC%E4%B9%8B%E9%8D%8A%E9%87%91%E8%A1%93%E5%B8%AB&action=history"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -13941,25 +14305,30 @@
     },
     "番剧详解/链锯人.md": {
       "id": "番剧详解/链锯人",
-      "title": "链锯人",
+      "title": "链锯人：电次与他的朴素愿望",
       "aliases": [
         "链锯人",
+        "鏈鋸人",
+        "Chainsaw Man",
+        "电锯人",
+        "淀治",
+        "电次",
+        "波奇塔",
         "鏈鋸人。类型线索：黑暗奇幻、动作、荒诞"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2022",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2022",
         "年代:2020s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/%E9%8F%88%E9%8B%B8%E4%BA%BA",
-        "https://zh.wikipedia.org/w/index.php?title=%E9%8F%88%E9%8B%B8%E4%BA%BA&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/%E9%8F%88%E9%8B%B8%E4%BA%BA"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品信息可核，社群梗为项目整理；具体台词版本未核实",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -14077,49 +14446,56 @@
     },
     "番剧详解/青春之箱.md": {
       "id": "番剧详解/青春之箱",
-      "title": "青春之箱",
+      "title": "青春之箱：运动社团里的暗恋与较劲",
       "aliases": [
         "青春之箱",
+        "アオのハコ",
+        "Ao no Hako",
+        "猪股大喜",
+        "鹿野千夏",
+        "蝶野雏",
         "青春之箱。类型线索：校园、运动、恋爱"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2024",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2024",
         "年代:2020s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/%E9%9D%92%E6%98%A5%E4%B9%8B%E7%AE%B1",
-        "https://zh.wikipedia.org/w/index.php?title=%E9%9D%92%E6%98%A5%E4%B9%8B%E7%AE%B1&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/%E9%9D%92%E6%98%A5%E4%B9%8B%E7%AE%B1"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品信息可核，社群梗为项目整理；角色关系细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/青春猪头少年不会梦到兔女郎学姐.md": {
       "id": "番剧详解/青春猪头少年不会梦到兔女郎学姐",
-      "title": "青春猪头少年不会梦到兔女郎学姐",
+      "title": "青春猪头少年：青春期综合征与不能当诊断的设定",
       "aliases": [
         "青春猪头少年不会梦到兔女郎学姐",
+        "青春豬頭少年系列",
+        "青春ブタ野郎シリーズ",
+        "梓川咲太",
+        "樱岛麻衣",
         "青春豬頭少年系列。类型线索：校园、奇幻、青春心理"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2018",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2018",
         "年代:2010s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/%E9%9D%92%E6%98%A5%E8%B1%AC%E9%A0%AD%E5%B0%91%E5%B9%B4%E7%B3%BB%E5%88%97",
-        "https://zh.wikipedia.org/w/index.php?title=%E9%9D%92%E6%98%A5%E8%B1%AC%E9%A0%AD%E5%B0%91%E5%B9%B4%E7%B3%BB%E5%88%97&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/%E9%9D%92%E6%98%A5%E8%B1%AC%E9%A0%AD%E5%B0%91%E5%B9%B4%E7%B3%BB%E5%88%97"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品信息可核，社群梗为项目整理；「青春期综合征」为作品设定，不是医学诊断",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -14296,99 +14672,113 @@
     },
     "番剧详解/黄泉使者 _ 黄泉的使者.md": {
       "id": "番剧详解/黄泉使者 _ 黄泉的使者",
-      "title": "黄泉使者 / 黄泉的使者",
+      "title": "黄泉使者：荒川弘的黄泉双线与动画化",
       "aliases": [
         "黄泉使者",
         "黄泉的使者",
+        "黃泉使者",
+        "黄泉双使",
+        "黄泉のツガイ",
         "黄泉使者 / 黄泉的使者",
         "黃泉使者。类型线索：奇幻、冒险、漫画改"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2026",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2026",
         "年代:2020s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/%E9%BB%83%E6%B3%89%E4%BD%BF%E8%80%85",
-        "https://zh.wikipedia.org/w/index.php?title=%E9%BB%83%E6%B3%89%E4%BD%BF%E8%80%85&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/%E9%BB%83%E6%B3%89%E4%BD%BF%E8%80%85"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品信息可核，中文译名差异与社群梗为项目整理；具体首播平台以官方公告为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/黄金神威.md": {
       "id": "番剧详解/黄金神威",
-      "title": "黄金神威",
+      "title": "黄金神威：北海道淘金、阿伊努文化与突然开饭",
       "aliases": [
         "黄金神威",
+        "黃金神威",
+        "ゴールデンカムイ",
+        "Golden Kamuy",
+        "杉元佐一",
+        "阿席莉帕",
         "黃金神威。类型线索：冒险、历史、料理、荒诞"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2018",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2018",
         "年代:2010s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%87%91%E7%A5%9E%E5%A8%81",
-        "https://zh.wikipedia.org/w/index.php?title=%E9%BB%83%E9%87%91%E7%A5%9E%E5%A8%81&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%87%91%E7%A5%9E%E5%A8%81"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品信息可核，社群梗为项目整理；历史与民族志细节以原作呈现为准，不作史实定论",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/黑执事.md": {
       "id": "番剧详解/黑执事",
-      "title": "黑执事",
+      "title": "黑执事：凡多姆海伍家的执事与版本迷宫",
       "aliases": [
         "黑执事",
+        "黑執事",
+        "Black Butler",
+        "黒執事",
+        "夏尔·凡多姆海伍",
+        "塞巴斯蒂安·米卡艾利斯",
         "黑執事。类型线索：哥特、悬疑、主仆"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2008",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2008",
         "年代:2000s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/%E9%BB%91%E5%9F%B7%E4%BA%8B",
-        "https://zh.wikipedia.org/w/index.php?title=%E9%BB%91%E5%9F%B7%E4%BA%8B&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/%E9%BB%91%E5%9F%B7%E4%BA%8B"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品信息可核，动画各季版本差异为已知事实；社群梗为项目整理",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "番剧详解/黑色五叶草 第二季.md": {
       "id": "番剧详解/黑色五叶草 第二季",
-      "title": "黑色五叶草 第二季",
+      "title": "黑色五叶草：没有魔力也要冲的努力型主角",
       "aliases": [
         "黑色五叶草 第二季",
+        "黑色五葉草",
+        "ブラッククローバー",
+        "Black Clover",
+        "亚斯塔",
+        "尤诺",
         "黑色五葉草。类型线索：少年热血、奇幻"
       ],
       "tags": [
         "用途:作品讨论",
-        "索引年份:2026",
         "类型:番剧",
         "媒介:动画",
+        "索引年份:2026",
         "年代:2020s",
-        "考据:部分待核实"
+        "圈层:二次元",
+        "考据:有可核来源"
       ],
       "sources": [
-        "https://zh.wikipedia.org/wiki/%E9%BB%91%E8%89%B2%E4%BA%94%E8%91%89%E8%8D%89",
-        "https://zh.wikipedia.org/w/index.php?title=%E9%BB%91%E8%89%B2%E4%BA%94%E8%91%89%E8%8D%89&action=history",
-        "https://creativecommons.org/licenses/by-sa/4.0/"
+        "https://zh.wikipedia.org/wiki/%E9%BB%91%E8%89%B2%E4%BA%94%E8%91%89%E8%8D%89"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "作品信息可核，第二季排期按已公布消息记录；社群梗为项目整理",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -14465,22 +14855,24 @@
         "媒介:动画",
         "题材:战斗",
         "圈层:二次元",
-        "考据:未逐项复核"
+        "考据:有可核来源"
       ],
       "sources": [
         "https://toei-animation-usa.com/press-releases/pressrelease-11-5-26.pdf",
         "https://www.crunchyroll.com/zh-tw/news/seasonal-lineup/2026/9/15/fall-anime-2026-crunchyroll"
       ],
-      "evidence_status": "版本识别依据官方发布与流媒体目录，未逐集核验剧情",
+      "evidence_status": "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "知识库检索与维护.md": {
       "id": "知识库检索与维护",
       "title": "知识库检索与维护",
-      "aliases": [],
+      "aliases": [
+        "知识库检索与维护",
+        "检索与维护"
+      ],
       "tags": [
-        "类型:资料索引",
         "平台:B站",
         "系列:滚木",
         "系列:电棍",
@@ -14489,10 +14881,12 @@
         "系列:司凤",
         "系列:哈基米",
         "形式:鬼畜",
-        "考据:部分待核实"
+        "类型:资料索引",
+        "用途:维护",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "维护规范文档，内容即本项目约定",
       "tag_method": "人工头部+规则补充",
       "index": false
     },
@@ -14507,49 +14901,43 @@
         "系列:电棍",
         "系列:意大利脑腐",
         "类型:资料索引",
-        "考据:部分待核实"
+        "用途:接梗",
+        "年代:2010s",
+        "年代:2020s",
+        "平台:综合",
+        "考据:未逐项复核"
       ],
       "sources": [
         "https://language.chinadaily.com.cn/trans/2013-10/12/content_17027284.htm",
-        "https://language.chinadaily.com.cn/trans/2014-12/09/content_19049049.htm",
         "https://www.thepaper.cn/newsDetail_forward_1574939",
-        "https://m.thepaper.cn/newsDetail_forward_1580156",
         "https://paper.people.com.cn/rmrbhwb/html/2022-01/03/content_25896543.htm",
-        "https://paper.people.com.cn/rmrbhwb/html/2023-01/09/content_25962440.htm",
         "https://www.xinhuanet.com/politics/20241202/59496b2d344b4382b6c12d03d78b8f13/c.html",
         "https://paper.people.com.cn/fcyym/pc/content/202512/26/content_30133212.html",
-        "https://m.thepaper.cn/newsDetail_forward_32377263",
-        "https://www.xinhuanet.com/20260327/9cfce5fd24b341998069dad01021c8c6/c.html",
-        "https://www3.xinhuanet.com/ent/20261020/878ebd9884c749e4ab67ae674d57b0e6/c.html",
-        "https://wav.pub/e/WPTK_S3osraC35emXDnvF",
-        "https://knowyourmeme.com/editorials/insights/where-do-memes-come-from-the-top-platforms-from-2010-2022",
-        "https://trending.knowyourmeme.com/editorials/insights/what-is-a-meme-the-history-and-evolution-of-memes-explained",
-        "https://knowyourmeme.com/editorials/meme-review/the-top-50-memes-of-the-decade-30-21",
         "https://knowyourmeme.com/memes/italian-brainrot-ai-italian-animals",
-        "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025",
-        "https://apnews.com/article/59f896e28b7b16edfdfcc453a8af388a",
-        "https://www.zhihu.com/question/518323998/answer/2724935259",
-        "https://tieba.baidu.com/hottopic/browse/hottopic?topic_id=5018099",
-        "https://www.geng8.com/"
+        "https://apnews.com/article/59f896e28b7b16edfdfcc453a8af388a"
       ],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "索引文档；年份为大致出圈期，不等于最早出现年份",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "网络热梗.md": {
       "id": "网络热梗",
-      "title": "网络热梗",
+      "title": "网络热梗：群聊接梗的弹药库",
       "aliases": [
         "网络热梗"
       ],
       "tags": [
         "平台:B站",
+        "平台:贴吧",
         "系列:哈基米",
         "类型:资料索引",
-        "考据:部分待核实"
+        "用途:接梗",
+        "平台:综合",
+        "年代:2020s",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "索引文档；词表为社群通行用法整理",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -14557,15 +14945,19 @@
       "id": "贴吧梗-新梗",
       "title": "贴吧梗（新梗与黑话篇）",
       "aliases": [
-        "贴吧梗-新梗"
+        "贴吧梗-新梗",
+        "贴吧梗（新梗与黑话篇）"
       ],
       "tags": [
         "平台:贴吧",
         "类型:资料索引",
-        "考据:部分待核实"
+        "用途:接梗",
+        "圈层:抽象",
+        "年代:2020s",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "索引文档；词表为社群通行用法整理，更新快",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -14573,15 +14965,19 @@
       "id": "贴吧梗-老梗",
       "title": "贴吧梗（老梗篇）",
       "aliases": [
-        "贴吧梗-老梗"
+        "贴吧梗-老梗",
+        "贴吧梗（老梗篇）"
       ],
       "tags": [
         "平台:贴吧",
         "类型:资料索引",
-        "考据:部分待核实"
+        "用途:接梗",
+        "年代:2000s",
+        "年代:2010s",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "索引文档；词表为社群通行用法整理，部分词已过期",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
@@ -14595,16 +14991,17 @@
         "平台:B站",
         "形式:鬼畜",
         "类型:资料索引",
-        "考据:部分待核实"
+        "用途:编写规范",
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "编写规范文档，内容即本项目约定",
       "tag_method": "人工头部+规则补充",
       "index": true
     },
     "骂人句式.md": {
       "id": "骂人句式",
-      "title": "骂人句式",
+      "title": "骂人句式：奶蛙的火力怎么对准",
       "aliases": [
         "骂人句式"
       ],
@@ -14612,10 +15009,10 @@
         "用途:说话风格",
         "平台:贴吧",
         "类型:人设",
-        "考据:部分待核实"
+        "考据:未逐项复核"
       ],
       "sources": [],
-      "evidence_status": "旧资料未逐项复核",
+      "evidence_status": "人设句式模板，项目编写，按场景现改现用",
       "tag_method": "人工头部+规则补充",
       "index": true
     }

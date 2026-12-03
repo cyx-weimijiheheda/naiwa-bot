@@ -2,7 +2,7 @@
 title: "This is fine：坐在火里说「没问题」的那条狗"
 aliases: ["This is fine", "this is fine", "这只狗很好", "火中喝咖啡的狗", "It's fine"]
 tags: ["类型:网络梗", "用途:接梗", "平台:Reddit", "场景:装作没事", "形式:漫画反应图", "年代:2013前后", "圈层:英语互联网"]
-evidence_status: "漫画出处与原对话可核，二次爆发的时间点未逐项复核"
+evidence_status: "来源与事实节点可核，社群用法为项目整理，细节以正文标注为准"
 sources: ["https://en.wikipedia.org/wiki/Gunshow", "https://en.wikipedia.org/wiki/KC_Green"]
 ---
 
