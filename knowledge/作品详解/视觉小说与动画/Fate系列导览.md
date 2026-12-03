@@ -1,3 +1,30 @@
+---
+id: "franchise:fate"
+title: "Fate系列导览：同源分支而非一条统一剧情"
+aliases: ["Fate", "命运之夜", "型月", "TYPE-MOON", "圣杯战争", "Saber", "英灵"]
+tags: ["类型:系列导览", "媒介:视觉小说", "媒介:动画", "媒介:手游", "圈层:型月"]
+evidence_status: "版本与传播样本可核，首创细节待核实"
+sources: ["https://zh.wikipedia.org/wiki/Fate", "https://www.bilibili.com/read/cv1926748/"]
+---
+# Fate系列导览：同源分支而非一条统一剧情
+
+## 整理规则
+
+Fate/stay night的视觉小说与对应动画放同一个作品条目；Fate/Zero、FGO、EXTRA等是相关作品，角色或设定共用不等于完整剧情一致。询问Fate要先判断谈哪一作、路线和动画版本，不能把ufotable当所有Fate动画的制作公司。
+
+## 检索入口
+
+stay night、UBW、HF、麻婆、红A去《Fate stay night》；FGO、过劳孔明去手游条目；Zero保留原有独立条目。圣杯战争、御主和从者是核心概念，玩梗时可借“抽签分组/搭档”结构，不把现实身份或权限强行比作必须服从的角色设定。
+
+## 可复核来源与边界
+
+- [来源 1](https://zh.wikipedia.org/wiki/Fate)
+- [来源 2](https://www.bilibili.com/read/cv1926748/)
+
+整理日期：2026-12-03。科普、搬运、合集的上传日只证明该样本当时已存在，不自动证明首创；标题和简介不能替代未看过的音轨。本文为项目原创整理与接话示例，引用视频、音乐与原作权利归各作者，不收录整段歌词或视频转录。
+
+## 历史资料与署名（原文保留，含剧透）
+
 # Fate：作品、剧情与梗详解
 
 检索别名：Fate；Fate。类型线索：ufotable，特效华丽，《鬼灭之刃》《Fate》。

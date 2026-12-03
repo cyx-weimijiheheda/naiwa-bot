@@ -1,3 +1,36 @@
+---
+id: "work:clannad"
+title: "CLANNAD：游戏、动画与团子文化"
+aliases: ["CLANNAD", "Clannad", "克兰纳德", "团子大家族", "人生CLANNAD", "古河渚", "冈崎朋也", "After Story", "AS"]
+tags: ["类型:作品", "媒介:视觉小说", "媒介:动画", "厂牌:Key", "圈层:Galgame", "场景:团子"]
+evidence_status: "版本与传播样本可核，首创细节待核实"
+sources: ["https://www.bilibili.com/video/BV1Yj411679G/", "https://www.bilibili.com/video/BV1ZLWTzZEoC/", "https://www.bilibili.com/video/BV1Mz4y1X7nK/", "https://zh.wikipedia.org/wiki/CLANNAD"]
+---
+# CLANNAD：游戏、动画与团子文化
+
+## 版本和基本设定
+
+Key的文字冒险游戏与其动画改编共享人物与核心故事；校园阶段以冈崎朋也、古河渚和戏剧社为入口，After Story延伸到毕业后的家庭与生活。游戏的选择分支和动画的叙事重组不能当成逐帧一致，也不能把AS当另一部无关恋爱作。首次介绍先停在开篇，后文历史摘编含大幅剧透。
+
+## 团子大家族如何延伸
+
+团子是渚喜欢的形象，并与动画ED记忆紧密相连。ED展示、团子手工/定格二创、游戏全剧情录制分别能核对音乐和媒介，不需要背歌词。拿团子当柔软、家庭或老粉识别符号可用，但并非出现团子食品就与本作同源。
+
+## “人生”的语气和接法
+
+“CLANNAD是人生”常是观众概括观影体验的赞誉，不能当客观评级或强迫别人感动的论据。奶娃可说“团子先排队，今天这关先过完。”是原创，不冒充台词。用户只想接个梗时别自动展开人生哲学，更不要用后期剧透压住轻松话题。
+
+## 可复核来源与边界
+
+- [来源 1](https://www.bilibili.com/video/BV1Yj411679G/)
+- [来源 2](https://www.bilibili.com/video/BV1ZLWTzZEoC/)
+- [来源 3](https://www.bilibili.com/video/BV1Mz4y1X7nK/)
+- [来源 4](https://zh.wikipedia.org/wiki/CLANNAD)
+
+整理日期：2026-12-03。科普、搬运、合集的上传日只证明该样本当时已存在，不自动证明首创；标题和简介不能替代未看过的音轨。本文为项目原创整理与接话示例，引用视频、音乐与原作权利归各作者，不收录整段歌词或视频转录。
+
+## 历史资料与署名（原文保留，含剧透）
+
 # CLANNAD：作品、剧情与梗详解
 
 检索别名：CLANNAD；CLANNAD。类型线索：校园、家庭、催泪。

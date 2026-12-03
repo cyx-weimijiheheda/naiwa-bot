@@ -77,3 +77,20 @@ def test_metadata_does_not_invent_origin_year_or_execute_yaml(tmp_path):
     assert not any("年份" in tag for tag in metadata["tags"])
     assert metadata["evidence_status"] == "出处待核实"
     assert body.startswith("# 一个梗")
+
+
+def test_catalog_audit_separates_duplicate_content_from_ambiguous_aliases(tmp_path):
+    from tools.tag_knowledge import audit_documents, build_catalog
+
+    write_topic(tmp_path / "a.md", "a", ["MJ"], [], "内容一。")
+    write_topic(tmp_path / "b.md", "b", ["MJ"], [], "内容二。")
+    audit = audit_documents(tmp_path)
+    assert audit["ambiguous_aliases"] == {"mj": ["a.md", "b.md"]}
+    assert not audit["duplicate_ids"]
+    assert len(build_catalog(tmp_path)["documents"]) == 2
+    # 完全相同的正文即使换了文件名/ID，也不能再生成一份目录。
+    write_topic(tmp_path / "b.md", "b", [], [], "内容一。")
+    with pytest.raises(ValueError, match="重复"):
+        build_catalog(tmp_path)
+    (tmp_path / "b.md").write_text("[失效链接](missing.md)")
+    assert audit_documents(tmp_path)["broken_links"] == [{"document": "b.md", "target": "missing.md"}]

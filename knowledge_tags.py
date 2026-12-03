@@ -13,6 +13,7 @@ SERIES = {
     "电棍": ("电棍", "OTTO", "吉吉国", "踩踩背"),
     "飞八分钱": ("飞八分钱", "飞8分钱", "飞吧分钱", "张顺飞", "干飞马"),
     "老牧师": ("老牧师", "十八码", "18码", "司老凤"),
+    "司凤": ("司凤", "司鳳", "司老凤", "邦吧邦吧"),
     "MJ宇宙": ("MJ宇宙", "mj宇宙", "灭建国", "钢塞侠", "67餐厅"),
     "哈基米": ("哈基米", "哈吉拉米", "曼波"),
     "意大利脑腐": ("意大利脑腐", "Italian Brainrot", "Tralalero", "Tung Tung"),
@@ -60,6 +61,8 @@ def describe_document(path: Path, text: str, root: Path) -> tuple[dict[str, Any]
         tags += ["类型:番剧", "用途:作品讨论"]
     elif "作品详解" in relative:
         tags += ["类型:作品", "用途:作品讨论"]
+    elif "游戏圈详解" in relative:
+        tags += ["类型:游戏圈", "用途:游戏讨论"]
     elif any(word in path.stem for word in ("人设", "奶蛙", "语气", "正反例", "骂人", "性话题")):
         tags += ["类型:人设", "用途:说话风格"]
     else:
