@@ -155,6 +155,31 @@ def test_group_connection_error_is_only_logged(monkeypatch, caplog):
     assert "Connection error." in caplog.text
 
 
+def test_at_names_reach_database_and_live_model_context(monkeypatch):
+    captured = {}
+
+    async def run(bridge, prompt, *args, **kwargs):
+        captured["prompt"] = prompt
+        return "看见了。", "mention-name-test"
+
+    def inspect(store, bridge):
+        captured["rows"] = bridge.state_db.list_group_context_messages(str(GROUP_ID))
+
+    monkeypatch.setattr("handlers.run_with_policy", run)
+    message = _mention("问一下")
+    message.append({"type": "at", "data": {"qq": "20002"}})
+    group, _ = run_flow([
+        _group_event([{"type": "text", "data": {"text": "我在"}}], user_id=20002, nickname="小乙", message_id=8999),
+        _group_event(message),
+    ], inspect=inspect, persona_name="希腊奶")
+    assert group[0]["message"] == "看见了。"
+    assert f"@希腊奶（QQ {BOT_QQ}）" in captured["prompt"]
+    assert "@小乙（QQ 20002）" in captured["prompt"]
+    stored = next(row for row in captured["rows"] if row["message_id"] == "9001")
+    assert "@小乙（QQ 20002）" in stored["text"]
+    assert f"@希腊奶（QQ {BOT_QQ}）" in stored["text"]
+
+
 def test_controller_can_address_other_member_without_atting_issuer(monkeypatch):
     seen = {}
 

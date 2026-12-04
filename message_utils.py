@@ -41,8 +41,10 @@ def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
     @ 段的处理：@ 到机器人自己只记 `mentioned_bot` 并从正文剔除（否则模型会看到
     `@机器人` 这种噪音）；@ 其他人转成 `@<qq>` 文本保留，让模型知道这条在叫谁；
     @全体成员单独记 `at_all`，不当作对机器人的提及。
+    context_segments 另存全部文字与 @ 段，用于保留名字和身份的上下文展示。
     """
     text_parts: list[str] = []
+    context_segments: list[dict[str, str]] = []
     images: list[dict[str, str]] = []
     videos: list[dict[str, str]] = []
     files: list[dict[str, str]] = []
@@ -59,10 +61,16 @@ def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
         seg_type = seg.get("type")
         if seg_type == "text":
             text_parts.append(str(data.get("text", "")))
+            context_segments.append({"type": "text", "text": str(data.get("text", ""))})
         elif seg_type == "reply":
             replies.append({key: data[key] for key in ("id", "qq", "message", "time", "seq") if key in data})
         elif seg_type == "at":
             target = str(data.get("qq", "") or "")
+            if target:
+                context_segments.append({
+                    "type": "at", "qq": target,
+                    "name": str(data.get("name") or data.get("nickname") or ""),
+                })
             if target == "all":
                 at_all = True
             elif self_id and target == str(self_id):
@@ -107,6 +115,7 @@ def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
                 mfaces.append(mface)
     return {
         "text": "".join(text_parts).strip(),
+        "context_segments": context_segments,
         "images": images,
         "videos": videos,
         "files": files,
@@ -117,6 +126,24 @@ def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
         "mentioned_qq": mentioned_qq,
         "replies": replies,
     }
+
+
+def group_context_text(info: dict[str, Any], names: dict[str, str] | None = None) -> str:
+    """保留真实 @ 段的目标、顺序和身份；普通文字里的 @数字不做名称替换。"""
+    if "context_segments" not in info:
+        return str(info.get("context_text") or info.get("text") or "")
+    parts = []
+    for segment in info["context_segments"]:
+        if segment["type"] == "text":
+            parts.append(segment["text"])
+            continue
+        qq = segment["qq"]
+        if qq == "all":
+            parts.append("@全体成员")
+            continue
+        name = " ".join(str(segment.get("name") or (names or {}).get(qq) or "").split()).lstrip("@")[:80]
+        parts.append(f"@{name}（QQ {qq}）" if name else f"@{qq}")
+    return "".join(parts).strip()
 
 
 def extract_private_message(event: dict[str, Any]) -> dict[str, Any] | None:

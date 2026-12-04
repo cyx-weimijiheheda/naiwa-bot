@@ -1,13 +1,14 @@
 """QQ 引用上下文与戳一戳；所有对象都限制在当前会话内。"""
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 import time
 from collections import OrderedDict
 from typing import Any
 
-from message_utils import _parse_segments
+from message_utils import _parse_segments, group_context_text
 from targets import group_key, parse_key, to_id
 
 _ID_RE = re.compile(r"-?\d+\Z")
@@ -29,6 +30,71 @@ def _cache(bridge: Any) -> OrderedDict:
 
 def scope_of(info: dict) -> str:
     return group_key(info["group_id"]) if info.get("scene") == "group" else str(info["user_id"])
+
+
+async def resolve_mentions(
+    bridge: Any, info: dict, *, known_names: dict[str, str] | None = None, fetch_missing: bool = True,
+) -> None:
+    """名称只用于上下文展示，目标身份仍用 QQ；按群缓存，离线补读不逐人联网。"""
+    if info.get("scene") != "group":
+        return
+    group = str(info["group_id"])
+    names = dict(known_names or {})
+    names.setdefault(str(info.get("user_id") or ""), str(info.get("nickname") or ""))
+    bot = str(getattr(bridge, "self_id", "") or bridge.cfg.get("self_id") or "")
+    cache = getattr(bridge, "_qq_mention_names", None)
+    if cache is None:
+        cache = bridge._qq_mention_names = OrderedDict()
+    missing = []
+    db = getattr(bridge, "state_db", None)
+    for segment in info.get("context_segments", []):
+        qq = str(segment.get("qq") or "")
+        if segment.get("type") != "at" or not qq.isascii() or not qq.isdigit():
+            continue
+        hint = str(segment.get("name") or "").strip()
+        if hint:
+            names[qq] = hint
+        if names.get(qq):
+            cache[(group, qq)] = (names[qq], time.monotonic() + 300)
+            continue
+        saved = cache.get((group, qq))
+        if saved and saved[0] and saved[1] > time.monotonic():
+            names[qq] = saved[0]
+            continue
+        if db is not None:
+            try:
+                member = db.get_group_member(group, qq)
+                if member and member.get("nickname"):
+                    names[qq] = str(member["nickname"])
+                    continue
+            except Exception:
+                logging.debug("读取被提及成员目录失败：group=%s qq=%s", group, qq)
+        if saved and saved[1] > time.monotonic():
+            names[qq] = saved[0]
+            continue
+        if qq == bot:
+            names[qq] = str(bridge.cfg.get("persona_name") or "机器人")
+        elif fetch_missing and qq not in missing and len(missing) < 8:
+            missing.append(qq)
+
+    async def lookup(qq: str) -> None:
+        name = ""
+        try:
+            data = await bridge._call_action("get_group_member_info", {
+                "group_id": to_id(group), "user_id": to_id(qq), "no_cache": False,
+            }, timeout=1.5)
+            if isinstance(data, dict) and str(data.get("user_id") or qq) == qq and str(data.get("group_id") or group) == group:
+                name = str(data.get("card") or data.get("nickname") or "")
+        except Exception:
+            logging.debug("未取到被提及成员的名称：group=%s qq=%s", group, qq)
+        names[qq] = name
+        cache[(group, qq)] = (name, time.monotonic() + (300 if name else 30))
+
+    if missing:
+        await asyncio.gather(*(lookup(qq) for qq in missing))
+    while len(cache) > 1024:
+        cache.popitem(last=False)
+    info["context_text"] = group_context_text(info, names)
 
 
 def remember_message(bridge: Any, info: dict) -> None:
@@ -91,11 +157,13 @@ async def read_references(bridge: Any, info: dict) -> None:
         if original is None:
             info["reference_contexts"].append(f"引用消息 {ident or '未知 ID'}：原文不可用，不要猜测原文。")
             continue
+        if not original.get("context_text"):
+            await resolve_mentions(bridge, original, fetch_missing=False)
         if original.get("message_id"):
             # Known original stays scoped to the current conversation, even if it was bot-authored.
             _cache(bridge)[(scope, ident)] = original
         name = original.get("nickname") or original.get("user_id") or "未知发送者"
-        text = str(original.get("text") or "")[:2000]
+        text = str(original.get("context_text") or original.get("text") or "")[:2000]
         types = [label for field, label in (("images", "图片"), ("videos", "视频"), ("files", "文件"), ("faces", "表情"), ("mfaces", "商城表情")) if original.get(field)]
         info["reference_contexts"].append(f"引用消息 ID={ident or '内嵌引用'}，发送者 {name}（QQ {original.get('user_id', '')}）：\n{text}\n{'、'.join(types)}")
         # 让既有视觉/文件处理链也能读取被引用的媒体；设置上限避免媒体放大。
@@ -118,7 +186,7 @@ def interaction_context(bridge: Any, scope: str, buf: Any) -> tuple[str, set[str
         ids.add(ident)
         if info.get("user_id") and str(info["user_id"]) != str(getattr(bridge, "self_id", "") or bridge.cfg.get("self_id", "")):
             users.add(str(info["user_id"]))
-        lines.append(f"ID={ident} {info.get('nickname') or info.get('user_id')}：{str(info.get('text') or '[媒体消息]')[:180]}")
+        lines.append(f"ID={ident} {info.get('nickname') or info.get('user_id')}：{str(info.get('context_text') or info.get('text') or '[媒体消息]')[:180]}")
     for ident in getattr(buf, "message_ids", []):
         if message_id(ident):
             ids.add(str(ident))

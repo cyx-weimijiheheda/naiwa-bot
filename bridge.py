@@ -74,6 +74,7 @@ class MessageBuffer:
         # 群聊里只要攒进了一条非白名单成员的消息，整批就降为受限工具档
         self.full_access = True
         self.texts: list[str] = []
+        self.context_texts: list[str] = []
         self.images: list[dict[str, str]] = []
         self.videos: list[dict[str, str]] = []
         self.files: list[dict[str, str]] = []
@@ -83,9 +84,10 @@ class MessageBuffer:
         self.has_video = False
         self.deadline: float | None = None
 
-    def add_text(self, text: str, speaker: str = "") -> None:
+    def add_text(self, text: str, speaker: str = "", *, context_text: str = "") -> None:
         if text.strip():
             self.texts.append(text.strip())
+            self.context_texts.append(context_text.strip() or text.strip())
             self.senders.append(speaker)
 
     def add_image(self, image: dict[str, str]) -> None:
@@ -118,6 +120,7 @@ class MessageBuffer:
         if self.scene == "group" and any(self.senders):
             lines = []
             for idx, text in enumerate(self.texts):
+                text = self.context_texts[idx] if idx < len(self.context_texts) else text
                 speaker = self.senders[idx] if idx < len(self.senders) else ""
                 lines.append(f"{speaker}：{text}" if speaker else text)
             return "\n".join(lines).strip()
@@ -357,6 +360,7 @@ class Bridge:
         info["message_id"] = message_id
         if is_duplicate(message_id, self.seen_ids):
             return
+        await qq_interactions.resolve_mentions(self, info)
         await qq_interactions.read_references(self, info)
         qq_interactions.remember_message(self, info)
         key = group_key(info["group_id"])
@@ -365,7 +369,7 @@ class Bridge:
         if state_db is not None:
             try:
                 state_db.touch_group_member(info["group_id"], info["user_id"], info["nickname"])
-                context_text = str(info.get("text") or "")
+                context_text = str(info.get("context_text") or info.get("text") or "")
                 for field, label in (("images", "图片"), ("videos", "视频"), ("files", "文件")):
                     if info.get(field):
                         context_text = (context_text + " " if context_text else "") + f"[{label}]"
@@ -422,6 +426,7 @@ class Bridge:
             "sender_qq": str(info["user_id"]),
             "nickname": str(info["nickname"]),
             "text": str(info.get("text") or ""),
+            "context_text": str(info.get("context_text") or info.get("text") or ""),
             "mentioned_bot": mentioned,
             "mentioned_qq": list(info.get("mentioned_qq", [])),
         })
@@ -431,7 +436,8 @@ class Bridge:
         buf.full_access = buf.full_access and info["user_id"] in allowed
         if info["text"]:
             speaker = info["nickname"] or info["user_id"]
-            buf.add_text(info["text"], speaker=f"{speaker}（QQ {info['user_id']}）")
+            buf.add_text(info["text"], speaker=f"{speaker}（QQ {info['user_id']}）",
+                         context_text=str(info.get("context_text") or ""))
         for image in info["images"]:
             buf.add_image(image)
         for video in info["videos"]:

@@ -9,6 +9,7 @@ import time
 from typing import Any
 
 from message_utils import extract_group_message
+from qq_interactions import resolve_mentions
 from targets import to_id
 
 
@@ -132,6 +133,14 @@ class GroupHistoryRecovery:
             if not self.allowed(group_id):
                 return
             rows = []
+            page_names = {}
+            for event in result.get("messages", []):
+                if not isinstance(event, dict) or str(event.get("group_id")) != group_id:
+                    continue
+                sender = event.get("sender") or {}
+                name = str(sender.get("card") or sender.get("nickname") or "")
+                if name:
+                    page_names[str(event.get("user_id") or "")] = name
             for event in result.get("messages", []):
                 if (
                     not isinstance(event, dict)
@@ -155,7 +164,8 @@ class GroupHistoryRecovery:
                 info = extract_group_message({**event, "post_type": "message"}, account)
                 if not info or not info["user_id"].isdigit():
                     continue
-                text = info["text"]
+                await resolve_mentions(self.bridge, info, known_names=page_names, fetch_missing=False)
+                text = info.get("context_text") or info["text"]
                 for key, label in (
                     ("images", "图片"),
                     ("videos", "视频"),

@@ -81,6 +81,27 @@ def test_startup_recovers_deduplicates_summarizes_and_scopes_context(tmp_path, m
     asyncio.run(scenario())
 
 
+def test_offline_at_names_use_page_members_without_extra_api_calls(tmp_path, monkeypatch):
+    at = event(11, 900, mention=True)
+    at["message"][0]["data"]["name"] = "希腊奶"
+    at["message"].append({"type": "at", "data": {"qq": "20002"}})
+    other = event(12, 950, user_id=20002)
+    other["sender"] = {"card": "小乙"}
+    bridge = make_bridge(tmp_path, monkeypatch, [at, other])
+
+    async def scenario():
+        bridge.group_recovery.start()
+        await bridge.group_recovery.wait_for_group("1")
+        rows = bridge.state_db.list_group_context_messages("1")
+        text = next(row["text"] for row in rows if row["message_id"] == "11")
+        assert "@希腊奶（QQ 9）" in text
+        assert "@小乙（QQ 20002）" in text
+        assert all(action == "get_group_msg_history" for action, _ in bridge.calls)
+        await bridge.group_recovery.stop()
+
+    asyncio.run(scenario())
+
+
 def test_history_pages_use_real_inclusive_anchor_and_respect_cap(tmp_path, monkeypatch):
     bridge = make_bridge(
         tmp_path,
