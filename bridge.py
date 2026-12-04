@@ -85,7 +85,7 @@ class MessageBuffer:
         self.deadline: float | None = None
 
     def add_text(self, text: str, speaker: str = "", *, context_text: str = "") -> None:
-        if text.strip():
+        if text.strip() or context_text.strip():
             self.texts.append(text.strip())
             self.context_texts.append(context_text.strip() or text.strip())
             self.senders.append(speaker)
@@ -434,7 +434,7 @@ class Bridge:
         buf.reference_contexts.extend(info.get("reference_contexts", []))
         # 攒进一条非白名单成员的消息，整批就降为受限工具档
         buf.full_access = buf.full_access and info["user_id"] in allowed
-        if info["text"]:
+        if info["text"] or info.get("context_text"):
             speaker = info["nickname"] or info["user_id"]
             buf.add_text(info["text"], speaker=f"{speaker}（QQ {info['user_id']}）",
                          context_text=str(info.get("context_text") or ""))

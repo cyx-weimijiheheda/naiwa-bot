@@ -89,3 +89,14 @@ def test_cq_names_and_all_member_mentions_do_not_trigger_bot(tmp_path):
     assert info["context_text"] == "@小乙（QQ 20002）看这个@全体成员"
     assert not info["mentioned_bot"] and info["at_all"]
     bot._call_action.assert_not_awaited()
+
+
+def test_bot_only_mention_is_kept_in_model_text(tmp_path):
+    bot = bridge(tmp_path)
+    info = incoming(message=[{"type": "at", "data": {"qq": "9", "name": "希腊奶"}}])
+    asyncio.run(resolve_mentions(bot, info))
+    buf = MessageBuffer("g:1", {}, scene="group")
+    buf.add_text(info["text"], "发言者", context_text=info["context_text"])
+    assert info["text"] == ""
+    assert info["mentioned_bot"]
+    assert buf.compose() == "发言者：@希腊奶（QQ 9）"

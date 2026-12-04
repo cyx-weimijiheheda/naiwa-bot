@@ -180,6 +180,20 @@ def test_at_names_reach_database_and_live_model_context(monkeypatch):
     assert f"@希腊奶（QQ {BOT_QQ}）" in stored["text"]
 
 
+def test_bot_only_mention_reaches_model_instead_of_being_dropped(monkeypatch):
+    captured = {}
+
+    async def run(bridge, prompt, *args, **kwargs):
+        captured["prompt"] = prompt
+        return "在呢。", "bot-only-mention"
+
+    monkeypatch.setattr("handlers.run_with_policy", run)
+    group, private = run_flow([_group_event(_mention())], persona_name="希腊奶")
+    assert group[0]["message"] == "在呢。"
+    assert private == []
+    assert f"@希腊奶（QQ {BOT_QQ}）" in captured["prompt"]
+
+
 def test_controller_can_address_other_member_without_atting_issuer(monkeypatch):
     seen = {}
 

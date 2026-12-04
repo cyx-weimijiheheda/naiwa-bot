@@ -527,7 +527,7 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
     text = buf.compose()
     # 命令检测必须看原始文本：compose() 在群聊里会给每条加「发言人：」前缀
     raw_text = "\n".join(buf.texts).strip()
-    if not raw_text and not (buf.images or buf.videos or buf.files or getattr(buf, "reference_contexts", [])):
+    if not text and not (buf.images or buf.videos or buf.files or getattr(buf, "reference_contexts", [])):
         return
 
     # 群里发命令不执行，只回一句提示（group_command_hint 置空则静默忽略）

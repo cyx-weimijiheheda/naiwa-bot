@@ -38,10 +38,10 @@ def message_segments(message: Any) -> list[dict[str, Any]]:
 def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
     """解析 OneBot 消息段，私聊与群聊共用。
 
-    @ 段的处理：@ 到机器人自己只记 `mentioned_bot` 并从正文剔除（否则模型会看到
-    `@机器人` 这种噪音）；@ 其他人转成 `@<qq>` 文本保留，让模型知道这条在叫谁；
-    @全体成员单独记 `at_all`，不当作对机器人的提及。
-    context_segments 另存全部文字与 @ 段，用于保留名字和身份的上下文展示。
+    text 供命令检测使用，省略机器人触发标记；其他 @ 转为 QQ 文本。
+    context_segments 完整保留所有文字与 @ 段，包括机器人和全体成员，
+    用于上下文展示与模型输入，不能仅用 text 作为完整消息。
+    @全体成员单独记 at_all，不当作对机器人的提及。
     """
     text_parts: list[str] = []
     context_segments: list[dict[str, str]] = []
