@@ -75,12 +75,13 @@ def addressing_targets(bridge: Any, buf: Any) -> set[str]:
         if len(name.strip()) >= 2:
             names.setdefault(name, set()).add(qq)
     for row in requests:
-        text = str(row.get("text") or "")
+        text = str(row.get("command_text", row.get("text")) or "")
         targets.update(qq for qq in known if qq.isascii() and qq.isdigit() and re.search(r"(?<!\d)" + re.escape(qq) + r"(?!\d)", text))
         for name, ids in names.items():
             if len(ids) == 1 and name in text:
                 targets.update(ids)
-    return {qq for qq in targets if qq.isascii() and qq.isdigit() and qq != str(bridge.cfg.get("self_id", ""))}
+    bot = str(getattr(bridge, "self_id", "") or bridge.cfg.get("self_id", ""))
+    return {qq for qq in targets if qq.isascii() and qq.isdigit() and qq != bot}
 
 
 def encode_mentions(text: str, allowed: set[str]) -> tuple[str, dict[str, str]]:

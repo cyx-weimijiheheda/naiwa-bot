@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import re
 import time
 from collections import deque
@@ -82,7 +83,11 @@ def _parse_segments(event: dict[str, Any], self_id: str = "") -> dict[str, Any]:
             url = str(data.get("url", "") or "")
             file_ref = str(data.get("file", "") or "")
             if url or file_ref:
-                images.append({"url": url, "file": file_ref})
+                image = {"url": url, "file": file_ref}
+                for field in ("md5", "sha256"):
+                    if data.get(field):
+                        image[field] = str(data[field])
+                images.append(image)
         elif seg_type == "video":
             url = str(data.get("url", "") or "")
             file_ref = str(data.get("file", "") or "")
@@ -172,6 +177,8 @@ def extract_group_message(
         return None
     resolved = str(event.get("self_id") or self_id or "")
     parsed = _parse_segments(event, resolved)
+    parsed["command_text"] = parsed["text"]
+    parsed["text"] = group_context_text(parsed)
     sender = event.get("sender") or {}
     return {
         "scene": "group",
@@ -182,6 +189,20 @@ def extract_group_message(
         "nickname": str(sender.get("card") or sender.get("nickname") or ""),
         **parsed,
     }
+
+
+def image_hash_summary(image: dict[str, Any]) -> str:
+    """内容摘要优先；引用摘要不冒充图片字节摘要，也不触发额外下载。"""
+    for key, size in (("sha256", 64), ("md5", 32)):
+        value = str(image.get(key) or "")
+        if re.fullmatch(rf"[0-9a-fA-F]{{{size}}}", value):
+            return f"{key}={value.lower()}"
+    file_ref = str(image.get("file") or "")
+    match = re.search(r"(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])", file_ref)
+    if match:
+        return "file-hash=" + match[0].lower()
+    ref = file_ref or str(image.get("url") or "")
+    return "引用sha256=" + hashlib.sha256(ref.encode()).hexdigest()[:16] if ref else "无可用引用"
 
 
 def is_duplicate(message_id: str, seen: deque[str], maxlen: int = 2000) -> bool:

@@ -39,6 +39,24 @@ class FakeBridge:
         self.media_sent.append((user_id, marker))
 
 
+def test_required_quote_overrides_model_quote_and_never_falls_back_to_plain_text():
+    from unittest.mock import AsyncMock
+
+    bridge = FakeBridge()
+    bridge._call_action = AsyncMock(return_value={"message_id": 90})
+    asyncio.run(send_reply(bridge, "g:20001", "[REPLY:22]简短回答。" + "内容" * 80,
+                           required_reply_id="11", allowed_reply_ids={"11", "22"}, brief_chars=60, single_message=True))
+    parts = bridge._call_action.call_args.args[1]["message"]
+    assert parts[0]["data"]["id"] == "11"
+    assert len(parts[1]["data"]["text"]) <= 60
+    assert bridge.sent == []
+    bridge.cfg["qq_reply_enabled"] = False
+    bridge._call_action.reset_mock()
+    asyncio.run(send_reply(bridge, "g:20001", "回答", required_reply_id="11", allowed_reply_ids={"11"}))
+    bridge._call_action.assert_not_awaited()
+    assert bridge.sent == []
+
+
 @pytest.mark.parametrize("text,types", [
     ("[AT:20002] 你好。", ["at", "text"]),
     ("这件事，[AT:20002] 你怎么看？", ["text", "at", "text"]),

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime as _dt
+import hashlib
 import logging
 import re
 import shutil
@@ -27,6 +28,7 @@ from message_utils import (
     build_persona_prompt,
     classify_message,
     format_image_info,
+    image_hash_summary,
     is_persona_command,
     sanitize_persona_reply,
 )
@@ -418,14 +420,22 @@ async def _collect_images(
     image_paths: list[str] = []
     descriptions: list[str] = []
     for image in buf.images:
-        _trace("media", "收到图片：%s", image["url"])
+        _trace("media", "收到图片：%s", image_hash_summary(image))
         try:
             path = await download_incoming_image(bridge, image)
         except Exception as exc:
             _trace("media", "图片下载失败：%s", exc, level=logging.WARNING)
             descriptions.append("（图片下载失败，暂不可读取画面）")
             continue
-        _trace("media", "图片下载完成：%s", path)
+        def digest_file(path: str = path) -> str:
+            with open(path, "rb") as handle:
+                return hashlib.file_digest(handle, "sha256").hexdigest()
+
+        try:
+            digest = await asyncio.to_thread(digest_file)
+            _trace("media", "图片下载完成：%s sha256=%s", path, digest)
+        except OSError:
+            _trace("media", "图片下载完成：%s（暂未取到内容哈希）", path)
         if native_vision:
             image_paths.append(path)
             logging.info("原生多模态：图片直接附加给 Codex：%s", path)
@@ -537,8 +547,23 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
             await bridge._send_private(session_key, hint)
         return
 
-    if not bridge._group_rate_ok(session_key):
-        logging.info("群 %s 触发回复限流，跳过本次", session_key)
+    def stale() -> bool:
+        revision = getattr(bridge, "group_revisions", {}).get(session_key, 0)
+        return revision > getattr(buf, "group_revision", revision)
+
+    if stale() and not getattr(buf, "triggered_by_mention", True):
+        _trace("limit", "群 %s 话题已推进，跳过过时的普通插话", buf.group_id)
+        return
+    async def wait_slot() -> bool:
+        while not bridge._group_rate_ok(session_key, record=False):
+            if not getattr(buf, "triggered_by_mention", True):
+                return False
+            # 明确的请求排队等候，不因调低频率而直接吞掉。
+            await asyncio.sleep(0.5)
+        return True
+
+    if not await wait_slot():
+        _trace("limit", "群 %s 触发回复间隔，跳过普通插话", buf.group_id)
         return
 
     image_paths, descriptions = await _collect_images(
@@ -566,6 +591,18 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
         include_intro=False,  # 人设走 system instructions，避免写进群会话历史
         now_text=_now_text(),
     )
+    brief_chars = max(40, min(200, int(bridge.cfg.get("group_interruption_max_chars", 100))))
+    prompt += (
+        "\n【群聊时序】按消息先后回应，不抢答后面的消息再回头长篇补前文。"
+        "一轮尽量只发一条，像群友一样先说最贴合当下的一点。"
+        f"必须回头接较早发言时，先引用那条原消息，正文控制在 {brief_chars} 字以内；"
+        "先短接，不把几轮话挤成多段独白。\n"
+    )
+    if stale():
+        prompt += f"本轮请求之后已有更新的群消息，这是补答较早请求；只给一个简短要点，最多 {brief_chars} 字。\n"
+    unsent = getattr(bridge, "group_unsent_replies", {})
+    if unsent.pop(session_key, False):
+        prompt += "上轮模型候选回复因话题已推进或限流而未发送，历史中的该候选不代表奶娃已经在群里说过。\n"
     trigger_context = (
         f"本轮由 {buf.sender_name or buf.sender_id}（QQ {buf.sender_id}）@ 你触发。"
         if getattr(buf, "triggered_by_mention", True)
@@ -692,9 +729,35 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
     if not getattr(buf, "triggered_by_mention", True) and reply.strip() == "[不插话]":
         _trace("reply", "判断当前群聊没有自然插话点：%s", session_key)
         return
+    late = stale()
+    if late and not getattr(buf, "triggered_by_mention", True):
+        if not hasattr(bridge, "group_unsent_replies"):
+            bridge.group_unsent_replies = {}
+        bridge.group_unsent_replies[session_key] = True
+        _trace("limit", "群 %s 生成期间话题已推进，取消过时插话", buf.group_id)
+        return
+    required_reply_id = ""
+    if late:
+        origins = [row.get("message_id", "") for row in getattr(buf, "group_messages", []) if row.get("mentioned_bot")]
+        origins += list(getattr(buf, "message_ids", [])) if not origins else []
+        required_reply_id = str(origins[-1]) if origins else ""
+        if not bridge.cfg.get("qq_reply_enabled", True) or required_reply_id not in allowed_reply_ids:
+            if not hasattr(bridge, "group_unsent_replies"):
+                bridge.group_unsent_replies = {}
+            bridge.group_unsent_replies[session_key] = True
+            _trace("limit", "群 %s 较早请求无法引用，避免无引用插话", buf.group_id)
+            return
+    if not await wait_slot():
+        if not hasattr(bridge, "group_unsent_replies"):
+            bridge.group_unsent_replies = {}
+        bridge.group_unsent_replies[session_key] = True
+        _trace("limit", "群 %s 发送前命中回复间隔，跳过普通插话", buf.group_id)
+        return
+    bridge._group_rate_ok(session_key)
     await send_reply(bridge, session_key, reply, persona_mode=True, task_mode=False,
                      allowed_reply_ids=allowed_reply_ids, allowed_poke_users=allowed_poke_users,
-                     allowed_mention_users=allowed_targets)
+                     allowed_mention_users=allowed_targets, single_message=True,
+                     required_reply_id=required_reply_id, brief_chars=brief_chars if late else 0)
 
 
 async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:

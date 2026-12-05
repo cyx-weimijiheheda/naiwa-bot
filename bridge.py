@@ -30,6 +30,7 @@ from group_recovery import GroupHistoryRecovery
 from message_utils import (
     extract_group_message,
     extract_private_message,
+    image_hash_summary,
     is_duplicate,
     strip_internal_metadata,
 )
@@ -155,6 +156,8 @@ class Bridge:
         self.web_replies: dict[str, asyncio.Queue[str | None]] = {}
         # 群聊回复限流：会话键 -> 最近回复时间戳（秒，monotonic）
         self.group_reply_times: dict[str, deque[float]] = {}
+        self.group_ingress_locks: dict[str, asyncio.Lock] = {}
+        self.group_revisions: dict[str, int] = {}
         self.tmp_dir = Path(__file__).resolve().parent / "tmp"
         self.tmp_dir.mkdir(exist_ok=True)
         self.incoming_dir = self.tmp_dir / "incoming"
@@ -341,6 +344,18 @@ class Bridge:
         return info
 
     async def _handle_group_event(self, info: dict[str, Any]) -> None:
+        if self.self_id and str(info.get("user_id") or "") == self.self_id:
+            return
+        info["message_id"] = str(info.get("message_id") or f"local-{time.time_ns()}")
+        if is_duplicate(info["message_id"], self.seen_ids):
+            return
+        key = group_key(info["group_id"])
+        self.group_revisions[key] = self.group_revisions.get(key, 0) + 1
+        info["arrival_revision"] = self.group_revisions[key]
+        async with self.group_ingress_locks.setdefault(key, asyncio.Lock()):
+            await self._handle_group_event_ordered(info)
+
+    async def _handle_group_event_ordered(self, info: dict[str, Any]) -> None:
         """群消息写入整群上下文；@ 消息必定进入缓冲，普通消息按配置抽样进入。
 
         与私聊的关键差异：不碰 pending / 主控转交 / feedback 日志 ——
@@ -349,18 +364,13 @@ class Bridge:
         if self.self_id and str(info.get("user_id") or "") == self.self_id:
             return
         message_id = str(info.get("message_id") or f"local-{time.time_ns()}")
-        _trace(
-            "recv",
-            "群 %s 收到 %s(%s)：%s",
-            info.get("group_id"),
-            info.get("sender_name") or "",
-            info.get("user_id"),
-            (info.get("text") or "")[:160],
-        )
         info["message_id"] = message_id
-        if is_duplicate(message_id, self.seen_ids):
-            return
         await qq_interactions.resolve_mentions(self, info)
+        received = str(info.get("context_text") or info.get("text") or "")
+        image_summary = " ".join("[图片 " + image_hash_summary(image) + "]" for image in info.get("images", []))
+        _trace("recv", "群 %s 收到 %s(%s)：%s %s", info.get("group_id"),
+               info.get("nickname") or "", info.get("user_id"), received[:160], image_summary,
+               body=received if len(received) > 160 else None)
         await qq_interactions.read_references(self, info)
         qq_interactions.remember_message(self, info)
         key = group_key(info["group_id"])
@@ -397,12 +407,12 @@ class Bridge:
             if not self.cfg.get("group_reply_without_at", False):
                 return
             # 命令仍只对 @ 触发，避免随机抽中后把非 @ 命令当作聊天回复。
-            if str(info.get("text") or "").lstrip().startswith("/"):
+            if str(info.get("command_text", info.get("text")) or "").lstrip().startswith("/"):
                 return
             try:
-                trigger_level = max(0, min(100, int(self.cfg.get("group_reply_trigger_level", 20))))
+                trigger_level = max(0, min(100, int(self.cfg.get("group_reply_trigger_level", 10))))
             except (TypeError, ValueError):
-                trigger_level = 20
+                trigger_level = 10
             if trigger_level <= 0 or random.randrange(100) >= trigger_level:
                 return
         allowed = set(self.cfg.get("group_full_access_qq") or self.cfg["full_access_qq"])
@@ -423,20 +433,22 @@ class Bridge:
             buf.sender_name = info["nickname"]
         buf.triggered_by_mention = bool(getattr(buf, "triggered_by_mention", False) or mentioned)
         buf.group_messages.append({
+            "message_id": message_id,
             "sender_qq": str(info["user_id"]),
             "nickname": str(info["nickname"]),
             "text": str(info.get("text") or ""),
-            "context_text": str(info.get("context_text") or info.get("text") or ""),
+            "command_text": str(info.get("command_text", info.get("text")) or ""),
             "mentioned_bot": mentioned,
             "mentioned_qq": list(info.get("mentioned_qq", [])),
         })
         buf.message_ids.append(message_id)
+        buf.group_revision = info["arrival_revision"]
         buf.reference_contexts.extend(info.get("reference_contexts", []))
         # 攒进一条非白名单成员的消息，整批就降为受限工具档
         buf.full_access = buf.full_access and info["user_id"] in allowed
         if info["text"] or info.get("context_text"):
             speaker = info["nickname"] or info["user_id"]
-            buf.add_text(info["text"], speaker=f"{speaker}（QQ {info['user_id']}）",
+            buf.add_text(str(info.get("command_text", info["text"])), speaker=f"{speaker}（QQ {info['user_id']}）",
                          context_text=str(info.get("context_text") or ""))
         for image in info["images"]:
             buf.add_image(image)
@@ -469,7 +481,7 @@ class Bridge:
             "recv",
             "私聊 %s 收到：%s",
             user_id,
-            (info.get("text") or "")[:160],
+            (info.get("text") or "")[:160] + " " + " ".join("[图片 " + image_hash_summary(image) + "]" for image in info.get("images", [])),
         )
         self.store.mark_activity(user_id)
         if info.get("interaction") != "poke":
@@ -932,18 +944,20 @@ class Bridge:
         finally:
             await queue.put(None)
 
-    def _group_rate_ok(self, key: str) -> bool:
+    def _group_rate_ok(self, key: str, *, record: bool = True) -> bool:
         """群聊限流：每分钟最多回复 group_rate_limit_per_min 条；0 = 不限。"""
         limit = int(self.cfg.get("group_rate_limit_per_min", 0) or 0)
-        if limit <= 0:
-            return True
         now = time.monotonic()
+        interval = max(0, float(self.cfg.get("group_reply_min_interval_sec", 0)))
         recent = self.group_reply_times.setdefault(key, deque())
-        while recent and now - recent[0] > 60:
+        while recent and now - recent[0] > max(60, interval):
             recent.popleft()
-        if len(recent) >= limit:
+        if limit > 0 and sum(now - stamp <= 60 for stamp in recent) >= limit:
             return False
-        recent.append(now)
+        if recent and now - recent[-1] < interval:
+            return False
+        if record:
+            recent.append(now)
         return True
 
     async def _send_private(self, target: str, text: str) -> None:

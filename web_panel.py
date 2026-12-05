@@ -195,6 +195,10 @@ def _validate_setting_value(key: str, value: Any) -> Any:
         raise ValueError("group_reply_trigger_level 必须在 0–100 之间")
     if key == "group_rate_limit_per_min" and value < 0:
         raise ValueError("group_rate_limit_per_min 不能小于 0")
+    if key == "group_reply_min_interval_sec" and not 0 <= value <= 600:
+        raise ValueError("group_reply_min_interval_sec 必须在 0–600 秒之间")
+    if key == "group_interruption_max_chars" and not 40 <= value <= 200:
+        raise ValueError("group_interruption_max_chars 必须在 40–200 之间")
     if key == "onebot_reconnect_interval_sec" and not 0 < value <= 300:
         raise ValueError("onebot_reconnect_interval_sec 必须大于 0 且不超过 300 秒")
     limits = {"group_offline_lookback_hours": (1, 720), "group_offline_max_messages": (1, 2000), "group_offline_summary_max_chars": (200, 8000), "group_offline_wait_seconds": (0, 120)}

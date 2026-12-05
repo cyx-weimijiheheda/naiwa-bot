@@ -95,6 +95,8 @@ def run_flow(events, *, expected=1, wait=6.0, inspect=None, history=None, **cfg_
                     "persona_chat_delay_sec": 0,
                     "group_enabled": True,
                     "group_offline_recovery_enabled": False,
+                    "group_reply_min_interval_sec": 0,
+                    "group_rate_limit_per_min": 0,
                 }
                 cfg.update(cfg_overrides)
                 cfg_path = Path(tmp) / "config.json"
@@ -104,7 +106,7 @@ def run_flow(events, *, expected=1, wait=6.0, inspect=None, history=None, **cfg_
                 bridge = Bridge(loaded, store, AgentClient(loaded))
                 task = asyncio.create_task(bridge.connect_loop())
                 for _ in range(int(wait / 0.1)):
-                    if len(group_msgs) + len(private_msgs) >= expected:
+                    if expected and len(group_msgs) + len(private_msgs) >= expected:
                         break
                     await asyncio.sleep(0.1)
                 if inspect is not None:
@@ -192,6 +194,86 @@ def test_bot_only_mention_reaches_model_instead_of_being_dropped(monkeypatch):
     assert group[0]["message"] == "在呢。"
     assert private == []
     assert f"@希腊奶（QQ {BOT_QQ}）" in captured["prompt"]
+
+
+def test_group_ingress_keeps_order_when_first_name_lookup_is_slow(monkeypatch):
+    import qq_interactions
+    original = qq_interactions.resolve_mentions
+    entered = []
+    rows = []
+
+    async def slow(bridge, info, **kwargs):
+        entered.append(info["message_id"])
+        if info["message_id"] == "8999":
+            await asyncio.sleep(0.08)
+        await original(bridge, info, **kwargs)
+
+    monkeypatch.setattr(qq_interactions, "resolve_mentions", slow)
+    run_flow([
+        _group_event([{"type": "text", "data": {"text": "先到"}}], message_id=8999),
+        _group_event([{"type": "text", "data": {"text": "后到"}}], message_id=9000),
+    ], expected=0, wait=0.3, inspect=lambda store, bridge: rows.extend(bridge.state_db.list_group_context_messages(str(GROUP_ID))))
+    assert entered == ["8999", "9000"]
+    assert [row["text"] for row in rows] == ["先到", "后到"]
+
+
+def test_stale_random_interjection_is_suppressed(monkeypatch, caplog):
+    import logging
+    caplog.set_level(logging.INFO)
+    async def run(bridge, *args, **kwargs):
+        bridge.group_revisions[f"g:{GROUP_ID}"] += 1
+        return "已经过时的插话。", "stale-interjection"
+
+    monkeypatch.setattr("handlers.run_with_policy", run)
+    group, private = run_flow([_group_event([{"type": "text", "data": {"text": "刚才的话题"}}])],
+                              expected=0, wait=0.4, group_reply_without_at=True, group_reply_trigger_level=100)
+    assert not group and not private
+    assert "取消过时插话" in caplog.text
+
+
+def test_older_at_reply_is_short_and_forced_to_quote_its_origin(monkeypatch):
+    async def run(bridge, *args, **kwargs):
+        bridge.group_revisions[f"g:{GROUP_ID}"] += 1
+        return "先回答你的问题。" + "长篇解释" * 100, "late-at"
+
+    monkeypatch.setattr("handlers.run_with_policy", run)
+    group, _ = run_flow([_group_event(_mention("问个问题"))], group_interruption_max_chars=60)
+    assert len(group) == 1
+    parts = group[0]["message"]
+    assert parts[0] == {"type": "reply", "data": {"id": "9001"}}
+    assert len("".join(p["data"].get("text", "") for p in parts)) <= 60
+
+
+def test_received_bot_at_and_image_hash_are_logged_and_stored(monkeypatch, caplog):
+    import logging
+    caplog.set_level(logging.INFO)
+    async def run(*args, **kwargs):
+        return "在呢。", "at-log-test"
+
+    monkeypatch.setattr("handlers.run_with_policy", run)
+    digest = "a" * 32
+    rows = []
+    run_flow([
+        _group_event([{"type": "image", "data": {"file": digest + ".image"}}], message_id=8999),
+        _group_event(_mention("你好")),
+    ], persona_name="希腊奶", inspect=lambda store, bridge: rows.extend(bridge.state_db.list_group_context_messages(str(GROUP_ID))))
+    assert f"@希腊奶（QQ {BOT_QQ}）" in caplog.text
+    assert "file-hash=" + digest in caplog.text
+    assert f"@希腊奶（QQ {BOT_QQ}）" in rows[-1]["text"]
+
+
+def test_group_reply_check_does_not_consume_quota_and_interval_is_enforced(monkeypatch):
+    fake = _RateFake(3)
+    fake.cfg["group_reply_min_interval_sec"] = 15
+    stamp = [100.0]
+    monkeypatch.setattr("bridge.time.monotonic", lambda: stamp[0])
+    assert Bridge._group_rate_ok(fake, "g:1", record=False)
+    assert Bridge._group_rate_ok(fake, "g:1", record=False)
+    assert not fake.group_reply_times["g:1"]
+    assert Bridge._group_rate_ok(fake, "g:1")
+    assert not Bridge._group_rate_ok(fake, "g:1", record=False)
+    stamp[0] += 15
+    assert Bridge._group_rate_ok(fake, "g:1")
 
 
 def test_controller_can_address_other_member_without_atting_issuer(monkeypatch):

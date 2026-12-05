@@ -53,8 +53,10 @@
 | `group_memory_enabled` | `false` | 群聊是否读写长期记忆。默认关闭，避免群内容污染主人的记忆库 |
 | `group_reply_at` | `false` | 兼容旧配置保留，不再自动 @ 提问者；仅在 full_access 明确指定对象的操作中，将真实 @ 放入正文同条发送 |
 | `group_reply_without_at` | `false` | 是否抽样让模型考虑普通群消息；触发后模型可按语境接话或不插话，默认关闭 |
-| `group_reply_trigger_level` | `20` | 非 @ 消息触发模型的概率，0–100；默认 20，仅 `group_reply_without_at` 开启时生效 |
-| `group_rate_limit_per_min` | `0` | 每群每分钟最多回复多少条；0 = 不限。群人多时建议设 3–5 |
+| `group_reply_trigger_level` | `10` | 非 @ 消息触发模型的概率，0–100；默认 10，仅 `group_reply_without_at` 开启时生效 |
+| `group_rate_limit_per_min` | `3` | 每群每分钟回复上限，默认 3；0 = 不限，只计实际准备发送的回复 |
+| `group_reply_min_interval_sec` | `15.0` | 同群两次回复的最小间隔（秒），默认 15；0 = 不限制，保存后热更新 |
+| `group_interruption_max_chars` | `100` | 补答较早消息时的文字上限，40–200，默认 100；强制引用原消息，普通过时插话直接跳过 |
 | `group_forward_enabled` | `true` | 群里是否允许把长回复合并转发（框架拒绝时自动回退为分条发送） |
 | `group_command_hint` | `群里暂不支持命令，可以私聊我` | 群里被 @ 且发命令时的提示语；留空 = 静默忽略。群聊暂不支持命令 |
 

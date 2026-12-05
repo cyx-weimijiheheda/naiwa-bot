@@ -515,7 +515,7 @@ def test_extract_group_message_prefers_group_card_over_nickname():
     assert info["nickname"] == "群名片"
 
 
-def test_extract_group_message_detects_bot_mention_and_strips_it():
+def test_extract_group_message_preserves_bot_mention_and_separates_command_text():
     info = extract_group_message(
         _group_event(
             [
@@ -525,8 +525,8 @@ def test_extract_group_message_detects_bot_mention_and_strips_it():
         )
     )
     assert info["mentioned_bot"] is True
-    # bot 自己的 @ 必须从正文剔除，否则模型会看到 "@机器人 你好"
-    assert info["text"] == "你好"
+    assert info["text"] == f"@{BOT_QQ} 你好"
+    assert info["command_text"] == "你好"
 
 
 def test_extract_group_message_at_all_is_not_mention():
@@ -540,7 +540,8 @@ def test_extract_group_message_at_all_is_not_mention():
     )
     assert info["mentioned_bot"] is False
     assert info["at_all"] is True
-    assert info["text"] == "大家早"
+    assert info["text"] == "@全体成员 大家早"
+    assert info["command_text"] == "大家早"
 
 
 def test_extract_group_message_keeps_other_member_at_as_text():

@@ -95,6 +95,7 @@ async def resolve_mentions(
     while len(cache) > 1024:
         cache.popitem(last=False)
     info["context_text"] = group_context_text(info, names)
+    info["text"] = info["context_text"]
 
 
 def remember_message(bridge: Any, info: dict) -> None:

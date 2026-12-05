@@ -32,17 +32,34 @@ async def send_reply(
     allowed_reply_ids: set[str] | None = None,
     allowed_poke_users: set[str] | None = None,
     allowed_mention_users: set[str] | None = None,
+    required_reply_id: str = "",
+    brief_chars: int = 0,
+    single_message: bool = False,
 ) -> None:
     reply, actions = extract_actions(strip_internal_metadata(reply))
     reply_id = next((value for kind, value in actions if kind == "REPLY"
                      and message_id(value) and value in (allowed_reply_ids or set())), "")
     if not bridge.cfg.get("qq_reply_enabled", True):
         reply_id = ""
+    if required_reply_id:
+        if not bridge.cfg.get("qq_reply_enabled", True) or required_reply_id not in (allowed_reply_ids or set()):
+            return
+        reply_id = required_reply_id
     poke_user = next((value for kind, value in actions if kind == "POKE"
                       and value.isdigit() and value in (allowed_poke_users or set())), "")
     reply, media_markers = extract_media_markers(reply)
     reply, mentions = encode_mentions(reply, (allowed_mention_users or set()) if is_group(user_id) else set())
-    if mentions:
+    if brief_chars and len(reply) > brief_chars:
+        import re
+
+        excerpt = reply[:max(1, brief_chars - 1)]
+        stops = list(re.finditer(r"[。！？!?；;\n]", excerpt))
+        reply = excerpt[:stops[-1].end()] if stops else excerpt.rstrip() + "…"
+    if single_message:
+        reply = "\n".join(split_persona_reply(reply, max_segments=1))
+        segments = chunk_reply(reply, max(1, int(bridge.cfg.get("chunk_limit", 3800))))
+        delay = 0
+    elif mentions:
         # 有明确对象的完整发言合在同条消息里；仅超过传输长度时分块。
         reply = "\n".join(split_persona_reply(reply, max_segments=1))
         segments = chunk_reply(reply, max(1, int(bridge.cfg.get("chunk_limit", 3800))))
@@ -91,12 +108,16 @@ async def send_reply(
     for index, segment in enumerate(segments):
         parts = inline_mention_segments(segment, mentions)
         has_mention = any(part["type"] == "at" for part in parts)
+        if has_mention and not any(part["type"] == "text" and part["data"]["text"].strip() for part in parts):
+            continue
         visible_text = "".join(part["data"]["text"] if part["type"] == "text" else "@" + part["data"]["qq"] for part in parts)
         # 已提交引用请求后，即使回执失败/超时也不能证明未送达，不再重发同段。
         quote_attempted = bool(index == 0 and reply_id) and await send_quoted_text(
             bridge, user_id, reply_id, visible_text, segments=parts if has_mention else None,
         )
         if not quote_attempted:
+            if required_reply_id:
+                continue  # 强制引用不能降级成无引用的插话。
             if has_mention:
                 await bridge._send_private_segments(user_id, parts)
                 store = getattr(bridge, "store", None)

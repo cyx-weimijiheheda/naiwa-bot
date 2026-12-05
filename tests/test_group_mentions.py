@@ -36,7 +36,8 @@ def test_mentions_names_positions_and_identity_survive_without_affecting_command
     assert info["mentioned_bot"] and info["at_all"]
     assert info["mentioned_qq"] == ["20002"]
     assert info["context_text"] == "@希腊奶（QQ 9） 请对@小乙（QQ 20002）解释；字面 @20002@全体成员"
-    assert info["text"] == "请对@20002解释；字面 @20002"
+    assert info["command_text"] == "请对@20002解释；字面 @20002"
+    assert info["text"] == info["context_text"]
     bot._call_action.assert_not_awaited()
     buf = MessageBuffer("g:1", {}, scene="group")
     buf.add_text(info["text"], "发言者", context_text=info["context_text"])
@@ -44,7 +45,7 @@ def test_mentions_names_positions_and_identity_survive_without_affecting_command
     assert buf.texts == [info["text"]]
     command = incoming(message=[{"type": "at", "data": {"qq": "9"}}, {"type": "text", "data": {"text": " /提醒 喝水"}}])
     asyncio.run(resolve_mentions(bot, command))
-    assert command["text"] == "/提醒 喝水"
+    assert command["command_text"] == "/提醒 喝水"
     assert command["context_text"].startswith("@希腊奶（QQ 9）")  # 优先保留缓存中的实际群名片
 
 
@@ -97,6 +98,28 @@ def test_bot_only_mention_is_kept_in_model_text(tmp_path):
     asyncio.run(resolve_mentions(bot, info))
     buf = MessageBuffer("g:1", {}, scene="group")
     buf.add_text(info["text"], "发言者", context_text=info["context_text"])
-    assert info["text"] == ""
+    assert info["command_text"] == ""
+    assert info["text"] == "@希腊奶（QQ 9）"
     assert info["mentioned_bot"]
     assert buf.compose() == "发言者：@希腊奶（QQ 9）"
+
+
+def test_image_summary_distinguishes_content_hash_and_reference_hash(tmp_path, monkeypatch, caplog):
+    import hashlib
+    import logging
+
+    from handlers import _collect_images
+    from message_utils import image_hash_summary
+
+    caplog.set_level(logging.INFO)
+    assert image_hash_summary({"file": "a" * 32 + ".image"}) == "file-hash=" + "a" * 32
+    assert image_hash_summary({"url": "https://example.test/image"}).startswith("引用sha256=")
+    path = tmp_path / "image.png"
+    path.write_bytes(b"image-content")
+
+    async def download(*args):
+        return str(path)
+
+    monkeypatch.setattr("handlers.download_incoming_image", download)
+    asyncio.run(_collect_images(SimpleNamespace(), SimpleNamespace(images=[{"file": "file-ref"}]), True, ""))
+    assert "sha256=" + hashlib.sha256(b"image-content").hexdigest() in caplog.text

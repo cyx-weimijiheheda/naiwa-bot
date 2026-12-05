@@ -802,6 +802,24 @@ def test_poke_cooldown_cannot_be_negative(tmp_path):
     assert response.status_code == 400
 
 
+def test_group_reply_pacing_settings_are_hot_reloadable(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text("{}", encoding="utf-8")
+    panel, bridge = make_panel(tmp_path, _config_path=str(path))
+    client = TestClient(panel.app)
+    values = {"group_reply_min_interval_sec": 15, "group_interruption_max_chars": 100,
+              "group_reply_trigger_level": 10, "group_rate_limit_per_min": 3}
+    entries = {entry["key"]: entry for entry in client.get("/api/settings", headers=authed(None)).json()["entries"]}
+    for key in values:
+        assert entries[key]["category"] == "群聊"
+        assert not entries[key]["restart_required"]
+    response = client.post("/api/settings", json={"values": values}, headers=authed(None))
+    assert response.status_code == 200
+    assert all(bridge.cfg[key] == value for key, value in values.items())
+    for key, value in {"group_reply_min_interval_sec": -1, "group_interruption_max_chars": 201}.items():
+        assert client.post("/api/settings", json={"values": {key: value}}, headers=authed(None)).status_code == 400
+
+
 def test_snowluma_reconnect_delay_is_validated_and_hot_reloadable(tmp_path):
     path = tmp_path / "config.json"
     path.write_text("{}", encoding="utf-8")
