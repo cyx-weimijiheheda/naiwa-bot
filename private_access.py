@@ -69,6 +69,8 @@ class PrivateWorkspace:
         if not re.fullmatch(r"[0-9]{1,20}", str(user_id)):
             raise ValueError("沙箱必须绑定真实 QQ 号")
         self.cfg = cfg
+        self.user_id = str(user_id)
+        self._check_maintenance()
         base = workspace_base(cfg)
         base.mkdir(parents=True, exist_ok=True, mode=0o700)
         if base.is_symlink():
@@ -78,6 +80,10 @@ class PrivateWorkspace:
             raise PermissionError("账户工作区不能是符号链接")
         self.root.mkdir(mode=0o700, exist_ok=True)
         self.root.chmod(0o700)
+
+    def _check_maintenance(self) -> None:
+        if self.user_id in self.cfg.get("_workspace_maintenance", set()):
+            raise PermissionError("该用户工作区正在管理维护，请稍后重试")
 
     def _relative(self, value: str) -> Path:
         if value.startswith("file:"):
@@ -102,6 +108,7 @@ class PrivateWorkspace:
 
     def read_export(self, value: str) -> bytes:
         """逐级 O_NOFOLLOW 打开，避免符号链接、路径穿越与检查后替换的竞态。"""
+        self._check_maintenance()
         path = self._relative(value)
         fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
@@ -124,6 +131,8 @@ class PrivateWorkspace:
         """仅供可信收件流程调用；写根目录的随机文件，模型路径不能触发此入口。"""
         import uuid
 
+        self._check_maintenance()
+
         name = uuid.uuid4().hex + "_" + Path(source).name
         fd = os.open(self.root / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "wb") as out, open(source, "rb") as incoming:
@@ -131,6 +140,7 @@ class PrivateWorkspace:
         return str(self.root / name)
 
     async def run(self, args: list[str]) -> str:
+        self._check_maintenance()
         bwrap, prlimit = shutil.which("bwrap"), shutil.which("prlimit")
         if not bwrap or not prlimit or os.name != "posix":
             raise RuntimeError("独立沙箱不可用，未执行；需要 Linux Bubblewrap 与 prlimit")

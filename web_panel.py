@@ -21,7 +21,7 @@ import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -31,9 +31,11 @@ from pydantic import BaseModel, Field
 
 from calendar_todos import normalize_todo_text
 from config import DEFAULTS, _env_raw
+from private_access import PRIVATE_LISTS, validate_private_lists
 from scheduler import add_reminder_from_text
 from targets import group_key, parse_group_member_key
 from trace_store import TraceStore
+from user_management import UserManager, user_qq
 
 _BEARER = HTTPBearer(auto_error=False)
 
@@ -110,6 +112,18 @@ class CacheCleanupIn(BaseModel):
 
 class SettingsUpdateIn(BaseModel):
     values: dict[str, Any]
+
+
+class UserSaveIn(BaseModel):
+    qq: str = Field(pattern=r"^[0-9]{5,20}$")
+    note: str = Field(default="", max_length=200)
+    permission: Literal["inherit", "full", "sandbox", "chat", "deny", "unlisted"] = "sandbox"
+    group_trusted: bool | None = None
+
+
+class UserActionIn(BaseModel):
+    qq: str = Field(pattern=r"^[0-9]{5,20}$")
+    confirm_qq: str
 
 
 _SECRET_SETTING_PARTS = ("api_key", "token", "password", "secret")
@@ -207,7 +221,7 @@ def _validate_setting_value(key: str, value: Any) -> Any:
         raise ValueError(f"{key} 必须在 {limits[key][0]}–{limits[key][1]} 之间")
     if key == "private_default_permission" and value not in {"sandbox", "chat", "deny"}:
         raise ValueError("private_default_permission 必须为 sandbox、chat 或 deny")
-    if key in {"full_access_qq", "private_full_access_qq", "private_chat_only_qq"} and any(not isinstance(x, (int, str)) or not str(x).isascii() or not str(x).isdecimal() for x in value):
+    if key in {"full_access_qq", *PRIVATE_LISTS.values()} and any(isinstance(x, bool) or not isinstance(x, (int, str)) or not str(x).isascii() or not str(x).isdecimal() for x in value):
         raise ValueError(f"{key} 必须是 QQ 号数组")
     private_limits = {"private_sandbox_timeout_sec": (1, 600), "private_sandbox_memory_mb": (128, 16384), "private_sandbox_output_chars": (1000, 1000000), "private_relay_max_chars": (1, 10000), "private_relay_cooldown_sec": (0, 3600), "private_relay_max_per_hour": (1, 1000)}
     if key in private_limits and not private_limits[key][0] <= value <= private_limits[key][1]:
@@ -269,6 +283,8 @@ class WebPanel:
         self._rebuild_lock = asyncio.Lock()
         self._settings_lock = asyncio.Lock()
         self._cache_cleanup_lock = asyncio.Lock()
+        self._users_lock = asyncio.Lock()
+        self.users = UserManager(bridge)
         self._register_routes()
 
     def _settings_file_path(self) -> Path:
@@ -336,6 +352,105 @@ class WebPanel:
             if temp_path is not None and temp_path.exists():
                 temp_path.unlink()
 
+    async def _save_settings_locked(self, values: dict[str, Any]) -> dict:
+        bridge = self.bridge
+        if not values:
+            raise HTTPException(status_code=400, detail="没有要保存的设置")
+        try:
+            updates: dict[str, Any] = {}
+            for key, value in values.items():
+                if key not in DEFAULTS:
+                    raise ValueError(f"不支持的配置项：{key}")
+                if _env_raw(key) is not None:
+                    raise ValueError(f"{key} 由环境变量覆盖，请修改环境变量")
+                updates[key] = _validate_setting_value(key, value)
+
+            validate_private_lists({**bridge.cfg, **updates})
+            if "full_access_qq" in updates and not updates["full_access_qq"]:
+                raise ValueError("至少保留一个群聊信任账号；请先指定另一个账号")
+
+            current_file = self._read_saved_settings()
+            updated_file = dict(current_file)
+            updated_file.update(updates)
+            if "api_key" in updates:
+                from agent_client import _load_api_key
+
+                try:
+                    _load_api_key({**bridge.cfg, **updates})
+                except ValueError as exc:
+                    raise ValueError("API 密钥不能为空；请填写可用密钥") from exc
+            path = self._settings_file_path()
+            await asyncio.to_thread(self._write_json_atomic, path, updated_file)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:
+            logging.warning("写入配置失败：%s", exc)
+            raise HTTPException(status_code=500, detail="配置文件写入失败") from exc
+
+        restart_keys = [key for key in updates if _setting_is_restart_only(key)]
+        live_updates = {
+            key: value for key, value in updates.items()
+            if key not in restart_keys
+        }
+        bridge.cfg.update(live_updates)
+        if "self_id" in live_updates:
+            bridge.self_id = str(live_updates["self_id"] or "")
+        agent = getattr(bridge, "agent", None)
+        if agent is not None and live_updates:
+            if {"api_base_url", "api_key", "model", "user_agent"} & live_updates.keys():
+                from agent_client import _load_api_key
+
+                agent._api_key = _load_api_key(bridge.cfg)
+                agent._base_url = str(
+                    bridge.cfg.get("api_base_url")
+                    or os.environ.get("OPENAI_BASE_URL")
+                    or "https://api.openai.com/v1"
+                ).rstrip("/")
+                agent._default_model = str(
+                    bridge.cfg.get("model")
+                    or os.environ.get("OPENAI_MODEL")
+                    or "gpt-4o-mini"
+                )
+                from agent_client import BROWSER_UA
+
+                agent._user_agent = str(bridge.cfg.get("user_agent") or BROWSER_UA)
+            if hasattr(agent, "_agents"):
+                agent._agents.clear()
+            if any(key.startswith("memory_") for key in live_updates) and hasattr(agent, "_memory_manager"):
+                agent._memory_manager = None
+        if "log_level" in live_updates:
+            logging.getLogger().setLevel(str(live_updates["log_level"]).upper())
+        self._invalidate_scopes()
+        return {
+            "ok": True,
+            "saved": list(updates),
+            "applied": list(live_updates),
+            "restart_required": restart_keys,
+            "message": (
+                f"已保存 {len(updates)} 项设置；{len(live_updates)} 项立即生效。"
+                + (f"另有 {len(restart_keys)} 项需要重启后生效。" if restart_keys else "")
+            ),
+        }
+
+    def _user_updates(self, qq: str, permission: str, group_trusted: bool | None = None) -> dict:
+        updates = {}
+        for role, key in PRIVATE_LISTS.items():
+            current = [str(x) for x in self.bridge.cfg.get(key, [])]
+            values = [x for x in current if x != qq]
+            if role == permission:
+                values = current if qq in current else [*values, qq]
+            if values != current:
+                updates[key] = values
+        if group_trusted is not None:
+            current = [str(x) for x in self.bridge.cfg.get("full_access_qq", [])]
+            values = [x for x in current if x != qq]
+            if group_trusted:
+                values = current if qq in current else [*values, qq]
+            if values != current:
+                updates["full_access_qq"] = values
+        return updates
+
+
     def _require_auth(
         self,
         request: Request,
@@ -382,6 +497,11 @@ class WebPanel:
 
         for owner in self.bridge.cfg.get("full_access_qq") or []:
             add(owner)
+        for key in PRIVATE_LISTS.values():
+            for qq in self.bridge.cfg.get(key, []):
+                add(qq)
+        for row in self.bridge.state_db._query("SELECT qq FROM managed_users WHERE deleted=0"):
+            add(row["qq"])
         store = getattr(self.bridge, "store", None)
         if store is not None:
             try:
@@ -1521,6 +1641,78 @@ class WebPanel:
                 logging.info("Web 缓存清理完成：%s", ", ".join(f"{item['key']}={item['removed']}" for item in results))
                 return {"ok": True, "results": results, "message": f"已清理 {sum(item['removed'] for item in results)} 项缓存"}
 
+        @app.get("/api/users", dependencies=[Depends(self._require_auth)])
+        async def api_users(refresh: bool = False) -> dict:
+            warning = ""
+            messenger = getattr(bridge, "private_messenger", None)
+            if messenger is not None:
+                from private_messenger import ContactsUnavailable
+                try:
+                    await messenger._contacts(force=refresh, allow_cached=True)
+                except ContactsUnavailable:
+                    warning = "好友名单暂时无法更新，显示已有的用户记录。"
+            entries = await asyncio.to_thread(self.users.list_users)
+            return {"users": entries, "warning": warning,
+                    "default_permission": bridge.cfg.get("private_default_permission", "deny"),
+                    "editable": {"permissions": all(_env_raw(key) is None for key in PRIVATE_LISTS.values()),
+                                 "group_trusted": _env_raw("full_access_qq") is None,
+                                 "default_permission": _env_raw("private_default_permission") is None}}
+
+        @app.post("/api/users", dependencies=[Depends(self._require_auth)])
+        async def api_user_save(body: UserSaveIn) -> dict:
+            if body.qq == str(bridge.self_id):
+                raise HTTPException(status_code=400, detail="不能将机器人自身添加为私聊用户")
+            async with self._users_lock:
+                try:
+                    async with self.users.idle(body.qq):
+                        async with self._settings_lock:
+                            updates = self._user_updates(body.qq, body.permission, body.group_trusted)
+                            if updates:
+                                await self._save_settings_locked(updates)
+                            self.users.remember(body.qq, body.note)
+                except ValueError as exc:
+                    raise HTTPException(status_code=409, detail=str(exc)) from exc
+            return {"ok": True, "message": "用户已保存，权限立即生效。"}
+
+        async def user_workspace_action(body: UserActionIn, *, delete: bool) -> dict:
+            user_qq(body.qq)
+            if body.confirm_qq != body.qq:
+                raise HTTPException(status_code=400, detail="请填写正确的 QQ 号确认操作")
+            async with self._users_lock:
+                entries = await asyncio.to_thread(self.users.list_users)
+                entry = next((row for row in entries if row["qq"] == body.qq), None)
+                if entry is None:
+                    raise HTTPException(status_code=404, detail="用户不存在或已删除")
+                if not entry["workspace"]["available"]:
+                    raise HTTPException(status_code=409, detail=entry["workspace"]["reason"])
+                try:
+                    async with self.users.idle(body.qq):
+                        if delete:
+                            # 先撤回权限；文件删除失败时保持用户可见，以便重试。
+                            async with self._settings_lock:
+                                updates = self._user_updates(body.qq, "unlisted", False)
+                                group_work = [str(x) for x in bridge.cfg.get("group_full_access_qq", [])]
+                                if body.qq in group_work:
+                                    updates["group_full_access_qq"] = [x for x in group_work if x != body.qq]
+                                if updates:
+                                    await self._save_settings_locked(updates)
+                        result = await asyncio.to_thread(self.users.clear_workspace, body.qq, remove=delete)
+                        if delete:
+                            self.users.remember(body.qq, deleted=True)
+                except (ValueError, OSError) as exc:
+                    logging.warning("用户工作区操作未完成 qq=%s: %s", body.qq, exc)
+                    raise HTTPException(status_code=409, detail="操作未完成，未移除用户记录。请确认没有运行任务且工作区可访问后重试。" if isinstance(exc, OSError) else str(exc)) from exc
+            self._invalidate_scopes()
+            return {"ok": True, **result, "message": "用户、权限和工作区已删除。" if delete else "该用户的工作区已清空。"}
+
+        @app.post("/api/users/workspace/clear", dependencies=[Depends(self._require_auth)])
+        async def api_user_workspace_clear(body: UserActionIn) -> dict:
+            return await user_workspace_action(body, delete=False)
+
+        @app.post("/api/users/delete", dependencies=[Depends(self._require_auth)])
+        async def api_user_delete(body: UserActionIn) -> dict:
+            return await user_workspace_action(body, delete=True)
+
         @app.get("/api/settings", dependencies=[Depends(self._require_auth)])
         async def api_settings() -> dict[str, Any]:
             try:
@@ -1533,80 +1725,8 @@ class WebPanel:
 
         @app.post("/api/settings", dependencies=[Depends(self._require_auth)])
         async def api_settings_update(body: SettingsUpdateIn) -> dict[str, Any]:
-            if not body.values:
-                raise HTTPException(status_code=400, detail="没有要保存的设置")
             async with self._settings_lock:
-                try:
-                    updates: dict[str, Any] = {}
-                    for key, value in body.values.items():
-                        if key not in DEFAULTS:
-                            raise ValueError(f"不支持的配置项：{key}")
-                        if _env_raw(key) is not None:
-                            raise ValueError(f"{key} 由环境变量覆盖，请修改环境变量")
-                        updates[key] = _validate_setting_value(key, value)
-
-                    current_file = self._read_saved_settings()
-                    updated_file = dict(current_file)
-                    updated_file.update(updates)
-                    if "api_key" in updates:
-                        from agent_client import _load_api_key
-
-                        try:
-                            _load_api_key({**bridge.cfg, **updates})
-                        except ValueError as exc:
-                            raise ValueError("API 密钥不能为空；请填写可用密钥") from exc
-                    path = self._settings_file_path()
-                    await asyncio.to_thread(self._write_json_atomic, path, updated_file)
-                except ValueError as exc:
-                    raise HTTPException(status_code=400, detail=str(exc)) from exc
-                except Exception as exc:
-                    logging.warning("写入配置失败：%s", exc)
-                    raise HTTPException(status_code=500, detail="配置文件写入失败") from exc
-
-                restart_keys = [key for key in updates if _setting_is_restart_only(key)]
-                live_updates = {
-                    key: value for key, value in updates.items()
-                    if key not in restart_keys
-                }
-                bridge.cfg.update(live_updates)
-                if "self_id" in live_updates:
-                    bridge.self_id = str(live_updates["self_id"] or "")
-                agent = getattr(bridge, "agent", None)
-                if agent is not None and live_updates:
-                    if {"api_base_url", "api_key", "model", "user_agent"} & live_updates.keys():
-                        from agent_client import _load_api_key
-
-                        agent._api_key = _load_api_key(bridge.cfg)
-                        agent._base_url = str(
-                            bridge.cfg.get("api_base_url")
-                            or os.environ.get("OPENAI_BASE_URL")
-                            or "https://api.openai.com/v1"
-                        ).rstrip("/")
-                        agent._default_model = str(
-                            bridge.cfg.get("model")
-                            or os.environ.get("OPENAI_MODEL")
-                            or "gpt-4o-mini"
-                        )
-                        from agent_client import BROWSER_UA
-
-                        agent._user_agent = str(bridge.cfg.get("user_agent") or BROWSER_UA)
-                    if hasattr(agent, "_agents"):
-                        agent._agents.clear()
-                    if any(key.startswith("memory_") for key in live_updates) and hasattr(agent, "_memory_manager"):
-                        agent._memory_manager = None
-                if "log_level" in live_updates:
-                    logging.getLogger().setLevel(str(live_updates["log_level"]).upper())
-                self._invalidate_scopes()
-            return {
-                "ok": True,
-                "saved": list(updates),
-                "applied": list(live_updates),
-                "restart_required": restart_keys,
-                "message": (
-                    f"已保存 {len(updates)} 项设置；{len(live_updates)} 项立即生效。"
-                    + (f"另有 {len(restart_keys)} 项需要重启后生效。" if restart_keys else "")
-                ),
-            }
+                return await self._save_settings_locked(body.values)
 
         # ---- 聊天 / 命令 ----
 

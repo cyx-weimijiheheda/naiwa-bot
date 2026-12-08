@@ -205,6 +205,35 @@
   .kb-sources ul { padding-left: 18px; }
   #kbMore[hidden], .kb-card-toggle[hidden] { display: none; }
 
+  /* 用户权限与工作区沿用工作台色阶；身份、授权、文件操作分列。 */
+  .user-directory { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+  .user-row { display: grid; grid-template-columns: minmax(150px,1.2fr) minmax(160px,1fr) minmax(145px,1fr) auto; gap: 14px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+  .user-row > * { min-width: 0; }
+  .user-name { margin: 0 0 3px; font-size: 14px; overflow-wrap: anywhere; }
+  .user-sub { color: var(--fg-dim); font-size: 12px; overflow-wrap: anywhere; }
+  .user-note { width: 100%; margin-top: 6px; font-size: 12px; }
+  .user-permission { display: flex; flex-direction: column; gap: 6px; }
+  .user-permission select { width: 100%; }
+  .user-trust { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-dim); }
+  .user-trust input { margin: 0; }
+  .user-effective { color: var(--accent); font-size: 12px; }
+  .user-acts { display: grid; gap: 6px; }
+  .user-add { flex: none; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+  .user-add summary { padding: 9px 12px; cursor: pointer; }
+  .user-add-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding: 0 12px 12px; }
+  .user-add-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--fg-dim); flex: 1 1 150px; }
+  .user-defaults { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--fg-dim); font-size: 12px; }
+  .user-dialog-input { width: 100%; margin: 8px 0; }
+  @media (max-width: 1000px) { .user-row { grid-template-columns: minmax(130px,1fr) minmax(140px,1fr) minmax(120px,1fr); } .user-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; } }
+  @media (max-width: 600px) {
+    .user-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+    .user-identity { grid-column: 1 / -1; } .user-acts .btn { flex: 1; }
+    .user-defaults select { max-width: 100%; } .user-defaults span { flex-basis: 100%; }
+    #panel-users .toolbar { display: grid; grid-template-columns: minmax(0,1fr) minmax(100px,.72fr); }
+    #panel-users .toolbar .grow { min-width: 0; width: 100%; }
+    #panel-users .toolbar .meta { align-self: center; }
+  }
+
   /* ── 行（贯穿全局的左色条签名）─────────────────────── */
   .rows { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
   .row {
@@ -611,6 +640,7 @@
   <button           data-tab="tasks"      role="tab">任务</button>
   <button           data-tab="knowledge"  role="tab">知识库</button>
   <button           data-tab="contexts"   role="tab">上下文</button>
+  <button           data-tab="users"      role="tab">用户与权限</button>
   <button           data-tab="chat"       role="tab">聊天</button>
   <button           data-tab="settings"   role="tab">设置</button>
 </nav>
@@ -715,6 +745,24 @@
     </div>
   </section>
 
+  <section class="panel" id="panel-users">
+    <div class="toolbar">
+      <input id="userSearch" class="grow" aria-label="搜索用户" placeholder="搜索 QQ、昵称或备注">
+      <select id="userFilter" aria-label="筛选用户权限"><option value="all">全部用户</option><option value="unlisted">未授权</option><option value="full">完整权限</option><option value="sandbox">独立沙箱</option><option value="chat">仅聊天</option><option value="deny">仅接收传话</option><option value="inherit">继承默认</option></select>
+      <button class="btn" id="usersRefresh">刷新用户</button>
+      <span class="meta" id="usersMeta" aria-live="polite"></span>
+    </div>
+    <div class="user-defaults"><label for="usersDefault">名单默认</label><select id="usersDefault"><option value="sandbox">独立沙箱</option><option value="chat">仅聊天</option><option value="deny">仅接收传话</option></select><button class="btn" id="usersDefaultSave">应用默认</button><span>只影响选择“继承默认”的用户。</span></div>
+    <details class="user-add" id="userAdd"><summary>新增用户</summary><form class="user-add-form" id="userAddForm">
+      <label>QQ 号<input id="userAddQQ" inputmode="numeric" pattern="[0-9]{5,20}" maxlength="20" required autocomplete="off"></label>
+      <label>管理备注<input id="userAddNote" maxlength="200" placeholder="可选，仅管理页可见"></label>
+      <label>私聊权限<select id="userAddPermission"></select></label>
+      <button class="btn" id="userAddSave" type="submit">添加用户</button>
+    </form></details>
+    <div class="user-sub" id="usersNotice" aria-live="polite">未授权账号不回复。清空只删工作区文件，删除用户同时撤权；QQ 好友及聊天记录保留。</div>
+    <div class="user-directory" id="userRows"></div>
+  </section>
+
   <!-- 设置 -->
   <section class="panel" id="panel-settings">
     <div class="toolbar">
@@ -755,6 +803,7 @@ const state = {
   authFailed: false,
   logs: { offset: 0, fileId: "", follow: true, timer: null, level: "", q: "", traceOnly: false, seq: 0, inFlight: false },
   settings: { entries: [], dirty: new Set() },
+  users: { entries: [], editable: {}, seq: 0, drafts: new Map() },
 };
 
 function token() { return $("token").value.trim(); }
@@ -878,6 +927,7 @@ function switchTab(name) {
   for (const p of document.querySelectorAll(".panel")) {
     p.classList.toggle("active", p.id === "panel-" + name);
   }
+  revealActiveTab();
   stopLogPolling();
   if (name === "logs") { loadLogs(true); if (state.logs.follow) startLogPolling(); }
   else if (name === "tasks") loadTasks();
@@ -886,7 +936,14 @@ function switchTab(name) {
   else if (name === "reminders") loadReminders();
   else if (name === "contexts") loadContexts();
   else if (name === "settings") loadSettings();
+  else if (name === "users") loadUsers(true);
 }
+
+function revealActiveTab() {
+  const tab = document.querySelector('.tabs button.active');
+  if (tab && tab.parentElement.scrollWidth > tab.parentElement.clientWidth) tab.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+window.addEventListener('resize', () => requestAnimationFrame(revealActiveTab));
 
 /* ── 日志 ───────────────────────────────────────────── */
 function lineLevel(line, fallback) {
@@ -2359,6 +2416,135 @@ async function sendChat() {
     $("chatSend").disabled = false;
   }
 }
+
+/* ── 用户权限与 QQ 工作区 ───────────────────────────── */
+const USER_PERMISSIONS = [["sandbox", "独立沙箱"], ["chat", "仅聊天"], ["full", "完整权限"], ["deny", "仅接收传话"], ["inherit", "继承名单内默认"], ["unlisted", "未授权（静默）"]];
+function userPermissionOptions(select, value) {
+  for (const [key, label] of USER_PERMISSIONS) select.add(new Option(label, key));
+  select.value = value;
+}
+userPermissionOptions($("userAddPermission"), "sandbox");
+
+async function loadUsers(refresh = false) {
+  const seq = ++state.users.seq;
+  $("usersMeta").textContent = "正在加载用户…";
+  try {
+    const data = await api("/api/users" + (refresh ? "?refresh=true" : ""));
+    if (seq !== state.users.seq) return;
+    state.users.entries = data.users || [];
+    state.users.editable = data.editable || {};
+    $("usersDefault").value = data.default_permission;
+    $("usersDefault").disabled = $("usersDefaultSave").disabled = !state.users.editable.default_permission;
+    $("userAddSave").disabled = !state.users.editable.permissions;
+    $("usersNotice").textContent = (data.warning ? data.warning + " " : "") + "未授权账号不回复。清空只删工作区文件，删除用户同时撤权；QQ 好友及聊天记录保留。";
+    renderUsers();
+  } catch (error) {
+    if (seq !== state.users.seq) return;
+    $("usersMeta").textContent = "加载失败";
+    $("userRows").replaceChildren(emptyRow(error.message));
+  }
+}
+
+function renderUsers() {
+  const search = $("userSearch").value.trim().toLowerCase();
+  const filter = $("userFilter").value;
+  const entries = state.users.entries.filter(user => {
+    const hit = [user.qq, user.nickname, user.note, user.remark].join(" ").toLowerCase().includes(search);
+    return hit && (filter === "all" || (filter === "unlisted" || filter === "inherit" ? user.override === filter : user.override !== "unlisted" && user.permission === filter));
+  });
+  $("usersMeta").textContent = entries.length + " / " + state.users.entries.length + " 位用户";
+  const box = $("userRows");
+  box.replaceChildren();
+  if (!entries.length) { box.append(emptyRow(search || filter !== "all" ? "没有匹配的用户，调整搜索或筛选条件。" : "还没有用户，展开“新增用户”后填写 QQ 号和权限。")); return; }
+  for (const user of entries) box.append(userRow(user));
+}
+
+function userRow(user) {
+  const draft = state.users.drafts.get(user.qq) || user;
+  const row = document.createElement("article"); row.className = "user-row"; row.dataset.qq = user.qq;
+  const identity = document.createElement("div"); identity.className = "user-identity";
+  const name = document.createElement("h3"); name.className = "user-name"; name.textContent = user.nickname || user.note || "未读取昵称";
+  const sub = document.createElement("div"); sub.className = "user-sub"; sub.textContent = user.qq + " · " + (user.friend ? "机器人好友" : "非好友") + (user.remark ? " · 好友备注：" + user.remark : "");
+  const note = document.createElement("input"); note.className = "user-note"; note.maxLength = 200; note.placeholder = "管理备注"; note.value = draft.note || ""; note.setAttribute("aria-label", user.qq + " 管理备注");
+  identity.append(name, sub, note);
+  const permissions = document.createElement("div"); permissions.className = "user-permission";
+  const select = document.createElement("select"); select.setAttribute("aria-label", user.qq + " 私聊权限"); userPermissionOptions(select, draft.permissionDraft || user.override);
+  select.disabled = !state.users.editable.permissions || user.busy;
+  const effective = document.createElement("span"); effective.className = "user-effective"; effective.textContent = "当前：" + user.permission_label;
+  const trust = document.createElement("label"); trust.className = "user-trust";
+  const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.checked = draft.group_trusted; checkbox.disabled = !state.users.editable.group_trusted || user.busy;
+  trust.append(checkbox, document.createTextNode("群聊信任")); trust.title = "可在群内指定交流对象、语气和动作；群聊工具授权单独配置";
+  permissions.append(select, effective, trust);
+  const workspace = document.createElement("div"); workspace.className = "user-sub";
+  const usage = document.createElement("div"); usage.textContent = user.workspace.exists ? user.workspace.files + " 项 · " + cacheBytes(user.workspace.bytes) : "尚未创建工作区";
+  const path = document.createElement("div"); path.textContent = "文件夹：" + user.qq;
+  const activity = document.createElement("div"); activity.textContent = user.busy ? "处理中或有排队任务" : user.workspace.reason || "空闲";
+  const relay = document.createElement("div"); relay.textContent = user.can_relay ? "可向好友传话" : "不可向外传话";
+  workspace.append(usage, path, activity, relay);
+  const actions = document.createElement("div"); actions.className = "user-acts";
+  const save = document.createElement("button"); save.className = "btn"; save.textContent = "保存权限"; save.disabled = user.busy || !state.users.drafts.has(user.qq);
+  function changed() {
+    state.users.drafts.set(user.qq, { note: note.value, permissionDraft: select.value, group_trusted: checkbox.checked });
+    save.disabled = user.busy;
+  }
+  note.addEventListener("input", changed); select.addEventListener("change", changed); checkbox.addEventListener("change", changed);
+  save.addEventListener("click", async () => {
+    save.disabled = true;
+    try {
+      const result = await api("/api/users", {method: "POST", body: {qq: user.qq, note: note.value, permission: select.value, group_trusted: checkbox.checked}});
+      state.users.drafts.delete(user.qq); toast(result.message, "good"); await loadUsers();
+    } catch (error) { toast(error.message, "bad"); save.disabled = false; }
+  });
+  const clear = document.createElement("button"); clear.className = "btn danger"; clear.textContent = "清空工作区";
+  clear.disabled = user.busy || !user.workspace.available || !user.workspace.exists || !user.workspace.files;
+  clear.addEventListener("click", () => confirmUserAction(user, false, clear));
+  const remove = document.createElement("button"); remove.className = "btn danger"; remove.textContent = "删除用户";
+  remove.disabled = user.busy || !user.workspace.available || !state.users.editable.permissions || !state.users.editable.group_trusted;
+  remove.addEventListener("click", () => confirmUserAction(user, true, remove));
+  actions.append(save, clear, remove); row.append(identity, permissions, workspace, actions);
+  return row;
+}
+
+function confirmUserAction(user, remove, trigger) {
+  const description = document.createElement("p");
+  description.textContent = (remove ? "删除用户及其工作区，并撤销权限：" : "永久清空工作区中的全部文件：") + (user.nickname || user.note || user.qq) + "。此操作不可恢复。";
+  const label = document.createElement("label"); label.textContent = "输入 QQ 号 " + user.qq + " 确认";
+  const input = document.createElement("input"); input.className = "user-dialog-input"; input.inputMode = "numeric"; input.autocomplete = "off"; input.setAttribute("aria-label", "确认 QQ 号"); label.append(input);
+  const actions = document.createElement("div"); actions.className = "toolbar";
+  const cancel = document.createElement("button"); cancel.className = "btn"; cancel.textContent = "取消"; cancel.addEventListener("click", () => { closeDetailModal(); trigger.focus(); });
+  const submit = document.createElement("button"); submit.className = "btn danger"; submit.textContent = remove ? "删除用户和工作区" : "清空该工作区"; submit.disabled = true;
+  input.addEventListener("input", () => submit.disabled = input.value.trim() !== user.qq);
+  submit.addEventListener("click", async () => {
+    submit.disabled = true;
+    try {
+      const result = await api(remove ? "/api/users/delete" : "/api/users/workspace/clear", {method:"POST", body:{qq:user.qq, confirm_qq:input.value.trim()}});
+      closeDetailModal(); state.users.drafts.delete(user.qq); toast(result.message, "good"); await loadUsers();
+    } catch (error) { toast(error.message, "bad"); submit.disabled = input.value.trim() !== user.qq; }
+  });
+  actions.append(cancel, submit);
+  openDetailModal(remove ? "删除用户和工作区" : "清空指定工作区", [description, label, actions]);
+  input.focus();
+}
+
+$("userSearch").addEventListener("input", renderUsers);
+$("userFilter").addEventListener("change", renderUsers);
+$("usersRefresh").addEventListener("click", () => loadUsers(true));
+$("userAddForm").addEventListener("submit", async event => {
+  event.preventDefault(); $("userAddSave").disabled = true;
+  try {
+    const result = await api("/api/users", {method:"POST", body:{qq:$("userAddQQ").value.trim(), note:$("userAddNote").value.trim(), permission:$("userAddPermission").value}});
+    $("userAddForm").reset(); $("userAddPermission").value = "sandbox"; toast(result.message, "good"); await loadUsers();
+  } catch (error) { toast(error.message, "bad"); }
+  finally { $("userAddSave").disabled = !state.users.editable.permissions; }
+});
+$("usersDefaultSave").addEventListener("click", async () => {
+  $("usersDefaultSave").disabled = true;
+  try {
+    const result = await api("/api/settings", {method:"POST", body:{values:{private_default_permission:$("usersDefault").value}}});
+    toast(result.message, "good"); await loadUsers();
+  } catch (error) { toast(error.message, "bad"); }
+  finally { $("usersDefaultSave").disabled = !state.users.editable.default_permission; }
+});
 
 /* ── 事件绑定 ───────────────────────────────────────── */
 $("saveToken").addEventListener("click", async () => {

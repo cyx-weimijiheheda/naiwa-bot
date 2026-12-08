@@ -10,6 +10,7 @@ from typing import Any
 
 from private_messenger import SCHEMA as PRIVATE_MESSAGE_SCHEMA
 from trace_store import SCHEMA as TRACE_SCHEMA
+from user_management import SCHEMA as USER_SCHEMA
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS reminders (
@@ -158,7 +159,7 @@ class StateDB:
         self._conn.row_factory = sqlite3.Row
         with self._lock:
             self._conn.execute("PRAGMA journal_mode=WAL")
-            self._conn.executescript(_SCHEMA + TRACE_SCHEMA + PRIVATE_MESSAGE_SCHEMA)
+            self._conn.executescript(_SCHEMA + TRACE_SCHEMA + PRIVATE_MESSAGE_SCHEMA + USER_SCHEMA)
             self._conn.commit()
 
     def _query(self, sql: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
