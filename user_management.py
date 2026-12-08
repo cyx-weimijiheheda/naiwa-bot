@@ -12,6 +12,7 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+from peer_directory import PeerDirectory
 from private_access import PRIVATE_LISTS, private_known_user, private_permission, workspace_base
 from private_messenger import can_send
 
@@ -174,6 +175,7 @@ class UserManager:
         cfg = self.bridge.cfg
         managed = {row["qq"]: row for row in self.db._query("SELECT * FROM managed_users")}
         contacts = {str(friend["qq"]): friend for friend in self.contacts()}
+        display_names, _ = PeerDirectory(self.bridge).maps()
         ids = set(managed) | set(contacts)
         for key in ("full_access_qq", "group_full_access_qq", *PRIVATE_LISTS.values()):
             ids.update(str(qq) for qq in cfg.get(key, []))
@@ -199,7 +201,7 @@ class UserManager:
             result.append(
                 {
                     "qq": qq,
-                    "nickname": contacts.get(qq, {}).get("nickname", ""),
+                    "nickname": display_names.get(qq, ""),
                     "remark": contacts.get(qq, {}).get("remark", ""),
                     "note": managed.get(qq, {}).get("note", ""),
                     "friend": qq in contacts,

@@ -160,6 +160,7 @@ def extract_private_message(event: dict[str, Any]) -> dict[str, Any] | None:
         "scene": "private",
         "message_id": str(event.get("message_id", "")),
         "user_id": str(event.get("user_id", "")),
+        "nickname": str((event.get("sender") or {}).get("nickname") or ""),
         **parsed,
     }
 

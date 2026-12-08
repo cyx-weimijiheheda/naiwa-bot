@@ -60,6 +60,9 @@ class GroupHistoryRecovery:
     async def _discover(self) -> None:
         try:
             groups = await self.bridge._call_action("get_group_list", {}, timeout=8)
+            from peer_directory import remember_groups
+
+            remember_groups(self.bridge.state_db, str(self.bridge.self_id), groups)
             for row in groups:
                 self.ensure_group(str(row.get("group_id") or ""))
         except Exception as exc:

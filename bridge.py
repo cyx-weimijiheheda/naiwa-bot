@@ -34,6 +34,7 @@ from message_utils import (
     is_duplicate,
     strip_internal_metadata,
 )
+from peer_directory import remember_name
 from private_access import private_known_user, private_limited, private_permission
 from private_messenger import PrivateMessenger
 from proactive import proactive_tick, run_proactive, run_proactive_impl
@@ -504,6 +505,7 @@ class Bridge:
             _trace("limit", "重复消息已忽略：%s", info.get("message_id"))
             return
         await qq_interactions.read_references(self, info)
+        remember_name(getattr(self, "state_db", None), str(getattr(self, "self_id", "")), "private", info["user_id"], info.get("nickname", ""))
         qq_interactions.remember_message(self, info)
         user_id = info["user_id"]
         _trace(
@@ -532,6 +534,9 @@ class Bridge:
             buf.poke_only = info.get("interaction") == "poke"
         elif info.get("interaction") != "poke":
             buf.poke_only = False
+        buf.sender_id = user_id
+        if info.get("nickname"):
+            buf.sender_name = info["nickname"]
         buf.message_ids.append(str(info.get("message_id") or ""))
         buf.reference_contexts.extend(info.get("reference_contexts", []))
         if info["text"]:

@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 
 from calendar_todos import normalize_todo_text
 from config import DEFAULTS, _env_raw
+from peer_directory import PeerDirectory
 from private_access import PRIVATE_LISTS, validate_private_lists
 from scheduler import add_reminder_from_text
 from targets import group_key, parse_group_member_key
@@ -285,6 +286,7 @@ class WebPanel:
         self._cache_cleanup_lock = asyncio.Lock()
         self._users_lock = asyncio.Lock()
         self.users = UserManager(bridge)
+        self.names = PeerDirectory(bridge)
         self._register_routes()
 
     def _settings_file_path(self) -> Path:
@@ -489,11 +491,16 @@ class WebPanel:
         - 兜底恒含 `web-main`
         """
         found: dict[str, dict[str, str]] = {}
+        private_names, group_names = self.names.maps()
 
         def add(key: Any) -> None:
             text = str(key or "")
             if text and text not in found:
                 found[text] = {"key": text, "kind": _kind_of(text), "label": _label_of(text)}
+                if text in private_names:
+                    found[text].update(nickname=private_names[text], label=f"{private_names[text]}（{text}）")
+                elif text.startswith("g:") and text[2:] in group_names:
+                    found[text].update(nickname=group_names[text[2:]], label=f"{group_names[text[2:]]}（群 {text[2:]}）")
 
         for owner in self.bridge.cfg.get("full_access_qq") or []:
             add(owner)
@@ -506,7 +513,7 @@ class WebPanel:
         if store is not None:
             try:
                 for key in store.list_keys():
-                    if str(key).startswith("web-"):
+                    if str(key).startswith("web-") or (str(key).isascii() and str(key).isdecimal()):
                         add(key)
             except Exception:
                 pass
@@ -594,6 +601,7 @@ class WebPanel:
         `g:<群号>:<QQ号>` 仍列出，便于检查和永久清理迁移前的历史。
         """
         private: list[dict[str, Any]] = []
+        _, group_names = self.names.maps()
         web: list[dict[str, Any]] = []
         for item in self._scope_list():
             key = item["key"]
@@ -605,7 +613,7 @@ class WebPanel:
             elif item["kind"] in ("qq", "other"):
                 entry = self._context_meta(key)
                 if entry["has_context"]:
-                    entry.update({"label": item["label"], "kind": item["kind"]})
+                    entry.update({"label": item.get("nickname") or item["label"], "nickname": item.get("nickname", ""), "user_id": key, "kind": item["kind"]})
                     private.append(entry)
 
         groups: dict[str, list[dict[str, Any]]] = {}
@@ -667,11 +675,16 @@ class WebPanel:
 
         group_list: list[dict[str, Any]] = []
         for group_id, members in groups.items():
+            name = group_names.get(group_id, "")
+            for item in members:
+                item["group_name"] = name
+                item["label"] = (name + " · " if name else "") + "共享上下文"
             members.sort(key=lambda item: (-item.get("last_seen_ts", 0), item["key"]))
             group_list.append(
                 {
                     "group_id": group_id,
-                    "label": f"群 {group_id}",
+                    "label": name or f"群 {group_id}",
+                    "group_name": name,
                     "members": members,
                     "contexts": sum(1 for item in members if item["has_context"]),
                 }
@@ -1114,12 +1127,14 @@ class WebPanel:
 
         @app.get("/api/scopes", dependencies=[Depends(self._require_auth)])
         async def api_scopes() -> dict[str, Any]:
+            await self.names.refresh()
             return {"scopes": self._scope_list(), "default": self._default_scope()}
 
         # ---- 上下文 ----
 
         @app.get("/api/contexts", dependencies=[Depends(self._require_auth)])
-        async def api_contexts() -> dict[str, Any]:
+        async def api_contexts(refresh: bool = False) -> dict[str, Any]:
+            await self.names.refresh(force=refresh)
             return self._context_entries()
 
         @app.get("/api/contexts/messages", dependencies=[Depends(self._require_auth)])

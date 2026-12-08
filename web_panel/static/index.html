@@ -28,6 +28,9 @@
     --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
     --sans: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
     --r: 6px;
+    --gap: 8px;
+    --pad: 12px;
+    --control-height: 34px;
 
     /* 日志着色：按消息类型（轨迹标签）给正文定色，同类型同颜色 */
     --tok-ts:      #5f5a72;
@@ -122,9 +125,12 @@
     background: var(--bg); color: var(--fg);
     border: 1px solid var(--line); border-radius: var(--r);
     padding: 6px 9px; font-family: var(--sans); font-size: 13px;
+    min-height: var(--control-height); line-height: 1.5;
   }
+  input[type=checkbox] { min-height: 0; accent-color: var(--accent); }
   input::placeholder, textarea::placeholder { color: #5d5870; }
   input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   textarea { resize: vertical; }
 
   .btn {
@@ -132,6 +138,7 @@
     border: 1px solid var(--line); border-radius: var(--r);
     padding: 6px 12px; font-family: var(--sans); font-size: 13px;
     cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s;
+    min-height: var(--control-height); line-height: 1.5;
   }
   .btn:hover { background: #292735; border-color: #3a3748; }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -146,7 +153,7 @@
     border-bottom: 1px solid var(--line-soft);
     font-size: 12px; color: var(--fg-dim); flex-wrap: wrap;
   }
-  .scopebar select { font-family: var(--mono); font-size: 12px; padding: 4px 8px; }
+  .scopebar select { font-family: var(--sans); font-size: 13px; padding: 4px 8px; }
   .scopebar .hint { color: var(--muted); }
 
   /* ── 标签页 ───────────────────────────────────────── */
@@ -161,22 +168,26 @@
 
   /* ── 面板 ─────────────────────────────────────────── */
   main { flex: 1; min-height: 0; display: flex; min-width: 0; }
-  .panel { display: none; flex: 1; min-height: 0; min-width: 0; flex-direction: column; padding: 14px 16px; gap: 12px; }
+  .panel { display: none; flex: 1; min-height: 0; min-width: 0; flex-direction: column; padding: 12px 16px; gap: 10px; }
   .panel.active { display: flex; }
 
   .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .toolbar .grow { flex: 1; min-width: 140px; }
-  .toolbar .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: auto; }
+  .toolbar .meta { font-family: var(--sans); font-size: 12px; color: var(--fg-dim); margin-left: auto; }
+  .panel > .toolbar, .panel > .addbar { padding: 10px var(--pad); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); flex-shrink: 0; }
+  .panel > .addbar { align-items: center; }
+  .panel > .addbar input { min-width: 0; }
 
   .addbar { display: flex; gap: 8px; }
   .addbar input { flex: 1; }
-  .kb-tools { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: auto; gap: 10px; border: 1px solid var(--line); border-radius: var(--r); padding: 10px; background: var(--panel); }
+  .kb-tools { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: auto; gap: 10px; padding: 0; }
+  .kb-tools > .addbar { padding: 10px var(--pad); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); flex-shrink: 0; }
   .kb-tools .addbar { flex-wrap: wrap; }
   .kb-tools input { min-width: 140px; }
   .kb-tags { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: 6px; max-height: 130px; overflow: auto; }
-  .kb-results { flex: none; min-height: 100px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 2px; }
-  .kb-card { flex: none; min-width: 0; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r); background: var(--panel-2); padding: 14px; overflow-wrap: anywhere; }
-  .kb-card h2 { margin: 0 0 8px; font-size: 16px; }
+  .kb-results { flex: none; min-height: 100px; display: flex; flex-direction: column; gap: var(--gap); padding-bottom: 2px; }
+  .kb-card { flex: none; min-width: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); padding: var(--pad); overflow-wrap: anywhere; }
+  .kb-card > h2 { margin: 0 0 8px; font-size: 14px; }
   .kb-card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
   .kb-card-tag { border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; color: var(--fg-dim); font-size: 11px; }
   .kb-evidence { margin: 8px 0 12px; color: var(--fg-dim); font-size: 12px; }
@@ -235,43 +246,43 @@
   }
 
   /* ── 行（贯穿全局的左色条签名）─────────────────────── */
-  .rows { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+  .rows { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--gap); }
   .row {
     display: flex; align-items: center; gap: 12px;
-    padding: 8px 12px 8px 0;
-    border-bottom: 1px solid var(--line-soft);
-    border-left: 3px solid var(--lv-debug);
+    padding: var(--pad);
+    border: 1px solid var(--line); border-left: 3px solid var(--lv-debug);
+    border-radius: var(--r); background: var(--panel); flex: none;
   }
-  .row:last-child { border-bottom: none; }
   .row .id {
     font-family: var(--mono); font-size: 12px; color: var(--muted);
-    min-width: 46px; text-align: right; flex: none;
+    min-width: 32px; text-align: left; flex: none;
   }
   .row .body { flex: 1; min-width: 0; }
   .row .body p { margin: 0; overflow-wrap: anywhere; }
-  .row .sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .row .sub { font-family: var(--sans); font-size: 12px; color: var(--fg-dim); margin-top: 3px; overflow-wrap: anywhere; }
   .row .acts { display: flex; gap: 6px; flex: none; }
 
   .row.s-active    { border-left-color: var(--lv-info); }
-  .row.s-cancelled { border-left-color: var(--lv-debug); opacity: .55; }
-  .row.s-done      { border-left-color: var(--ok); opacity: .55; }
+  .row.s-cancelled { border-left-color: var(--lv-debug); }
+  .row.s-done      { border-left-color: var(--ok); }
   .row.s-queued    { border-left-color: var(--lv-warning); }
   .row.s-running   { border-left-color: var(--accent); }
   .row.s-failed    { border-left-color: var(--lv-error); }
-  .row.is-done     { border-left-color: var(--ok); opacity: .55; }
+  .row.is-done     { border-left-color: var(--ok); }
+  .row.s-cancelled .body, .row.s-done .body, .row.is-done .body { color: var(--fg-dim); }
 
-  .empty { padding: 32px 16px; text-align: center; color: var(--muted); font-size: 13px; }
+  .empty { padding: 28px var(--pad); text-align: center; color: var(--fg-dim); font-size: 13px; border: 1px dashed var(--line); border-radius: var(--r); background: var(--panel); }
 
   /* ── 上下文 ───────────────────────────────────────── */
   .ctx-group {
     display: flex; align-items: center; gap: 10px;
     padding: 8px 12px; background: var(--panel-2);
-    border-bottom: 1px solid var(--line);
-    border-left: 3px solid var(--accent);
+    border: 1px solid var(--line); border-radius: var(--r);
     position: sticky; top: 0; z-index: 1;
   }
   .ctx-group b { font-size: 13px; }
-  .ctx-group .sub { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .ctx-group .sub { font-size: 12px; color: var(--fg-dim); overflow-wrap: anywhere; }
+  .ctx-group b { overflow-wrap: anywhere; min-width: 0; }
   .ctx-group .btn { margin-left: auto; }
   .ctxview {
     flex: 0 0 auto; max-height: 45%; min-height: 160px;
@@ -280,17 +291,17 @@
     background: var(--panel); padding: 10px 12px;
   }
   .ctxview[hidden] { display: none; }
-  .ctxview .chatlog { padding: 0; }
+  .ctxview .chatlog { padding: 0; border: 0; background: transparent; }
 
   /* ── 设置 ─────────────────────────────────────────── */
   .settings-groups { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
   .settings-group { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
-  .settings-group > summary { cursor: pointer; padding: 10px 12px; background: var(--panel-2); font-weight: 600; }
+  .settings-group > summary, .user-add > summary { cursor: pointer; padding: 10px var(--pad); min-height: var(--control-height); background: var(--panel); font-weight: 600; border-radius: var(--r); }
   .settings-group[open] > summary { border-bottom: 1px solid var(--line); }
   .setting-row { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.1fr); gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); align-items: start; }
   .setting-row:last-child { border-bottom: 0; }
   .setting-key { font: 12px var(--mono); color: var(--fg); overflow-wrap: anywhere; }
-  .setting-description { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .setting-description { color: var(--fg-dim); font-size: 12px; margin-top: 3px; }
   .setting-control { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .setting-control input:not([type=checkbox]), .setting-control textarea { width: 100%; }
   .setting-control textarea { min-height: 54px; font: 12px var(--mono); }
@@ -298,7 +309,7 @@
   .setting-meta .restart { color: var(--lv-warning); }
   .setting-meta .env { color: var(--lv-info); }
   .setting-check { display: flex; align-items: center; gap: 8px; min-height: 32px; }
-  .settings-note { color: var(--fg-dim); font-size: 12px; padding: 8px 10px; border-left: 3px solid var(--lv-warning); background: var(--panel); }
+  .settings-note { color: var(--fg-dim); font-size: 12px; padding: 10px var(--pad); border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
   @media (max-width: 720px) { .setting-row { grid-template-columns: 1fr; gap: 7px; } }
 
   .cache-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px 0; }
@@ -307,8 +318,8 @@
   .cache-note, .cache-stats { margin: 8px 12px; color: var(--fg-dim); font-size: 12px; overflow-wrap: anywhere; }
   .cache-stats { color: var(--muted); }
   .cache-row .setting-control { align-items: flex-start; }
-  .trace-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--r); background: #14131a; }
-  .trace-turn { padding: 5px 6px; margin: 8px 0; border-radius: 4px; background: var(--panel); min-width: 0; }
+  .trace-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0; border-radius: var(--r); }
+  .trace-turn { padding: 6px; margin: 0 0 var(--gap); border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); min-width: 0; }
   .trace-meta { color: var(--fg-dim); font-size: 11px; font-weight: 400; }
   .trace-outcome > summary { font-size: 12px; }
   .trace-status-running { color: #7fb3d5; }
@@ -485,7 +496,7 @@
   .logline .body-inline { color: var(--tok-str); }
 
   /* ── 聊天 ─────────────────────────────────────────── */
-  .chatlog { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; }
+  .chatlog { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap); padding: var(--pad); border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
   .bubble { max-width: 78%; padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .bubble.me   { align-self: flex-end; background: #2b4a5e; color: #dceaf4; border-bottom-right-radius: 3px; }
   .bubble.bot  { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--line); border-bottom-left-radius: 3px; }
@@ -509,7 +520,7 @@
     display: flex; align-items: center; gap: 10px;
     padding: 12px 14px; border-bottom: 1px solid var(--line);
   }
-  .modal-head b { flex: 1; font-family: var(--mono); font-size: 13px; }
+  .modal-head b { flex: 1; font-family: var(--sans); font-size: 14px; }
   .modal-body { padding: 12px 14px; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
   .detail-line { display: flex; gap: 10px; font-size: 12.5px; }
   .detail-line b {
@@ -537,6 +548,7 @@
   #toast.good { border-left-color: var(--ok); }
 
   @media (max-width: 720px) {
+    :root { --control-height: 40px; --pad: 10px; }
     .topbar { gap: 12px; }
     .statusrail { order: 3; width: 100%; }
     .brand h1 span { display: none; }
@@ -576,9 +588,9 @@
     #panel-logs .toolbar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     #panel-logs .toolbar .btn { padding: 7px 3px; font-size: 12px; }
     #logMeta { grid-column: 1 / -1; }
-    .row { flex-wrap: wrap; gap: 6px 8px; padding: 10px 8px 10px 0; }
+    .row { flex-wrap: wrap; gap: 6px 8px; padding: var(--pad); }
     .row .body { flex-basis: calc(100% - 50px); }
-    .row .acts { flex-basis: 100%; padding-left: 42px; flex-wrap: wrap; }
+    .row .acts { flex-basis: 100%; flex-wrap: wrap; }
     .row .acts .btn { flex: 1; min-width: 60px; }
     .row .sub { overflow-wrap: anywhere; }
     .addbar { flex-wrap: wrap; }
@@ -723,7 +735,9 @@
   <!-- 上下文 -->
   <section class="panel" id="panel-contexts">
     <div class="toolbar">
-      <button class="btn" id="ctxRefresh">刷新</button>
+      <input id="ctxSearch" class="grow" placeholder="搜索群名、用户名或号码" aria-label="搜索上下文">
+      <select id="ctxKind" aria-label="上下文类型"><option value="all">全部类型</option><option value="private">私聊</option><option value="group">群聊</option><option value="web">网页</option></select>
+      <button class="btn" id="ctxRefresh">刷新名称与会话</button>
       <span class="meta" id="ctxMeta"></span>
     </div>
     <div class="rows" id="ctxRows"></div>
@@ -738,6 +752,7 @@
 
   <!-- 聊天 -->
   <section class="panel" id="panel-chat">
+    <div class="toolbar"><b id="chatScopeName">当前会话</b><span class="meta">对话按所选账号分别显示</span></div>
     <div class="chatlog" id="chatLog"></div>
     <div class="addbar">
       <textarea id="chatInput" rows="2" placeholder="和机器人说点什么，或直接输入 /提醒 喝水 明天9点"></textarea>
@@ -804,6 +819,9 @@ const state = {
   logs: { offset: 0, fileId: "", follow: true, timer: null, level: "", q: "", traceOnly: false, seq: 0, inFlight: false },
   settings: { entries: [], dirty: new Set() },
   users: { entries: [], editable: {}, seq: 0, drafts: new Map() },
+  contexts: { data: null, seq: 0, detailSeq: 0 },
+  listRequests: {},
+  chat: { histories: new Map(), drafts: new Map(), pending: new Set() },
 };
 
 function token() { return $("token").value.trim(); }
@@ -903,12 +921,16 @@ async function loadScopes() {
   }
   state.scope = previous && d.scopes.some((s) => s.key === previous) ? previous : d.default;
   sel.value = state.scope;
+  if (state.tab === "chat") renderChat();
 }
 
 function currentScope() { return $("scope").value || state.scope; }
 
 function onScopeChange() {
+  if (state.scope) state.chat.drafts.set(state.scope, $("chatInput").value);
   state.scope = currentScope();
+  $("chatInput").value = state.chat.drafts.get(state.scope) || "";
+  renderChat();
   const isWeb = state.scope.startsWith("web-");
   $("scopeHint").textContent = isWeb
     ? "Web 会话与 QQ 相互独立：这里的数据只在 Web 侧可见。"
@@ -935,6 +957,7 @@ function switchTab(name) {
   else if (name === "todos") loadTodos();
   else if (name === "reminders") loadReminders();
   else if (name === "contexts") loadContexts();
+  else if (name === "chat") renderChat();
   else if (name === "settings") loadSettings();
   else if (name === "users") loadUsers(true);
 }
@@ -1451,7 +1474,7 @@ function emptyRow(text) {
   return div;
 }
 
-function makeRow({ id, title, sub, cls, actions }) {
+function makeRow({ id, title, sub, cls, actions, scope }) {
   const row = document.createElement("div");
   row.className = "row" + (cls ? " " + cls : "");
 
@@ -1479,6 +1502,8 @@ function makeRow({ id, title, sub, cls, actions }) {
     btn.textContent = a.label;
     btn.dataset.act = a.act;
     btn.dataset.id = id;
+    btn.dataset.scope = scope || "";
+    btn.disabled = !!a.disabled;
     acts.append(btn);
   }
 
@@ -1486,18 +1511,32 @@ function makeRow({ id, title, sub, cls, actions }) {
   return row;
 }
 
+async function readScopedList(path, box) {
+  const scope = currentScope();
+  const seq = (state.listRequests[box.id] || 0) + 1;
+  state.listRequests[box.id] = seq;
+  box.replaceChildren(emptyRow("正在加载…"));
+  try {
+    const data = await api(path + "?scope=" + encodeURIComponent(scope));
+    if (currentScope() !== scope || state.listRequests[box.id] !== seq) return null;
+    return {data, scope};
+  } catch (error) {
+    if (currentScope() === scope && state.listRequests[box.id] === seq) box.replaceChildren(emptyRow(error.message));
+    return null;
+  }
+}
+
 /* ── 提醒 ───────────────────────────────────────────── */
 async function loadReminders() {
   const box = $("reminderRows");
-  let d;
-  try { d = await api("/api/reminders?scope=" + encodeURIComponent(currentScope())); }
-  catch (err) { box.replaceChildren(emptyRow(err.message)); return; }
+  const result = await readScopedList("/api/reminders", box); if (!result) return;
+  const {data:d, scope} = result;
   if (!d.reminders.length) { box.replaceChildren(emptyRow("这个作用域下还没有提醒。")); return; }
   box.replaceChildren();
   for (const r of d.reminders) {
     const active = r.status === "active";
     box.append(makeRow({
-      id: r.id,
+      id: r.id, scope,
       title: r.text,
       sub: r.remind_at + (r.repeat && r.repeat !== "none" ? " · " + r.repeat : "") + " · " + r.status,
       cls: "s-" + (r.status || "active"),
@@ -1530,15 +1569,14 @@ async function addReminder() {
 /* ── 待办 ───────────────────────────────────────────── */
 async function loadTodos() {
   const box = $("todoRows");
-  let d;
-  try { d = await api("/api/todos?scope=" + encodeURIComponent(currentScope())); }
-  catch (err) { box.replaceChildren(emptyRow(err.message)); return; }
+  const result = await readScopedList("/api/todos", box); if (!result) return;
+  const {data:d, scope} = result;
   if (!d.todos.length) { box.replaceChildren(emptyRow("这个作用域下还没有待办。")); return; }
   box.replaceChildren();
   for (const t of d.todos) {
     const done = !!t.done;
     box.append(makeRow({
-      id: t.id,
+      id: t.id, scope,
       title: t.text,
       sub: (t.due_at ? t.due_at + " · " : "") + (done ? "已完成" : "进行中"),
       cls: done ? "is-done" : "s-active",
@@ -1569,9 +1607,8 @@ async function addTodo() {
 /* ── 任务 ───────────────────────────────────────────── */
 async function loadTasks() {
   const box = $("taskRows");
-  let d;
-  try { d = await api("/api/tasks?scope=" + encodeURIComponent(currentScope())); }
-  catch (err) { box.replaceChildren(emptyRow(err.message)); return; }
+  const result = await readScopedList("/api/tasks", box); if (!result) return;
+  const {data:d, scope} = result;
   if (!d.tasks.length) { box.replaceChildren(emptyRow("这个作用域下还没有任务。")); return; }
   box.replaceChildren();
   for (const t of d.tasks) {
@@ -1580,7 +1617,7 @@ async function loadTasks() {
     const sub = [t.status, t.kind, estTok(t.prompt) + " tok"].join(" · ")
       + (t.error ? " · " + t.error : "");
     box.append(makeRow({
-      id: t.id,
+      id: t.id, scope,
       title: t.prompt || "（无描述）",
       sub,
       cls: "s-" + t.status,
@@ -1806,8 +1843,8 @@ async function searchKnowledge(append = false) {
 }
 
 /* ── 行操作（事件委托）───────────────────────────────── */
-async function handleRowAction(act, id) {
-  const scope = currentScope();
+async function handleRowAction(act, id, scope = currentScope()) {
+  if (scope !== currentScope()) return;
   /* 查看类：走只读接口，不落库改动 */
   if (act === "task-view") { await showTaskDetail(id, scope); return; }
   if (act === "reminder-view") { await showRecordDetail("reminder", id, scope); return; }
@@ -1940,7 +1977,7 @@ document.addEventListener("keydown", (e) => {
 for (const box of [$("reminderRows"), $("todoRows"), $("taskRows")]) {
   box.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-act]");
-    if (btn && !btn.disabled) handleRowAction(btn.dataset.act, btn.dataset.id);
+    if (btn && !btn.disabled) handleRowAction(btn.dataset.act, btn.dataset.id, btn.dataset.scope);
   });
 }
 
@@ -1953,6 +1990,7 @@ function fmtTs(ts) {
 
 function ctxSub(item) {
   const bits = [];
+  if (item.kind === "qq") bits.push("QQ " + (item.user_id || item.key));
   if (item.has_context) {
     if (item.thread_id) bits.push("线程 " + String(item.thread_id).slice(0, 12));
     else if (item.shared) bits.push("整群共享");
@@ -1970,11 +2008,12 @@ function ctxSub(item) {
 function ctxRow(item) {
   const row = document.createElement("div");
   row.className = "row" + (item.has_context ? "" : " s-cancelled");
+  row.dataset.key = item.key;
 
   const body = document.createElement("div");
   body.className = "body";
   const p = document.createElement("p");
-  p.textContent = item.label;
+  p.textContent = item.shared ? "共享上下文" : item.label;
   body.append(p);
   const sub = document.createElement("div");
   sub.className = "sub";
@@ -2032,38 +2071,57 @@ function ctxSection(title, sub) {
 
 function ctxGroupHeader(group) {
   const div = ctxSection(
-    "群 " + group.group_id,
-    "全群共享上下文 · " + group.contexts + " 个会话"
+    group.label || "群 " + group.group_id,
+    "群号 " + group.group_id + " · 全群共享 · " + group.contexts + " 个会话"
   );
   const btn = document.createElement("button");
   btn.className = "btn danger";
   btn.textContent = "清空本群";
   btn.dataset.act = "ctx-clear-group";
   btn.dataset.group = group.group_id;
+  btn.dataset.label = group.label || "群 " + group.group_id;
   div.append(btn);
   return div;
 }
 
-async function loadContexts() {
+async function loadContexts(refresh = false) {
   const box = $("ctxRows");
+  const seq = ++state.contexts.seq;
   let d;
-  try { d = await api("/api/contexts"); }
-  catch (err) { box.replaceChildren(emptyRow(err.message)); return; }
-  box.replaceChildren();
-  $("ctxMeta").textContent = "共 " + d.total + " 个上下文";
-  if (!d.total) { box.replaceChildren(emptyRow("还没有任何上下文。")); return; }
+  try { d = await api("/api/contexts" + (refresh === true ? "?refresh=true" : "")); }
+  catch (err) { if (seq === state.contexts.seq) box.replaceChildren(emptyRow(err.message)); return; }
+  if (seq !== state.contexts.seq) return;
+  state.contexts.data = d;
+  renderContexts();
+}
 
-  if (d.private.length) {
+function renderContexts() {
+  const d = state.contexts.data;
+  if (!d) return;
+  const box = $("ctxRows");
+  const query = $("ctxSearch").value.trim().toLowerCase();
+  const kind = $("ctxKind").value;
+  const match = item => [item.label,item.key,item.nickname,item.group_name,item.group_id].join(" ").toLowerCase().includes(query);
+  const privateRows = kind === "all" || kind === "private" ? d.private.filter(match) : [];
+  const webRows = kind === "all" || kind === "web" ? d.web.filter(match) : [];
+  const groups = kind === "all" || kind === "group" ? d.groups.map(group => ({...group,members:group.members.filter(item=>match(group)||match(item))})).filter(group=>group.members.length) : [];
+  const count = privateRows.length + webRows.length + groups.reduce((sum,group)=>sum+group.members.length,0);
+  box.replaceChildren();
+  $("ctxMeta").textContent = count + " / " + d.total + " 个上下文";
+  if (!d.total) { box.replaceChildren(emptyRow("还没有任何上下文。")); return; }
+  if (!count) { box.replaceChildren(emptyRow("没有匹配的上下文，调整名称、号码或类型筛选。")); return; }
+
+  if (privateRows.length) {
     box.append(ctxSection("私聊"));
-    for (const item of d.private) box.append(ctxRow(item));
+    for (const item of privateRows) box.append(ctxRow(item));
   }
-  for (const group of d.groups) {
+  for (const group of groups) {
     box.append(ctxGroupHeader(group));
     for (const item of group.members) box.append(ctxRow(item));
   }
-  if (d.web.length) {
+  if (webRows.length) {
     box.append(ctxSection("Web 会话", "与 QQ 相互独立"));
-    for (const item of d.web) box.append(ctxRow(item));
+    for (const item of webRows) box.append(ctxRow(item));
   }
 }
 
@@ -2075,11 +2133,13 @@ function addCtxBubble(log, text, kind) {
 }
 
 async function viewContext(key) {
+  const seq = ++state.contexts.detailSeq;
   let d;
   try {
     d = await api("/api/contexts/messages?key=" + encodeURIComponent(key) + "&limit=60");
-  } catch (err) { toast(err.message, "bad"); return; }
-  $("ctxTitle").textContent = d.label + (d.thread_id ? " · " + d.thread_id.slice(0, 12) : "");
+  } catch (err) { if (seq === state.contexts.detailSeq) toast(err.message, "bad"); return; }
+  if (seq !== state.contexts.detailSeq) return;
+  $("ctxTitle").textContent = d.label + " · " + (key.startsWith("g:") ? "群 " + key.slice(2) : /^\d+$/.test(key) ? "QQ " + key : key);
   const log = $("ctxMessages");
   log.replaceChildren();
   if (!d.has_context) {
@@ -2095,12 +2155,17 @@ async function viewContext(key) {
   log.scrollTop = log.scrollHeight;
 }
 
+function closeContextView() {
+  ++state.contexts.detailSeq;
+  $("ctxView").hidden = true;
+}
+
 async function clearContext(key, label) {
   if (!confirm("清除「" + label + "」的当前会话？\n历史会保留，可稍后用“删除”永久删除。")) return;
   try {
     const d = await api("/api/contexts/clear", { method: "POST", body: { key } });
     toast(d.message || "已清除", d.ok === false ? "bad" : "good");
-    $("ctxView").hidden = true;
+    closeContextView();
     await loadContexts();
     loadScopes();
   } catch (err) { toast(err.message, "bad"); }
@@ -2115,7 +2180,7 @@ async function deleteContext(key, label) {
   try {
     const d = await api("/api/contexts/delete", { method: "POST", body: { key } });
     toast(d.message || "已删除", d.ok === false ? "bad" : "good");
-    $("ctxView").hidden = true;
+    closeContextView();
     await loadContexts();
     loadScopes();
   } catch (err) { toast(err.message, "bad"); }
@@ -2131,15 +2196,15 @@ async function compressContext(key, label) {
   } catch (err) { toast(err.message, "bad"); }
 }
 
-async function clearGroupContext(groupId) {
-  if (!confirm("永久删除群 " + groupId + " 的共享上下文、成员历史和数据库消息记录？\n长期记忆不会被删除。")) return;
+async function clearGroupContext(groupId, label) {
+  if (!confirm("永久删除「" + (label || "群 " + groupId) + "」的共享上下文、成员历史和数据库消息记录？\n长期记忆不会被删除。")) return;
   try {
     const d = await api("/api/contexts/clear_group", {
       method: "POST",
       body: { group_id: groupId },
     });
     toast(d.message || "已清除", d.ok === false ? "bad" : "good");
-    $("ctxView").hidden = true;
+    closeContextView();
     await loadContexts();
     loadScopes();
   } catch (err) { toast(err.message, "bad"); }
@@ -2389,12 +2454,25 @@ $("settingsSearch").addEventListener("input", () => {
 });
 
 /* ── 聊天 ───────────────────────────────────────────── */
-function addBubble(text, kind) {
-  const div = document.createElement("div");
-  div.className = "bubble " + kind;
-  div.textContent = text;
-  $("chatLog").append(div);
-  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+function renderChat() {
+  const scope = currentScope();
+  $("chatScopeName").textContent = $("scope").selectedOptions[0]?.textContent || "当前会话";
+  const box = $("chatLog"); box.replaceChildren();
+  const messages = state.chat.histories.get(scope) || [];
+  if (!messages.length) box.append(emptyRow("这里显示当前账号的网页对话；完整历史可在“上下文”查看。"));
+  for (const message of messages) {
+    const div = document.createElement("div"); div.className = "bubble " + message.kind;
+    div.textContent = message.text; box.append(div);
+  }
+  $("chatSend").disabled = state.chat.pending.has(scope);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addBubble(text, kind, scope) {
+  const messages = state.chat.histories.get(scope) || [];
+  messages.push({text, kind});
+  state.chat.histories.set(scope, messages.slice(-200));
+  if (scope === currentScope()) renderChat();
 }
 
 async function sendChat() {
@@ -2402,18 +2480,22 @@ async function sendChat() {
   const text = input.value.trim();
   if (!text) return;
   const scope = currentScope();
+  if (state.chat.pending.has(scope)) return;
   const session = scope.startsWith("web-") ? scope.slice(4) : scope;
-  addBubble(text, "me");
+  state.chat.pending.add(scope);
+  addBubble(text, "me", scope);
   input.value = "";
+  state.chat.drafts.set(scope, "");
   $("chatSend").disabled = true;
   try {
     const d = await api("/api/chat", { method: "POST", body: { text, session_id: session } });
-    for (const reply of d.replies || []) addBubble(reply, "bot");
+    for (const reply of d.replies || []) addBubble(reply, "bot", scope);
     loadScopes();
   } catch (err) {
-    addBubble(err.message, "sys");
+    addBubble(err.message, "sys", scope);
   } finally {
-    $("chatSend").disabled = false;
+    state.chat.pending.delete(scope);
+    renderChat();
   }
 }
 
@@ -2606,8 +2688,10 @@ $("kbMore").addEventListener("click", () => searchKnowledge(true));
 $("kbQuery").addEventListener("keydown", e => { if (e.key === "Enter") searchKnowledge(); });
 $("kbTags").addEventListener("keydown", e => { if (e.key === "Enter") { loadKnowledgeTags(); searchKnowledge(); } });
 
-$("ctxRefresh").addEventListener("click", loadContexts);
-$("ctxClose").addEventListener("click", () => { $("ctxView").hidden = true; });
+$("ctxRefresh").addEventListener("click", () => loadContexts(true));
+$("ctxSearch").addEventListener("input", renderContexts);
+$("ctxKind").addEventListener("change", renderContexts);
+$("ctxClose").addEventListener("click", closeContextView);
 $("ctxRows").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-act]");
   if (!btn || btn.disabled) return;
@@ -2616,7 +2700,7 @@ $("ctxRows").addEventListener("click", (e) => {
   else if (act === "ctx-clear") clearContext(btn.dataset.key, btn.dataset.label);
   else if (act === "ctx-delete") deleteContext(btn.dataset.key, btn.dataset.label);
   else if (act === "ctx-compress") compressContext(btn.dataset.key, btn.dataset.label);
-  else if (act === "ctx-clear-group") clearGroupContext(btn.dataset.group);
+  else if (act === "ctx-clear-group") clearGroupContext(btn.dataset.group, btn.dataset.label);
 });
 
 $("chatSend").addEventListener("click", sendChat);
