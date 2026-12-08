@@ -17,6 +17,7 @@ def service(tmp_path, *, online=True, failure=None):
         "full_access_qq": ["3197142392", "20002"],
         "private_full_access_qq": ["3197142392"],
         "private_default_permission": "sandbox",
+        "private_default_qq": ["20002", "40004"],
         "private_chat_only_qq": ["30003"],
         "private_relay_cooldown_sec": 0,
     }

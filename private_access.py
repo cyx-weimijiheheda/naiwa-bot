@@ -16,13 +16,48 @@ def private_permission(cfg: dict, user_id: str) -> str | None:
     ident = str(user_id)
     if not ident.isascii() or not ident.isdecimal() or "full_access_qq" not in cfg:
         return None  # 群、管理面板与内部调用由原权限入口管理。
-    owners = cfg.get("private_full_access_qq") or cfg.get("full_access_qq", [])
+    if ident in {str(x) for x in cfg.get("private_receive_only_qq", [])}:
+        return "deny"
+    owners = cfg.get("private_full_access_qq", cfg.get("full_access_qq", []))
     if ident in {str(x) for x in owners}:
         return "full"
     if ident in {str(x) for x in cfg.get("private_chat_only_qq", [])}:
         return "chat"
+    if ident in {str(x) for x in cfg.get("private_sandbox_qq", [])}:
+        return "sandbox"
+    if ident not in {str(x) for x in cfg.get("private_default_qq", [])}:
+        return "deny"
     mode = str(cfg.get("private_default_permission", "deny"))
     return mode if mode in {"sandbox", "chat", "deny"} else "deny"
+
+
+PRIVATE_LISTS = {"full": "private_full_access_qq", "sandbox": "private_sandbox_qq",
+                 "chat": "private_chat_only_qq", "deny": "private_receive_only_qq", "inherit": "private_default_qq"}
+
+
+def private_known_user(cfg: dict, user_id: str) -> bool:
+    return any(str(user_id) in {str(x) for x in cfg.get(key, [])} for key in PRIVATE_LISTS.values()) or (
+        "private_full_access_qq" not in cfg and str(user_id) in {str(x) for x in cfg.get("full_access_qq", [])}
+    )
+
+
+def validate_private_lists(cfg: dict) -> None:
+    seen = set()
+    for key in PRIVATE_LISTS.values():
+        values = cfg.get(key, [])
+        if not isinstance(values, list) or len(values) > 10000 or any(
+            isinstance(qq, bool) or not isinstance(qq, (str, int)) or not re.fullmatch(r"[0-9]{1,20}", str(qq))
+            for qq in values
+        ):
+            raise ValueError(f"{key} 必须是 QQ 号数组")
+        ids = {str(qq) for qq in values}
+        if seen & ids:
+            raise ValueError("同一个 QQ 只能出现在一个私聊权限列表中，请先移除重复项")
+        seen.update(ids)
+
+
+def workspace_base(cfg: dict) -> Path:
+    return Path(cfg.get("private_workspaces_dir") or Path(cfg.get("data_dir", "data")) / "private_workspaces").absolute()
 
 
 def private_limited(cfg: dict, user_id: str) -> bool:
@@ -34,10 +69,7 @@ class PrivateWorkspace:
         if not re.fullmatch(r"[0-9]{1,20}", str(user_id)):
             raise ValueError("沙箱必须绑定真实 QQ 号")
         self.cfg = cfg
-        base = Path(
-            cfg.get("private_workspaces_dir")
-            or Path(cfg.get("data_dir", "data")) / "private_workspaces"
-        )
+        base = workspace_base(cfg)
         base.mkdir(parents=True, exist_ok=True, mode=0o700)
         if base.is_symlink():
             raise PermissionError("沙箱根目录不能是符号链接")

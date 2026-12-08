@@ -34,7 +34,7 @@ from message_utils import (
     is_duplicate,
     strip_internal_metadata,
 )
-from private_access import private_limited, private_permission
+from private_access import private_known_user, private_limited, private_permission
 from private_messenger import PrivateMessenger
 from proactive import proactive_tick, run_proactive, run_proactive_impl
 from runtime_trace import delivery as trace_delivery
@@ -486,6 +486,9 @@ class Bridge:
             await asyncio.sleep(2)
 
     async def _handle_private_event(self, info: dict[str, Any]) -> None:
+        if not private_known_user(self.cfg, info["user_id"]):
+            _trace("limit", "忽略未列入私聊权限名单的账号：%s", info["user_id"])
+            return
         if private_permission(self.cfg, info["user_id"]) == "deny":
             from private_messenger import permission_notice
 

@@ -36,9 +36,12 @@
 | `private_relay_max_chars` | `1000` | 单条传话正文最大字数；默认 1000 |
 | `private_relay_cooldown_sec` | `30` | 同一发送者两次不同传话的最小间隔秒数；相同收件人与正文 60 秒内自动去重 |
 | `private_relay_max_per_hour` | `20` | 每个发送者每小时最多记录的传话条数；默认 20 |
-| `private_full_access_qq` | `[]` | 私聊完整权限 QQ 列表；空时沿用 full_access_qq，可单独设置而不改变群内可信成员权限 |
-| `private_default_permission` | `deny` | 其他私聊的默认权限：`sandbox` 为每 QQ 独立工作区，`chat` 仅聊天，`deny` 仅接收传话，其他请求只给权限提示；默认 deny 不开放新账户聊天工作 |
-| `private_chat_only_qq` | `[]` | 仅聊天 QQ 列表，不提供命令/文件/任务工具；默认空。私聊完整权限名单优先 |
+| `private_full_access_qq` | `[]` | 私聊完整权限 QQ 列表；独立于群内 full_access_qq，空列表不回退、不授权其他账号 |
+| `private_default_permission` | `deny` | 只对 private_default_qq 中的账号生效：`sandbox` 独立沙箱，`chat` 仅聊天，`deny` 仅接收传话；未列出的账号一律静默忽略 |
+| `private_chat_only_qq` | `[]` | 仅聊天 QQ 列表，不提供命令/文件/任务工具；与其他私聊权限列表互斥 |
+| `private_sandbox_qq` | `[]` | 明确允许在各自 QQ 独立沙箱工作的账号；不自动包含所有好友 |
+| `private_receive_only_qq` | `[]` | 仅接收传话的账号；不能发起聊天、工作或向外传话 |
+| `private_default_qq` | `[]` | 明确准入但继承 private_default_permission 的账号；其他未列出账号不回复 |
 | `private_workspaces_dir` | `private_workspaces` | 独立私聊工作区根目录，每个 QQ 一个子目录；相对路径基于 data_dir，修改后重启 |
 | `private_sandbox_timeout_sec` | `60` | 单次沙箱执行墙钟及 CPU 超时秒数，运行时限定 1–600 秒 |
 | `private_sandbox_memory_mb` | `512` | 沙箱每进程地址空间上限 MiB，最小 128；另限制进程数、文件大小和打开文件数 |

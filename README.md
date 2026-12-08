@@ -50,15 +50,18 @@
 | Web 工作台 | 浏览器内聊天、跟随日志、管理提醒/待办/任务（可选） |
 | 第三方插件 | 兼容 AstrBot 生态中仅依赖 `astrbot.api` 的简单插件（可选） |
 
-私聊按真实 QQ 号分三档权限，不能通过昵称、自称或提示词更改：
+私聊只接纳明确列入权限名单的真实 QQ 号，不能通过好友关系、昵称、自称或提示词授予权限：
 
 | 配置 | 权限 |
 | --- | --- |
-| `private_full_access_qq` | 私聊完整权限，空时沿用 `full_access_qq`；直接在宿主执行命令、读写服务用户可访问的文件；应用不额外审批或过滤命令 |
+| `private_full_access_qq` | 私聊完整权限；直接在宿主执行命令、读写服务用户可访问的文件；应用不额外审批或过滤命令 |
+| `private_sandbox_qq` | 明确允许在各自 QQ 专属沙箱中工作的账号 |
 | `private_chat_only_qq` | 仅聊天及只读资料检索，不提供命令、文件、任务工具 |
-| `private_default_permission` | 其他账户：`sandbox` 独立工作区、`chat` 仅聊天、`deny` 仅接收传话；内置默认 deny，示例启用 sandbox |
+| `private_receive_only_qq` | 仅接收其他授权用户发来的传话，不能发起聊天、工作或向外传话 |
+| `private_default_qq` | 已准入且继承 `private_default_permission` 的账号 |
+| `private_default_permission` | 只作用于 `private_default_qq`：`sandbox` 独立沙箱、`chat` 仅聊天、`deny` 仅接收 |
 
-私聊完整权限列表优先，独立设置不改变群内的 `full_access_qq` 授权。设置 `private_default_permission: "sandbox"`、`private_chat_only_qq: []` 即允许所有其他私聊账户在自己的沙箱工作。`workdir` 只是宿主命令起始目录，不构成权限隔离。
+各私聊权限列表互斥，不继承群内的 `full_access_qq`，私聊完整权限列表为空时也不会回退。未列出的账号静默忽略文字、媒体和私聊戳一戳，不回复权限提示，不调用模型或创建工作区；机器人好友名单只用于查找传话对象，不是授权名单。`workdir` 只是宿主命令起始目录，不构成权限隔离。
 
 普通账户的工作区位于 `private_workspaces_dir/<QQ>`（默认 `data/private_workspaces/<QQ>`），沙箱内统一显示为 `/workspace`，可以使用命令、读写文件并发送自己生成的产物。附件复制进对应目录；文件发送也逐级拒绝符号链接和目录穿越，不能通过 `[FILE:]`、图片或视频标记读取宿主文件。受限账户不执行插件、管理命令或全局课表/阶段确认操作，不继承共享 SDK 长期记忆；会话历史仍按 QQ 独立保存。群聊仍使用原有群权限规则。
 

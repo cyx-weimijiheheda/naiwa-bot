@@ -13,6 +13,7 @@ from message_utils import (
     filter_memory_for_proactive,
     sanitize_persona_reply,
 )
+from private_access import private_permission
 from reply_sender import send_reply
 from timetable import load_timetable, next_class
 from trending import get_cached_trending_context, prefetch_trending
@@ -178,6 +179,8 @@ async def proactive_tick(bridge: Any, now: dt.datetime | None = None) -> None:
     prefetch_trending(bridge.cfg)
     classes = load_timetable(bridge.timetable_path)
     for user_id in bridge.cfg["full_access_qq"]:
+        if private_permission(bridge.cfg, user_id) == "deny":
+            continue
         # 只暂缓此账号的主动开口，不阻塞其他账号的 QQ 消息处理。
         buffer_task = bridge.buffer_tasks.get(user_id)
         buf = bridge.buffers.get(user_id)
@@ -229,6 +232,8 @@ async def run_proactive(
     record: bool = True,
     now: dt.datetime | None = None,
 ) -> None:
+    if private_permission(bridge.cfg, user_id) == "deny":
+        return
     if user_id in bridge.busy_users:
         logging.info("主动调度跳过：%s 忙碌", user_id)
         return

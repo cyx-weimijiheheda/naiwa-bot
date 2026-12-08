@@ -27,6 +27,7 @@ def cfg(tmp_path):
         "full_access_qq": ["3197142392"],
         "private_chat_only_qq": ["30003"],
         "private_default_permission": "sandbox",
+        "private_default_qq": ["20002", "40004"],
         "private_workspaces_dir": str(tmp_path / "workspaces"),
     }
 
@@ -71,6 +72,41 @@ def test_permissions_and_tool_profiles_are_bound_to_protocol_identity(tmp_path):
     assert changed is not guest
     assert "仅允许聊天" in changed.instructions
     assert "独立工作区" in execution_instructions(config, "40004", True, False)
+
+
+def test_unlisted_private_accounts_are_silent_even_with_sandbox_default_and_pokes(tmp_path):
+    from bridge import Bridge
+    from private_messenger import can_send
+    from qq_interactions import handle_poke
+
+    config = cfg(tmp_path)
+    config["private_full_access_qq"] = ["3197142392"]
+    config["full_access_qq"].append("50005")  # 群聊信任不是私聊授权。
+    bridge = Bridge.__new__(Bridge)
+    bridge.cfg = config
+    bridge.self_id = "10000"
+    assert private_permission(config, "50005") == "deny"
+    assert not can_send(config, "50005")
+    # 没有发送、引用、缓冲和模型接口：任何误入回复管线都会使测试失败。
+    asyncio.run(bridge._handle_private_event({"user_id": "50005"}))
+    assert asyncio.run(handle_poke(bridge, {
+        "post_type": "notice", "notice_type": "notify", "sub_type": "poke",
+        "sender_id": "50005", "target_id": "10000",
+    }))
+    assert not hasattr(bridge, "_private_permission_notices")
+    assert not hasattr(bridge, "_qq_poke_received")
+
+
+def test_explicit_private_lists_and_empty_full_list_do_not_inherit_group_trust(tmp_path):
+    config = cfg(tmp_path)
+    config.update(private_full_access_qq=[], private_sandbox_qq=["50005"], private_receive_only_qq=["60006"])
+    assert private_permission(config, "3197142392") == "deny"
+    assert private_permission(config, "50005") == "sandbox"
+    assert private_permission(config, "60006") == "deny"
+    config["private_default_permission"] = "chat"
+    assert private_permission(config, "20002") == "chat"
+    assert private_permission(config, "50005") == "sandbox"
+    assert private_permission(config, "70007") == "deny"
 
 
 def test_real_sandbox_hides_host_other_accounts_environment_and_processes(tmp_path, monkeypatch):

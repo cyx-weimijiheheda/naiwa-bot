@@ -40,9 +40,12 @@ DEFAULTS: dict[str, Any] = {
     "private_relay_max_chars": 1000,
     "private_relay_cooldown_sec": 30,
     "private_relay_max_per_hour": 20,
-    "private_full_access_qq": [],  # 私聊完整权限；空 = 沿用 full_access_qq，独立于群内授权
-    "private_default_permission": "deny",  # 其他私聊：sandbox / chat / deny
-    "private_chat_only_qq": [],  # 仅聊天账户；full_access_qq 优先
+    "private_full_access_qq": [],  # 私聊完整权限，独立于群内 full_access_qq
+    "private_sandbox_qq": [],  # 明确允许在专属沙箱工作的账号
+    "private_chat_only_qq": [],  # 仅聊天账户
+    "private_receive_only_qq": [],  # 仅接收传话，不能发起聊天/工作
+    "private_default_qq": [],  # 明确准入但继承 private_default_permission 的账号
+    "private_default_permission": "deny",  # 只对 private_default_qq 生效；未列出的账号静默忽略
     "private_workspaces_dir": "private_workspaces",
     "private_sandbox_timeout_sec": 60,
     "private_sandbox_memory_mb": 512,
@@ -562,8 +565,11 @@ def load_config(path: str | os.PathLike[str] | None = None) -> dict[str, Any]:
     cfg["_project_dir"] = str(PROJECT_DIR)
     cfg["full_access_qq"] = [str(item) for item in (cfg.get("full_access_qq") or [])]
     cfg["group_whitelist"] = [str(item) for item in (cfg.get("group_whitelist") or [])]
-    cfg["private_full_access_qq"] = [str(item) for item in cfg.get("private_full_access_qq", [])]
-    cfg["private_chat_only_qq"] = [str(item) for item in cfg.get("private_chat_only_qq", [])]
+    from private_access import PRIVATE_LISTS, validate_private_lists
+
+    validate_private_lists(cfg)
+    for key in PRIVATE_LISTS.values():
+        cfg[key] = [str(item) for item in cfg.get(key, [])]
     if cfg.get("private_default_permission") not in {"sandbox", "chat", "deny"}:
         raise ValueError("private_default_permission 必须为 sandbox、chat 或 deny")
     cfg["group_full_access_qq"] = [

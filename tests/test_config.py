@@ -5,7 +5,27 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import pytest
+
 from config import PROJECT_DIR, load_config
+
+
+def test_private_roles_are_explicit_and_overlapping_lists_are_rejected(tmp_path):
+    from private_access import private_permission
+
+    path = tmp_path / "config.json"
+    values = {"full_access_qq": ["10001"], "private_full_access_qq": ["20002"],
+              "private_sandbox_qq": ["30003"], "private_default_permission": "sandbox"}
+    path.write_text(json.dumps(values))
+    cfg = load_config(path)
+    assert private_permission(cfg, "20002") == "full"
+    assert private_permission(cfg, "30003") == "sandbox"
+    assert private_permission(cfg, "10001") == "deny"
+    assert private_permission(cfg, "40004") == "deny"
+    values["private_chat_only_qq"] = ["30003"]
+    path.write_text(json.dumps(values))
+    with pytest.raises(ValueError, match="只能出现在一个"):
+        load_config(path)
 
 
 def test_load_config_merges_user_file():

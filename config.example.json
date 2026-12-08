@@ -15,6 +15,9 @@
   ],
   "private_default_permission": "sandbox",
   "private_chat_only_qq": [],
+  "private_sandbox_qq": [],
+  "private_receive_only_qq": [],
+  "private_default_qq": [],
   "private_workspaces_dir": "private_workspaces",
-  "private_full_access_qq": []
+  "private_full_access_qq": ["请填写QQ号"]
 }
