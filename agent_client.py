@@ -30,7 +30,7 @@ from agno.models.openai import OpenAIChat
 
 from group_control import group_control_instructions
 from message_utils import persona_system_prompt
-from runtime_trace import CURRENT, sdk_tool_failure, tool_hook
+from runtime_trace import CURRENT, register_tools, sdk_tool_failure, tool_hook
 from runtime_trace import emit as trace_event
 from runtime_trace import turn as trace_turn
 from search_control import SEARCH_TURN, SearchControl, SearchTurn
@@ -166,6 +166,20 @@ def _load_api_key(cfg: dict[str, Any]) -> str:
         "未配置模型 API key：请设置 config.json 里的 api_key，"
         "或环境变量 QQBOT_API_KEY / OPENAI_API_KEY"
     )
+
+
+class _TracedAgent(Agent):
+    """在 SDK 解析完整工具列表后登记方法，静态与动态工具走同一执行钩子。"""
+
+    def get_tools(self, *args, **kwargs):
+        tools = super().get_tools(*args, **kwargs)
+        register_tools(self, tools)
+        return tools
+
+    async def aget_tools(self, *args, **kwargs):
+        tools = await super().aget_tools(*args, **kwargs)
+        register_tools(self, tools)
+        return tools
 
 
 class AgentClient:
@@ -776,7 +790,7 @@ class AgentClient:
         memory_on = bool(self.cfg.get("memory_enabled", True))
         if group and not bool(self.cfg.get("group_memory_enabled", False)):
             memory_on = False
-        agent = Agent(
+        agent = _TracedAgent(
             model=self._make_model(model, reasoning_effort, timeout),
             db=self.db,
             memory_manager=self._get_memory_manager() if memory_on else None,

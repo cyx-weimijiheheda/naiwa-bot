@@ -178,3 +178,95 @@ def test_cancelled_async_tools_and_generator_results_are_preserved(tmp_path):
     summary = TraceStore(db).listing({"1"})["turns"][0]
     assert summary["status"] == "cancelled"
     assert summary["tools"][0]["status"] == "cancelled"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_real_sdk_shell_and_file_toolkits_keep_arguments_and_results(tmp_path, async_mode):
+    import sys
+
+    from agno.agent import Agent
+    from agno.agent._tools import parse_tools
+    from agno.tools.file import FileTools
+    from agno.tools.shell import ShellTools
+
+    shell = ShellTools(base_dir=tmp_path)
+    files = FileTools(base_dir=tmp_path)
+    # SDK 执行的是已处理的副本；原工具集的 schema 仍可能为空。
+    agent = Agent(tools=[shell, files], tool_hooks=[tool_hook])
+    functions = {fn.name: fn for fn in parse_tools(agent, agent.tools, SimpleNamespace(), async_mode=async_mode)}
+    (tmp_path / "sample.txt").write_text("file-output", encoding="utf-8")
+    scenarios = [
+        ("run_shell_command", {"args": [sys.executable, "-c", "print('shell-output')"], "tail": 3}, "shell-output"),
+        ("read_file", {"file_name": "sample.txt"}, "file-output"),
+    ]
+    db = StateDB(tmp_path / "trace.db")
+    for name, arguments, expected in scenarios:
+        call = FunctionCall(function=functions[name], arguments=arguments)
+
+        async def execute(current_call=call):
+            return await current_call.aexecute()
+
+        with turn(db, "1") as context:
+            execution = asyncio.run(execute()) if async_mode else call.execute()
+            assert execution.status == "success"
+        detail = TraceStore(db).detail(context.turn_id)
+        start = next(e for e in detail["events"] if e["kind"] == "tool_start")
+        end = next(e for e in detail["events"] if e["kind"] == "tool_end")
+        assert start["payload"]["arguments"] == arguments
+        assert start["payload"]["method"].endswith(("ShellTools.run_shell_command", "FileTools.read_file"))
+        assert expected in end["payload"]["result"]
+
+
+def test_async_only_toolkits_and_raw_callables_have_real_method_names(tmp_path):
+    from agno.agent import Agent
+    from agno.agent._tools import parse_tools
+    from agno.tools import Toolkit
+
+    class AsyncTools(Toolkit):
+        def __init__(self):
+            super().__init__(name="async_only", async_tools=[(self.lookup, "lookup")])
+
+        async def lookup(self, query: str) -> str:
+            return "async:" + query
+
+    def plain(query: str) -> str:
+        return "sync:" + query
+
+    agent = Agent(tools=[AsyncTools(), plain], tool_hooks=[tool_hook])
+    functions = parse_tools(agent, agent.tools, SimpleNamespace(), async_mode=True)
+    db = StateDB(tmp_path / "trace.db")
+
+    async def scenario():
+        for fn in functions:
+            with turn(db, "1") as context:
+                call = FunctionCall(function=fn, arguments={"query": "probe"})
+                result = await call.aexecute()
+                assert result.status == "success"
+            events = TraceStore(db).detail(context.turn_id)["events"]
+            start = next(e for e in events if e["kind"] == "tool_start")
+            end = next(e for e in events if e["kind"] == "tool_end")
+            assert start["payload"]["arguments"] == {"query": "probe"}
+            assert start["payload"]["method"].endswith(".lookup" if fn.name == "lookup" else ".plain")
+            assert end["payload"]["result"] == call.result
+
+    asyncio.run(scenario())
+
+
+def test_async_generator_errors_keep_partial_output_and_empty_errors_have_a_type(tmp_path):
+    db = StateDB(tmp_path / "trace.db")
+
+    async def broken_stream():
+        yield "partial"
+        raise RuntimeError()
+
+    async def scenario():
+        with turn(db, "1") as context:
+            with pytest.raises(RuntimeError):
+                async for _ in tool_hook("stream", broken_stream, {}):
+                    pass
+        return context.turn_id
+
+    events = TraceStore(db).detail(asyncio.run(scenario()))["events"]
+    error = next(e for e in events if e["kind"] == "tool_error")
+    assert error["payload"]["result"] == ["partial"]
+    assert error["payload"]["error"] == "RuntimeError"

@@ -54,9 +54,39 @@ with tempfile.TemporaryDirectory(prefix="naiwa-trace-") as directory:
                     "status": "completed",
                     "result": "完整结果\n" + "测试资料 " * 300,
                     "duration_ms": 123.4,
+                    "error": "",
                 },
                 "c1",
             )
+            if i == 43:
+                for ident, result, error in [
+                    ("empty", "", ""),
+                    ("false", False, ""),
+                    ("zero", 0, ""),
+                    ("partial", "部分输出", "执行失败"),
+                ]:
+                    emit(
+                        "tool_start",
+                        ident,
+                        {
+                            "name": ident,
+                            "method": "demo." + ident,
+                            "arguments": {},
+                            "status": "running",
+                        },
+                        ident,
+                    )
+                    emit(
+                        "tool_error" if error else "tool_end",
+                        ident,
+                        {
+                            "name": ident,
+                            "status": "failed" if error else "completed",
+                            "result": result,
+                            "error": error,
+                        },
+                        ident,
+                    )
             emit("candidate", "模型候选", {"text": "这个候选不能出现在对话页"})
             delivery("g:123", f"最终发送正文 {i}", status="confirmed")
     last = context.turn_id
@@ -81,6 +111,18 @@ with tempfile.TemporaryDirectory(prefix="naiwa-trace-") as directory:
             {"name": "pending", "status": "completed", "result": "新结果", "duration_ms": 2000},
             "pending",
         )
+        return {"ok": True}
+
+    @panel.app.post("/test/failure")
+    async def failure():
+        ident = store.begin("g:123", source="background")
+        store.event(
+            ident,
+            "error",
+            "处理失败",
+            {"type": "AgentError", "error": "模型处理失败：模型流式请求失败：chat_failed"},
+        )
+        store.finish(ident, "failed")
         return {"ok": True}
 
     uvicorn.run(

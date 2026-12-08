@@ -24,6 +24,7 @@ class TraceContext:
     delivery_problem: str = ""
     hook_failures: list = field(default_factory=list)
     sdk_failures: set = field(default_factory=set)
+    methods: dict = field(default_factory=dict)
 
 
 CURRENT: ContextVar[TraceContext | None] = ContextVar("runtime_trace", default=None)
@@ -141,24 +142,43 @@ def sdk_tool_failure(tool, error: str = "") -> None:
                              "error": error or str(result or "SDK 拒绝执行工具"), "sdk_call_id": wire_id}, ident)
 
 
+def tool_methods(tools) -> dict[str, str]:
+    methods = {}
+    if callable(tools):
+        return methods  # 动态工厂由 SDK 解析后登记，不在记录器里执行工厂。
+    for tool in tools:
+        candidates = [tool]
+        for attribute in ("functions", "async_functions"):
+            functions = getattr(tool, attribute, {})
+            if isinstance(functions, dict):
+                candidates.extend(functions.values())
+        for candidate in candidates:
+            name = getattr(candidate, "name", None) or getattr(candidate, "__name__", None)
+            entry = inspect.unwrap(getattr(candidate, "entrypoint", None) or candidate)
+            qualified = getattr(entry, "__qualname__", None)
+            if name and qualified:
+                methods[name] = f"{getattr(entry, '__module__', '')}.{qualified}".strip(".")
+    return methods
+
+
+def register_tools(agent, tools) -> None:
+    """记下当前轮次实际解析出的工具，包括 SDK 动态加入的记忆等工具。"""
+    context = CURRENT.get()
+    if context is not None:
+        context.methods.update({(id(agent), name): method for name, method in tool_methods(tools).items()})
+
+
 def tool_hook(name, function, args, agent=None):
     """同步/异步通用 middleware；保留真实返回类型和异常语义。"""
     if CURRENT.get() is None:
         return function(**args)
-    method = name
+    context = CURRENT.get()
+    method = context.methods.get((id(agent), name))
+    if method is None:
+        method = tool_methods(getattr(agent, "tools", []) or []).get(name)
+    # SDK 传入的是本次模型调用参数，注入的 agent/run_context 已在其执行层剔除。
+    # Toolkit 原对象的 schema 可能尚未生成，不能据它过滤真实参数。
     public_args = dict(args)
-    for tool in getattr(agent, "tools", []) or []:
-        functions = getattr(tool, "functions", {})
-        candidates = list(functions.values()) if isinstance(functions, dict) else []
-        if getattr(tool, "name", None) == name:
-            candidates.append(tool)
-        for candidate in candidates:
-            if getattr(candidate, "name", None) != name:
-                continue
-            entry = inspect.unwrap(getattr(candidate, "entrypoint", None) or function)
-            method = f"{getattr(entry, '__module__', '')}.{getattr(entry, '__qualname__', name)}".strip(".")
-            properties = (getattr(candidate, "parameters", {}) or {}).get("properties", {})
-            public_args = {key: value for key, value in args.items() if key in properties}
     ident, started = uuid.uuid4().hex, time.monotonic()
     emit("tool_start", name, {"name": name, "method": method, "arguments": public_args, "status": "running"}, ident)
 
@@ -168,7 +188,7 @@ def tool_hook(name, function, args, agent=None):
             CURRENT.get().hook_failures.append((name, public_args))
         emit("tool_end" if error is None else "tool_error", name,
              {"name": name, "method": method, "status": status, "duration_ms": round((time.monotonic() - started) * 1000, 1),
-              "result": value, "error": str(error) if error else ""}, ident)
+              "result": value, "error": (str(error) or type(error).__name__) if error is not None else ""}, ident)
 
     def watch(value):
         if inspect.isgenerator(value):

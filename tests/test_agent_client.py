@@ -522,3 +522,93 @@ def test_trace_records_sdk_rejected_tools_in_stream_and_nonstream(tmp_path, monk
     assert len(starts) == 1
     assert starts[0]["payload"]["arguments"] == {"text": "完整参数"}
     assert len([e for e in detail["events"] if e["kind"] == "tool_error"]) == 1
+
+
+@pytest.mark.parametrize("full_access", [False, True])
+def test_all_registered_tools_capture_arguments_results_and_method(tmp_path, monkeypatch, full_access):
+    import inspect
+
+    from agno.agent import Agent
+    from agno.agent._tools import parse_tools
+    from agno.tools import Function
+    from agno.tools.function import FunctionCall
+
+    from runtime_trace import tool_hook, turn
+    from state_db import StateDB
+    from trace_store import TraceStore
+
+    client = make_client(tmp_path, monkeypatch, skills_enabled=["weather", "rss", "github"], memory_enabled=False)
+    tools = client._build_tools(full_access=full_access, user_id="10001")
+    agent = Agent(tools=tools, tool_hooks=[tool_hook])
+    functions = parse_tools(agent, tools, SimpleNamespace(), async_mode=True)
+    db = StateDB(tmp_path / "audit.db")
+
+    async def scenario():
+        for fn in functions:
+            assert isinstance(fn, Function)  # 当前无服务商内置工具绕过 Python 执行层。
+            assert tool_hook in fn.tool_hooks
+            entry = inspect.unwrap(fn.entrypoint)
+            method = f"{entry.__module__}.{entry.__qualname__}"
+            arguments = {key: "audit-probe" for key in fn.parameters.get("properties", {})}
+            # 使用真实 SDK 调用链和注册工具元数据，替换实际入口避免联网、写业务数据。
+            def fake_entrypoint(_name=fn.name, **kwargs):
+                return {"output": _name, "empty": "", "zero": 0, "false": False}
+            fn.entrypoint = fake_entrypoint
+            call = FunctionCall(function=fn, arguments=arguments)
+            with turn(db, "10001") as context:
+                result = await call.aexecute()
+                assert result.status == "success"
+            events = TraceStore(db).detail(context.turn_id)["events"]
+            starts = [e for e in events if e["kind"] == "tool_start"]
+            ends = [e for e in events if e["kind"] == "tool_end"]
+            assert len(starts) == len(ends) == 1, fn.name
+            assert starts[0]["payload"]["arguments"] == arguments, fn.name
+            assert starts[0]["payload"]["method"] == method, fn.name
+            assert ends[0]["payload"]["result"] == call.result, fn.name
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_sdk_dynamic_memory_tools_are_traced_with_their_real_methods(tmp_path, async_mode):
+    from agno.agent._tools import parse_tools
+    from agno.run.agent import RunOutput
+    from agno.run.base import RunContext
+    from agno.session.agent import AgentSession
+    from agno.tools.function import FunctionCall
+
+    from agent_client import _TracedAgent
+    from runtime_trace import tool_hook, turn
+    from state_db import StateDB
+    from trace_store import TraceStore
+
+    class Memory:
+        def update_memory_task(self, task, user_id=None):
+            return "remembered:" + task
+
+        async def aupdate_memory_task(self, task, user_id=None):
+            return "remembered:" + task
+
+    agent = _TracedAgent(tools=[], tool_hooks=[tool_hook], enable_agentic_memory=True, memory_manager=Memory())
+    db = StateDB(tmp_path / "trace.db")
+    context = RunContext(run_id="test-run", session_id="test-session", session_state={})
+    session = AgentSession(session_id="test-session")
+
+    async def scenario():
+        with turn(db, "10001") as traced:
+            kwargs = dict(run_response=RunOutput(), run_context=context, session=session, user_id="10001")
+            tools = await agent.aget_tools(**kwargs) if async_mode else agent.get_tools(**kwargs)
+            assert not agent.tools  # SDK 动态工具不在用户原始的 agent.tools 中。
+            functions = parse_tools(agent, tools, SimpleNamespace(), async_mode=async_mode)
+            memory_tool = next(fn for fn in functions if fn.name == "update_user_memory")
+            call = FunctionCall(function=memory_tool, arguments={"task": "probe"})
+            result = await call.aexecute() if async_mode else call.execute()
+            assert result.status == "success"
+        return traced.turn_id
+
+    events = TraceStore(db).detail(asyncio.run(scenario()))["events"]
+    start = next(e for e in events if e["kind"] == "tool_start")
+    end = next(e for e in events if e["kind"] == "tool_end")
+    assert "get_update_user_memory_function.<locals>." in start["payload"]["method"]
+    assert start["payload"]["arguments"] == {"task": "probe"}
+    assert end["payload"]["result"] == "remembered:probe"
