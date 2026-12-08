@@ -79,6 +79,7 @@ def test_voice_marker_sends_record():
                         {
                             "onebot_ws_url": f"ws://127.0.0.1:{port}",
                             "full_access_qq": ["10001"],
+                            "private_full_access_qq": ["10001"],
                             "agent_path": str(fake_agent),
                             "workdir": tmp,
                             "request_timeout": 10,

@@ -84,6 +84,7 @@ def run_flow(events, *, expected=1, wait=6.0, inspect=None, history=None, **cfg_
                 cfg = {
                     "onebot_ws_url": f"ws://127.0.0.1:{port}",
                     "full_access_qq": ["10001"],
+                    "private_full_access_qq": ["10001"],
                     "self_id": str(BOT_QQ),
                     "workdir": tmp,
                     "request_timeout": 10,

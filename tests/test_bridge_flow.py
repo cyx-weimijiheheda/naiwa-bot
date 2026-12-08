@@ -79,6 +79,7 @@ def test_private_message_flow():
                         {
                             "onebot_ws_url": f"ws://127.0.0.1:{port}",
                             "full_access_qq": ["10001"],
+                            "private_full_access_qq": ["10001"],
                             "agent_path": str(fake_agent),
                             "workdir": tmp,
                             "request_timeout": 10,
@@ -148,6 +149,7 @@ def test_roleplay_message_flow():
                         {
                             "onebot_ws_url": f"ws://127.0.0.1:{port}",
                             "full_access_qq": ["10001"],
+                            "private_full_access_qq": ["10001"],
                             "agent_path": str(fake_agent),
                             "workdir": tmp,
                             "request_timeout": 10,
@@ -227,6 +229,7 @@ def test_roleplay_casual_multipart_flow():
                         {
                             "onebot_ws_url": f"ws://127.0.0.1:{port}",
                             "full_access_qq": ["10001"],
+                            "private_full_access_qq": ["10001"],
                             "agent_path": str(fake_agent),
                             "workdir": tmp,
                             "request_timeout": 10,
@@ -319,6 +322,7 @@ def test_file_marker_send_flow():
                         {
                             "onebot_ws_url": f"ws://127.0.0.1:{port}",
                             "full_access_qq": ["10001"],
+                            "private_full_access_qq": ["10001"],
                             "agent_path": str(fake_agent),
                             "workdir": tmp,
                             "request_timeout": 10,
@@ -363,6 +367,7 @@ def test_call_action_and_send_private_file():
             cfg = {
                 "onebot_ws_url": "ws://127.0.0.1:1",
                 "full_access_qq": ["10001"],
+                "private_full_access_qq": ["10001"],
                 "agent_path": "codex",
                 "workdir": tmp,
             }
@@ -410,6 +415,7 @@ def test_download_incoming_file_with_url():
             cfg = {
                 "onebot_ws_url": "ws://127.0.0.1:1",
                 "full_access_qq": ["10001"],
+                "private_full_access_qq": ["10001"],
                 "agent_path": "codex",
                 "workdir": tmp,
             }
@@ -431,6 +437,7 @@ def test_download_incoming_file_via_get_file_path():
             cfg = {
                 "onebot_ws_url": "ws://127.0.0.1:1",
                 "full_access_qq": ["10001"],
+                "private_full_access_qq": ["10001"],
                 "agent_path": "codex",
                 "workdir": tmp,
             }
@@ -460,6 +467,7 @@ def test_download_incoming_file_via_get_file_base64():
             cfg = {
                 "onebot_ws_url": "ws://127.0.0.1:1",
                 "full_access_qq": ["10001"],
+                "private_full_access_qq": ["10001"],
                 "agent_path": "codex",
                 "workdir": tmp,
             }
@@ -533,6 +541,7 @@ def test_sticker_message_flow():
                         {
                             "onebot_ws_url": f"ws://127.0.0.1:{port}",
                             "full_access_qq": ["10001"],
+                            "private_full_access_qq": ["10001"],
                             "agent_path": str(fake_agent),
                             "workdir": tmp,
                             "request_timeout": 10,
@@ -582,6 +591,7 @@ def test_send_private_face_mface_image():
             cfg = {
                 "onebot_ws_url": "ws://127.0.0.1:1",
                 "full_access_qq": ["10001"],
+                "private_full_access_qq": ["10001"],
                 "agent_path": "codex",
                 "workdir": tmp,
             }
