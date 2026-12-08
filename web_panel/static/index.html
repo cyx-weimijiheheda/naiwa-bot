@@ -278,6 +278,54 @@
   .cache-note, .cache-stats { margin: 8px 12px; color: var(--fg-dim); font-size: 12px; overflow-wrap: anywhere; }
   .cache-stats { color: var(--muted); }
   .cache-row .setting-control { align-items: flex-start; }
+  .trace-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r); background: #14131a; }
+  .trace-turn { padding: 18px 0 16px; border-bottom: 1px solid var(--line); min-width: 0; }
+  .trace-turn:last-child { border-bottom: 0; }
+  .trace-turn-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 10px; font-size: 12px; }
+  .trace-scope { color: var(--fg); font-weight: 600; overflow-wrap: anywhere; }
+  .trace-meta { color: var(--fg-dim); font-size: 11px; font-weight: 400; }
+  .trace-status { margin-left: auto; color: var(--fg-dim); }
+  .trace-status-running { color: #7fb3d5; }
+  .trace-status-failed, .trace-status-unknown, .trace-status-interrupted { color: #e6b682; }
+  .trace-timeline { border-left: 1px solid #383440; margin-left: 5px; padding-left: 14px; }
+  .trace-disclosure { min-width: 0; margin: 2px 0; }
+  .trace-disclosure > summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 7px 8px; border-radius: 4px; cursor: pointer; list-style: none; font-size: 13px; }
+  .trace-disclosure > summary::-webkit-details-marker { display: none; }
+  .trace-disclosure > summary::before { content: '›'; color: var(--muted); display: inline-block; width: 10px; flex: none; }
+  .trace-disclosure[open] > summary::before { transform: rotate(90deg); }
+  .trace-disclosure > summary:hover { background: #21202a; }
+  .trace-disclosure > summary:focus-visible { outline: 2px solid #7fb3d5; outline-offset: 2px; }
+  .trace-label { min-width: 0; overflow-wrap: anywhere; }
+  .trace-tool > summary .trace-label, .trace-method { font-family: var(--mono); font-size: 12px; color: #a8cbe1; }
+  .trace-tool > summary::before { color: #7fb3d5; }
+  .trace-message > summary .trace-label { font-weight: 600; }
+  .trace-output > summary .trace-label { color: #d7c4e8; }
+  .trace-body { position: relative; margin: 0 8px 10px 26px; padding: 8px 10px; background: #1b1a23; border-left: 1px solid #383440; min-width: 0; }
+  .trace-text { font: 12px/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; margin: 0; color: #e8e4ee; }
+  .trace-message .trace-text { font-family: inherit; font-size: 13px; }
+  .trace-copy { float: right; font-size: 11px; padding: 3px 7px; margin: 0 0 5px 8px; min-height: 26px; }
+  .trace-method { display: block; overflow-wrap: anywhere; margin: 4px 8px 10px; }
+  .trace-tool-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 8px; padding: 6px 8px 6px 26px; color: var(--fg-dim); font-size: 11px; }
+  .trace-tool-badge { font-family: var(--mono); color: #a8cbe1; }
+  .trace-step > summary { color: var(--fg-dim); font-size: 12px; }
+  .trace-history { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 11px; }
+  .raw-log-panel { max-height: 40%; overflow: auto; min-height: 30px; font-size: 12px; color: var(--fg-dim); }
+  .raw-log-panel > summary { cursor: pointer; padding: 7px 2px; }
+  .raw-log-panel .logview { max-height: 230px; min-height: 100px; }
+  #traceScope { max-width: 230px; }
+  @media(max-width: 640px) {
+    #traceScope { grid-column: span 2; max-width: none; width: 100%; }
+    #panel-logs #logQuery { grid-column: 1 / -1; }
+    .trace-scroll { padding: 0 8px; }
+    .trace-turn { padding: 13px 0; }
+    .trace-timeline { padding-left: 5px; margin-left: 2px; }
+    .trace-disclosure > summary { min-height: 38px; gap: 4px 7px; padding: 6px; }
+    .trace-disclosure > summary .trace-meta { margin-left: 17px; }
+    .trace-body { margin-left: 12px; margin-right: 0; padding: 8px; }
+    .trace-copy { min-height: 32px; }
+    .trace-tool-summary { padding-left: 23px; }
+  }
+
   /* ── 日志 ─────────────────────────────────────────── */
   .logview {
     flex: 1; min-height: 0; min-width: 0; overflow: auto;
@@ -582,14 +630,18 @@
         <option value="ERROR">ERROR</option>
         <option value="CRITICAL">CRITICAL</option>
       </select>
-      <input id="logQuery" class="grow" placeholder="按关键字过滤">
-      <button class="btn" id="logTraceOnly" title="只显示带轨迹标签的日志（recv/model/send 等）">只看轨迹</button>
+      <select id="traceScope" aria-label="筛选轨迹会话"><option value="">全部会话与后台任务</option></select>
+      <input id="logQuery" class="grow" placeholder="搜索本轮消息、工具或错误" aria-label="搜索轨迹">
+      <button class="btn primary" id="logCompact" aria-pressed="true">对话</button>
+      <button class="btn" id="logTraceOnly" aria-pressed="false">完整轨迹</button>
       <button class="btn primary" id="logFollow">暂停跟随</button>
       <button class="btn" id="logRefresh">重新加载</button>
-      <button class="btn danger" id="logClear" title="清空日志文件及其轮转备份">清除日志</button>
+      <button class="btn danger" id="logClear" title="永久清空结构化轨迹、日志文件及轮转备份">清除日志</button>
       <span class="meta" id="logMeta"></span>
     </div>
-    <div class="logview" id="logView"></div>
+    <div class="trace-history"><button class="btn" id="traceOlder" hidden>加载更早轮次</button><span>展开查看正文 · 切换完整轨迹查看调用参数与结果</span></div>
+    <div class="trace-scroll" id="traceView" role="region" aria-label="运行轨迹" tabindex="0"></div>
+    <details class="raw-log-panel" id="rawLogPanel" hidden><summary>原始系统日志与历史记录 · 旧工具参数未记录</summary><div class="logview" id="logView"></div><div id="rawLogMeta"></div></details>
   </section>
 
   <!-- 提醒 -->
@@ -1011,7 +1063,7 @@ function clearLogView() {
   $("logView").replaceChildren();
 }
 
-async function loadLogs(reset) {
+async function loadRawLogs(reset) {
   const logs = state.logs;
   /* 轮询间隔 1.5s，但请求可能更慢：若上一次还没回来又发一次，
      两次会带同一个 offset，同一批日志就被追加两遍。
@@ -1070,9 +1122,223 @@ async function loadLogs(reset) {
   appendLogs(d.lines, divider, reset || Boolean(divider));
 
   const kb = d.size >= 1024 ? (d.size / 1024).toFixed(1) + " KB" : d.size + " B";
-  $("logMeta").textContent = d.exists
+  $("rawLogMeta").textContent = d.exists
     ? "偏移 " + d.offset + " / " + kb + (d.truncated ? " · 早期内容已省略" : "")
     : "日志文件尚未生成";
+}
+
+/* 按轮次归并；摘要只含元数据，打开任一正文才读取该轮详情。 */
+const traces = { turns: new Map(), details: new Map(), expanded: new Map(), cursor: 0,
+  generation: "", oldest: 0, more: false, seq: 0, busy: false, mode: "conversation", scope: "" };
+const TRACE_STATUS = { running: "处理中", completed: "完成", not_sent: "未发送回复", submitted: "已提交 · 未确认送达",
+  confirmed: "已确认发送", received: "已接收", failed: "失败", unknown: "送达未知", cancelled: "已取消", interrupted: "已中断" };
+const TRACE_KIND = { message: "收到消息", delivery: "发送记录", model_start: "模型请求", candidate: "模型候选（未必发送）",
+  buffer: "消息缓冲", turn_start: "开始处理", turn_end: "处理结束", error: "处理异常", log: "运行日志" };
+function traceStatus(value) { return TRACE_STATUS[value] || value || "未记录"; }
+function traceTime(value) { return new Date(value * 1000).toLocaleTimeString("zh-CN", {hour12: false}); }
+function traceScope(turn) {
+  const option = [...$("traceScope").options].find(o => o.value === turn.scope);
+  return option ? option.textContent : turn.scope;
+}
+function traceJson(value) { return typeof value === "string" ? value : JSON.stringify(value, null, 2) ?? "未记录"; }
+function traceSnapshot() {
+  const view = $("traceView"), box = view.getBoundingClientRect();
+  const first = [...view.querySelectorAll(".trace-turn")].find(el => el.getBoundingClientRect().bottom > box.top);
+  return { bottom: view.scrollTop + view.clientHeight >= view.scrollHeight - 20,
+    top: view.scrollTop, key: first?.dataset.turn, offset: first ? first.getBoundingClientRect().top - box.top : 0 };
+}
+function traceRestore(position, follow = true) {
+  const view = $("traceView");
+  if (follow && position.bottom && state.logs.follow) view.scrollTop = view.scrollHeight;
+  else {
+    const anchor = [...view.querySelectorAll(".trace-turn")].find(el => el.dataset.turn === position.key);
+    if (anchor) view.scrollTop += anchor.getBoundingClientRect().top - view.getBoundingClientRect().top - position.offset;
+    else view.scrollTop = position.top;
+  }
+}
+async function traceDetail(turn) {
+  let cached = traces.details.get(turn.turn_id);
+  if (!cached || cached.version !== turn.updated_event_id) {
+    cached = { version: turn.updated_event_id, promise: api("/api/traces/" + encodeURIComponent(turn.turn_id)) };
+    traces.details.set(turn.turn_id, cached);
+    cached.promise.catch(() => { if (traces.details.get(turn.turn_id) === cached) traces.details.delete(turn.turn_id); });
+  }
+  return cached.promise;
+}
+function traceTextBlock(parent, value, title = "复制内容") {
+  const text = traceJson(value), copy = document.createElement("button"), pre = document.createElement("pre");
+  copy.className = "trace-copy btn"; copy.textContent = "复制"; copy.title = title;
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); toast("已复制", "good"); }
+    catch (_) { toast("复制失败，请选择正文复制", "bad"); }
+  });
+  pre.className = "trace-text"; pre.textContent = text;
+  parent.append(copy, pre);
+}
+function traceDisclosure(key, label, meta, load, cls = "") {
+  const details = document.createElement("details"), head = document.createElement("summary"), body = document.createElement("div");
+  details.className = "trace-disclosure " + cls; details.dataset.key = key;
+  head.append(logSpan("trace-label", label));
+  if (meta) head.append(logSpan("trace-meta", meta));
+  body.className = "trace-body";
+  details.append(head, body);
+  let loaded = false, loading = false;
+  async function populate() {
+    if (loaded || loading) return;
+    loading = true; body.textContent = "正在读取…";
+    try { body.replaceChildren(); await load(body); loaded = true; }
+    catch (err) { body.textContent = "读取失败：" + err.message + "（收起后可重试）"; }
+    finally { loading = false; }
+  }
+  details.addEventListener("toggle", () => {
+    traces.expanded.set(key, details.open);
+    if (details.open) populate();
+  });
+  if (traces.expanded.get(key)) { details.open = true; populate(); }
+  return details;
+}
+function traceMessage(turn, event, candidate = false) {
+  const isInput = event.kind === "message";
+  const label = candidate ? "模型候选 · 未必发送" : isInput ? (event.name || "用户") : "奶娃";
+  const meta = [traceTime(event.created_at), candidate ? "" : traceStatus(event.status), `${event.length || 0} 字`].filter(Boolean).join(" · ");
+  return traceDisclosure(`${traces.mode}:${turn.turn_id}:event:${event.id}`, label, meta, async body => {
+    const full = await traceDetail(turn), item = full.events.find(e => e.id === event.id);
+    if (!item) throw new Error("这条记录已被删除");
+    traceTextBlock(body, item.payload.text ?? item.payload, "复制消息正文");
+    if (item.payload.error) traceTextBlock(body, item.payload.error, "复制发送错误");
+    if (item.payload.images?.length) traceTextBlock(body, { images: item.payload.images });
+  }, "trace-message " + (isInput ? "trace-input" : "trace-output"));
+}
+function traceTool(turn, tool) {
+  const meta = traceStatus(tool.status) + (tool.duration_ms != null ? ` · ${(tool.duration_ms / 1000).toFixed(2)}s` : "");
+  return traceDisclosure(`${traces.mode}:${turn.turn_id}:call:${tool.call_id}`, tool.name, meta, async body => {
+    const full = await traceDetail(turn), events = full.events.filter(e => e.call_id === tool.call_id);
+    const start = events.find(e => ["tool_start", "action_start"].includes(e.kind));
+    const end = events.findLast(e => ["tool_end", "tool_error", "action_end", "action_error"].includes(e.kind));
+    const method = document.createElement("code"); method.className = "trace-method";
+    method.textContent = start?.payload.method || "方法全称未记录"; body.append(method);
+    const base = `${turn.turn_id}:call:${tool.call_id}`;
+    for (const [key, label, value] of [
+      ["args", "参数", start?.payload.arguments],
+      ["result", end?.payload.error ? "错误" : "结果", end?.payload.error ?? end?.payload.result],
+    ]) {
+      body.append(traceDisclosure(`${base}:${key}`, label, key === "result" && !end ? traceStatus(tool.status) : "", async inner => {
+        traceTextBlock(inner, value === undefined ? (end || key === "args" ? "未记录" : "尚未返回") : value);
+      }));
+    }
+  }, "trace-tool trace-status-" + tool.status);
+}
+function renderTraceTurn(turn) {
+  const card = document.createElement("article"); card.className = "trace-turn"; card.dataset.turn = turn.turn_id;
+  const header = document.createElement("header"); header.className = "trace-turn-head";
+  header.append(logSpan("trace-scope", traceScope(turn)), logSpan("trace-meta", new Date(turn.started_at * 1000).toLocaleString("zh-CN", {hour12: false})),
+    logSpan("trace-status trace-status-" + turn.status, traceStatus(turn.status)));
+  if (turn.source !== "conversation") header.append(logSpan("trace-meta", turn.source === "outbound" ? "独立发送" : "后台任务"));
+  card.append(header);
+  const content = document.createElement("div"); content.className = "trace-timeline"; card.append(content);
+  if (traces.mode === "conversation") {
+    for (const msg of turn.messages) content.append(traceMessage(turn, msg));
+    if (turn.tools.length) {
+      const summary = document.createElement("div"); summary.className = "trace-tool-summary";
+      const counts = new Map();
+      for (const tool of turn.tools) {
+        const key = tool.name + " · " + traceStatus(tool.status);
+        counts.set(key, (counts.get(key) || 0) + 1);
+      }
+      summary.append(logSpan("", `工具 ${turn.tools.length} 次`));
+      for (const [name, count] of counts) summary.append(logSpan("trace-tool-badge", name + (count > 1 ? ` ×${count}` : "")));
+      content.append(summary);
+    }
+    for (const msg of turn.deliveries) content.append(traceMessage(turn, msg));
+  } else {
+    const seen = new Set(), messages = new Map([...turn.messages, ...turn.deliveries].map(e => [e.id, e]));
+    for (const step of turn.steps || []) {
+      if (step.call_id) {
+        if (seen.has(step.call_id)) continue;
+        seen.add(step.call_id);
+        const tool = turn.tools.find(t => t.call_id === step.call_id);
+        if (tool) content.append(traceTool(turn, tool));
+      } else if (messages.has(step.id)) content.append(traceMessage(turn, messages.get(step.id)));
+      else {
+        const label = (TRACE_KIND[step.kind] || step.kind) + (step.tag ? ` · ${step.tag}` : "");
+        content.append(traceDisclosure(`full:${turn.turn_id}:event:${step.id}`, label,
+          traceTime(step.created_at) + (step.level ? ` · ${step.level}` : ""), async body => {
+            const full = await traceDetail(turn), event = full.events.find(e => e.id === step.id);
+            if (!event) throw new Error("记录已删除");
+            traceTextBlock(body, { summary: event.summary, ...event.payload });
+          }, "trace-step"));
+      }
+    }
+  }
+  return card;
+}
+function renderTraces(changed = null) {
+  const view = $("traceView"), position = traceSnapshot();
+  view.querySelector(".trace-empty")?.remove();
+  const nodes = new Map([...view.querySelectorAll(".trace-turn")].map(el => [el.dataset.turn, el]));
+  const sorted = [...traces.turns.values()].sort((a, b) => a.id - b.id);
+  for (const turn of sorted) {
+    if (!changed || changed.has(turn.turn_id) || !nodes.has(turn.turn_id)) {
+      const node = renderTraceTurn(turn), previous = nodes.get(turn.turn_id);
+      if (previous) previous.replaceWith(node);
+      else {
+        const next = sorted.find(t => t.id > turn.id && nodes.has(t.turn_id));
+        view.insertBefore(node, next ? nodes.get(next.turn_id) : null);
+      }
+      nodes.set(turn.turn_id, node);
+    }
+  }
+  for (const [key, node] of nodes) if (!traces.turns.has(key)) node.remove();
+  if (!sorted.length) {
+    const empty = emptyRow("暂无结构化记录。启用此功能后的新轮次会出现在这里；历史日志可在完整轨迹底部查看，旧工具参数未记录。");
+    empty.classList.add("trace-empty"); view.append(empty);
+  }
+  $("traceOlder").hidden = !traces.more;
+  traceRestore(position);
+}
+async function loadTraces(reset = false, older = false) {
+  if (traces.busy && !reset) return;
+  traces.busy = true;
+  const seq = ++traces.seq, logs = state.logs;
+  const params = new URLSearchParams({ scope: traces.scope, level: logs.level, q: logs.q, limit: 40 });
+  if (older) params.set("before", traces.oldest);
+  else if (!reset && traces.cursor) params.set("after", traces.cursor);
+  try {
+    const data = await api("/api/traces?" + params);
+    if (seq !== traces.seq) return;
+    if (!reset && traces.generation && data.generation !== traces.generation) {
+      traces.busy = false; await loadTraces(true); return;
+    }
+    const changed = new Set();
+    if (reset) { traces.turns.clear(); traces.details.clear(); }
+    for (const turn of data.turns) {
+      if (traces.turns.get(turn.turn_id)?.updated_event_id !== turn.updated_event_id) changed.add(turn.turn_id);
+      traces.turns.set(turn.turn_id, turn);
+    }
+    traces.generation = data.generation;
+    if (!older) traces.cursor = data.cursor;
+    if (reset || older) { traces.more = data.has_more; traces.oldest = data.oldest; }
+    if (!reset && !older && data.has_more) setTimeout(() => loadTraces(false), 0);
+    const scopeValue = traces.scope;
+    $("traceScope").replaceChildren(new Option("全部会话与后台任务", ""), ...data.scopes.map(s => new Option(s.label, s.key)));
+    $("traceScope").value = scopeValue;
+    renderTraces(reset ? null : changed);
+    $("logMeta").textContent = `${traces.turns.size} 轮 · 保留 7 天 / 5000 轮 · 正文默认折叠`;
+  } catch (err) { if (seq === traces.seq) { toast(err.message, "bad"); stopLogPolling(); } }
+  finally { if (seq === traces.seq) traces.busy = false; }
+}
+async function loadLogs(reset) {
+  await loadTraces(reset);
+  if (traces.mode === "full" && $("rawLogPanel").open) await loadRawLogs(reset);
+}
+function setTraceMode(mode) {
+  const position = traceSnapshot(); traces.mode = mode;
+  for (const [id, value] of [["logCompact", "conversation"], ["logTraceOnly", "full"]]) {
+    $(id).classList.toggle("primary", mode === value); $(id).setAttribute("aria-pressed", String(mode === value));
+  }
+  $("rawLogPanel").hidden = mode !== "full";
+  renderTraces(); traceRestore(position, false);
+  if (mode === "full" && $("rawLogPanel").open) loadRawLogs(false);
 }
 
 function startLogPolling() {
@@ -2091,7 +2357,7 @@ $("logFollow").addEventListener("click", () => {
 });
 $("logRefresh").addEventListener("click", () => loadLogs(true));
 $("logClear").addEventListener("click", async () => {
-  if (!confirm("清空日志文件及其轮转备份？此操作不可撤销。")) return;
+  if (!confirm("永久清空全部结构化轨迹、日志文件及轮转备份？此操作不可撤销。")) return;
   try {
     const d = await api("/api/logs/clear", { method: "POST" });
     toast(d.message || "日志已清空", "good");
@@ -2100,18 +2366,11 @@ $("logClear").addEventListener("click", async () => {
     loadLogs(true);
   } catch (err) { toast(err.message, "bad"); }
 });
-$("logTraceOnly").addEventListener("click", () => {
-  state.logs.traceOnly = !state.logs.traceOnly;
-  const btn = $("logTraceOnly");
-  btn.classList.toggle("primary", state.logs.traceOnly);
-  btn.textContent = state.logs.traceOnly ? "看全部" : "只看轨迹";
-  for (const row of document.querySelectorAll(".logline")) {
-    row.classList.toggle(
-      "trace-only-hidden",
-      state.logs.traceOnly && row.dataset.trace !== "1" && !row.classList.contains("divider")
-    );
-  }
-});
+$("logTraceOnly").addEventListener("click", () => setTraceMode("full"));
+$("logCompact").addEventListener("click", () => setTraceMode("conversation"));
+$("traceScope").addEventListener("change", () => { traces.scope = $("traceScope").value; loadTraces(true); });
+$("traceOlder").addEventListener("click", () => loadTraces(false, true));
+$("rawLogPanel").addEventListener("toggle", () => { if ($("rawLogPanel").open) loadRawLogs(true); });
 
 $("reminderAdd").addEventListener("click", addReminder);
 $("reminderText").addEventListener("keydown", (e) => { if (e.key === "Enter") addReminder(); });

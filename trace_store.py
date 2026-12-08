@@ -143,21 +143,30 @@ class TraceStore:
         if not more:
             cursor = max(cursor, self.db._query("SELECT COALESCE(MAX(id),0) AS n FROM trace_events")[0]["n"])
         for row in rows:
-            events = self.db._query("SELECT id,kind,summary,created_at,call_id,payload FROM trace_events WHERE turn_id=? AND "
-                                    "kind IN ('message','delivery','tool_start','tool_end','tool_error','action_start','action_end','action_error') ORDER BY id", (row["turn_id"],))
-            messages, deliveries, tools = [], [], {}
+            # 在 SQLite 内只投影元数据，列表不读取/传输正文、参数或工具结果。
+            events = self.db._query(
+                "SELECT id,kind,created_at,call_id,"
+                "json_extract(payload,'$.role') AS role,json_extract(payload,'$.name') AS name,"
+                "json_extract(payload,'$.status') AS status,length(json_extract(payload,'$.text')) AS length,"
+                "json_extract(payload,'$.duration_ms') AS duration_ms,"
+                "json_extract(payload,'$.tag') AS tag,json_extract(payload,'$.level') AS level "
+                "FROM trace_events WHERE turn_id=? ORDER BY id", (row["turn_id"],))
+            messages, deliveries, tools, steps = [], [], {}, []
             for event in events:
-                payload = json.loads(event.pop("payload"))
-                if event["kind"] in ("message", "delivery"):
-                    item = {**event, "role": payload.get("role", "assistant"), "name": payload.get("name", ""),
-                            "status": payload.get("status", "received"), "length": len(str(payload.get("text", "")))}
-                    (messages if event["kind"] == "message" else deliveries).append(item)
-                else:
+                kind = event["kind"]
+                steps.append({key: event[key] for key in ("id", "kind", "created_at", "call_id", "tag", "level")})
+                if kind in ("message", "delivery"):
+                    item = {key: event[key] for key in ("id", "kind", "created_at", "call_id", "role", "name", "status", "length")}
+                    item["length"] = item["length"] or 0
+                    item["status"] = item["status"] or "received"
+                    (messages if kind == "message" else deliveries).append(item)
+                elif kind.startswith(("tool_", "action_")):
                     key = event["call_id"]
-                    tools[key] = {"call_id": key, "name": payload.get("name", event["summary"]),
-                                  "provider": "qq" if event["kind"].startswith("action") else "model",
-                                  "status": payload.get("status", "running"), "duration_ms": payload.get("duration_ms")}
-            row.update(messages=messages, deliveries=deliveries, tools=list(tools.values()))
+                    previous = tools.get(key, {})
+                    tools[key] = {"call_id": key, "name": event["name"] or previous.get("name", "未记录"),
+                                  "provider": "qq" if kind.startswith("action") else "model",
+                                  "status": event["status"] or "running", "duration_ms": event["duration_ms"]}
+            row.update(messages=messages, deliveries=deliveries, tools=list(tools.values()), steps=steps)
             if row["status"] != "running":
                 for tool in row["tools"]:
                     if tool["status"] == "running":
