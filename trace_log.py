@@ -90,3 +90,6 @@ def trace(
     if body is not None and str(body) != "":
         text += "\n" + str(body).rstrip("\n")
     logging.getLogger().log(level, text, stacklevel=2)
+    from runtime_trace import emit
+
+    emit("log", message % args if args else message, {"tag": tag, "level": logging.getLevelName(level), "body": body})

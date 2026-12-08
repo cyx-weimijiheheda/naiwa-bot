@@ -35,6 +35,10 @@ from message_utils import (
     strip_internal_metadata,
 )
 from proactive import proactive_tick, run_proactive, run_proactive_impl
+from runtime_trace import delivery as trace_delivery
+from runtime_trace import emit as trace_event
+from runtime_trace import message_text as _trace_message_text
+from runtime_trace import turn as trace_turn
 from scheduler import run_scheduler
 from sessions import SessionStore
 from state_db import StateDB
@@ -591,7 +595,19 @@ class Bridge:
 
     async def _process_buffer(self, user_id: str, buf: MessageBuffer) -> None:
         async with self._user_lock(user_id):
-            await self._process_buffer_impl(user_id, buf)
+            with trace_turn(getattr(self, "state_db", None), user_id):
+                rows = getattr(buf, "group_messages", []) or []
+                if rows:
+                    for row in rows:
+                        trace_event("message", "收到群消息", {"role": "user", "name": row.get("nickname") or row.get("sender_qq"),
+                                    "user_id": row.get("sender_qq"), "text": row.get("text", ""), "message_id": row.get("message_id")})
+                else:
+                    trace_event("message", "收到消息", {"role": "user", "name": getattr(buf, "sender_name", "") or user_id,
+                                "user_id": getattr(buf, "sender_id", "") or user_id, "text": buf.compose(),
+                                "images": getattr(buf, "images", []), "files": getattr(buf, "files", [])})
+                trace_event("buffer", "合并消息并进入处理", {"message_ids": getattr(buf, "message_ids", []),
+                            "images": getattr(buf, "images", []), "files": getattr(buf, "files", [])})
+                await self._process_buffer_impl(user_id, buf)
 
     async def _process_buffer_impl(self, user_id: str, buf: MessageBuffer) -> None:
         await handlers.process_buffer_impl(self, user_id, buf)
@@ -601,7 +617,27 @@ class Bridge:
     async def _call_action(
         self, action: str, params: dict[str, Any], timeout: float = 60.0
     ) -> dict[str, Any]:
-        return await media.call_action(self, action, params, timeout)
+        ident = os.urandom(16).hex()
+        started = time.monotonic()
+        trace_event("action_start", action, {"name": action, "method": "OneBot." + action, "arguments": params, "status": "running"}, ident)
+        outgoing = action.startswith(("send_", "upload_")) and action not in {"send_like"}
+        scope = group_key(str(params["group_id"])) if params.get("group_id") else str(params.get("user_id") or "")
+        message = params.get("message", params)
+        text = _trace_message_text(message)
+        try:
+            result = await media.call_action(self, action, params, timeout)
+        except BaseException as exc:
+            trace_event("action_error", action, {"name": action, "status": "cancelled" if isinstance(exc, asyncio.CancelledError) else "failed",
+                        "error": str(exc), "duration_ms": round((time.monotonic() - started) * 1000, 1)}, ident)
+            if outgoing:
+                status = "failed" if isinstance(exc, RuntimeError) or self.ws is None else "unknown"
+                trace_delivery(scope, text, status=status, message=message, error=str(exc), db=getattr(self, "state_db", None))
+            raise
+        trace_event("action_end", action, {"name": action, "status": "completed", "result": result,
+                    "duration_ms": round((time.monotonic() - started) * 1000, 1)}, ident)
+        if outgoing:
+            trace_delivery(scope, text, status="confirmed", message=message, db=getattr(self, "state_db", None))
+        return result
 
     async def _send_private_file(self, user_id: str, target: str, name: str) -> None:
         await media.send_private_file(self, user_id, target, name)
@@ -971,8 +1007,10 @@ class Bridge:
             return
         if target in self.web_replies:
             await self.web_replies[target].put(text)
+            trace_delivery(target, text, status="confirmed", db=getattr(self, "state_db", None))
             return
         if self.ws is None:
+            trace_delivery(target, text, status="failed", error="WebSocket 未连接", db=getattr(self, "state_db", None))
             _trace("send", "WS 未连接，无法发送：%s", text[:80], level=logging.WARNING)
             return
         scene, raw_id = parse_key(target)
@@ -986,7 +1024,12 @@ class Bridge:
                 "action": "send_private_msg",
                 "params": {"user_id": to_id(raw_id), "message": text},
             }
-        await self.ws.send(json.dumps(payload, ensure_ascii=False))
+        try:
+            await self.ws.send(json.dumps(payload, ensure_ascii=False))
+        except Exception as exc:
+            trace_delivery(target, text, status="unknown", error=str(exc), db=getattr(self, "state_db", None))
+            raise
+        trace_delivery(target, text, status="submitted", db=getattr(self, "state_db", None))
         _trace(
             "send",
             "已发送到 %s（%s）%d tok",

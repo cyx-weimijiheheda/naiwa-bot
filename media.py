@@ -14,6 +14,8 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 
 from file_utils import download_file, safe_filename, save_base64_data
+from runtime_trace import delivery as trace_delivery
+from runtime_trace import message_text
 from targets import parse_key, to_id
 from vision_client import download_image
 
@@ -107,7 +109,12 @@ async def send_segments(bridge: Any, target: str, segments: list[dict[str, Any]]
             "action": "send_private_msg",
             "params": {"user_id": to_id(raw_id), "message": segments},
         }
-    await bridge.ws.send(json.dumps(payload, ensure_ascii=False))
+    try:
+        await bridge.ws.send(json.dumps(payload, ensure_ascii=False))
+    except Exception as exc:
+        trace_delivery(target, message_text(segments), status="unknown", message=segments, error=str(exc), db=getattr(bridge, "state_db", None))
+        raise
+    trace_delivery(target, message_text(segments), status="submitted", message=segments, db=getattr(bridge, "state_db", None))
     logging.info("已发送到 %s（%s）：%s", target, scene, segments[0]["type"])
 
 

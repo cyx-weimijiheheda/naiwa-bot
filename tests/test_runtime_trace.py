@@ -1,0 +1,134 @@
+import asyncio
+import json
+from types import SimpleNamespace
+
+import pytest
+from agno.tools import Function
+from agno.tools.function import FunctionCall
+
+from runtime_trace import CURRENT, delivery, emit, tool_hook, turn
+from state_db import StateDB
+from trace_log import trace
+from trace_store import TraceStore
+
+
+def test_tools_keep_full_arguments_results_and_real_method_name(tmp_path):
+    db = StateDB(tmp_path / "state.db")
+    value = "长参数\n" * 5000
+
+    def echo(value: str):
+        return {"result": value * 3}
+
+    tool = Function(name="echo", entrypoint=echo, parameters={"type": "object", "properties": {"value": {"type": "string"}}})
+    agent = SimpleNamespace(tools=[tool])
+    with turn(db, "g:1") as context:
+        assert tool_hook("echo", echo, {"value": value}, agent) == {"result": value * 3}
+        emit("candidate", "候选", {"text": "不能作为已发送内容"})
+        delivery("g:1", "实际消息", status="submitted")
+        trace("model", "模型结束", body="诊断正文")
+    full = TraceStore(db).detail(context.turn_id)
+    calls = [event for event in full["events"] if event["kind"].startswith("tool_")]
+    assert len(calls) == 2 and calls[0]["call_id"] == calls[1]["call_id"]
+    assert calls[0]["payload"]["arguments"] == {"value": value}
+    assert calls[0]["payload"]["method"].endswith(".<locals>.echo")
+    assert calls[1]["payload"]["result"] == {"result": value * 3}
+    summary = TraceStore(db).listing({"g:1"})["turns"][0]
+    assert len(summary["deliveries"]) == 1
+    assert "实际消息" not in json.dumps(summary, ensure_ascii=False)
+    assert "不能作为已发送内容" not in json.dumps(summary, ensure_ascii=False)
+    assert len(summary["tools"]) == 1
+
+
+def test_actual_agno_async_execution_hook_preserves_tool_result(tmp_path):
+    db = StateDB(tmp_path / "state.db")
+
+    async def echo(value: str) -> str:
+        return value + "!"
+
+    fn = Function(name="echo", entrypoint=echo, tool_hooks=[tool_hook])
+    fn.process_entrypoint()
+    call = FunctionCall(function=fn, arguments={"value": "hello"})
+
+    async def scenario():
+        with turn(db, "10001") as context:
+            await call.aexecute()
+            assert call.result == "hello!"
+        events = TraceStore(db).detail(context.turn_id)["events"]
+        assert [e["kind"] for e in events].count("tool_start") == 1
+        assert next(e for e in events if e["kind"] == "tool_end")["payload"]["result"] == "hello!"
+
+    asyncio.run(scenario())
+
+
+def test_concurrent_turns_do_not_share_tools_or_messages(tmp_path):
+    db = StateDB(tmp_path / "state.db")
+
+    async def scenario(scope):
+        async def echo(value):
+            await asyncio.sleep(0)
+            return value
+        with turn(db, scope):
+            emit("message", "输入", {"text": scope, "user_id": scope})
+            assert await tool_hook("echo", echo, {"value": scope}) == scope
+            delivery(scope, scope, status="confirmed")
+
+    async def both():
+        await asyncio.gather(scenario("g:1"), scenario("g:2"))
+        assert CURRENT.get() is None
+
+    asyncio.run(both())
+    store = TraceStore(db)
+    for scope in ("g:1", "g:2"):
+        full = store.detail(store.listing({scope})["turns"][0]["turn_id"])
+        assert all(e["payload"].get("result", scope) == scope for e in full["events"])
+
+
+def test_error_cancel_and_clearing_active_turn_do_not_resurrect_content(tmp_path):
+    db = StateDB(tmp_path / "state.db")
+    store = TraceStore(db)
+    with pytest.raises(ValueError), turn(db, "1"):
+        tool_hook("fail", lambda: (_ for _ in ()).throw(ValueError("failure")), {})
+    failed = store.listing({"1"})["turns"][0]
+    assert failed["status"] == "failed"
+    assert failed["tools"][0]["status"] == "failed"
+    with turn(db, "2") as context:
+        emit("message", "输入", {"text": "旧正文"})
+        generation = store.generation()
+        store.delete()
+        delivery("2", "不能写回已删除轮次", status="submitted")
+    assert store.detail(context.turn_id) is None
+    assert store.generation() != generation
+    assert store.listing({"1", "2"})["turns"] == []
+
+
+def test_incremental_cursor_pagination_and_member_delete(tmp_path):
+    db = StateDB(tmp_path / "state.db")
+    store = TraceStore(db)
+    ids = []
+    for scope in ("g:1", "g:1", "g:2"):
+        with turn(db, scope) as context:
+            ids.append(context.turn_id)
+            emit("message", "输入", {"user_id": "member", "text": "正文"})
+    first = store.listing({"g:1"}, limit=1)
+    assert first["has_more"]
+    older = store.listing({"g:1"}, before=first["oldest"], limit=1)
+    assert older["turns"][0]["turn_id"] != first["turns"][0]["turn_id"]
+    cursor = store.listing({"g:1"})["cursor"]
+    store.event(ids[0], "log", "新事件")
+    update = store.listing({"g:1"}, after=cursor)
+    assert [r["turn_id"] for r in update["turns"]] == [ids[0]]
+    store.delete("g:1", member="member")
+    assert store.listing({"g:1"})["turns"] == []
+    assert len(store.listing({"g:2"})["turns"]) == 1
+
+
+def test_cross_scope_delivery_gets_its_own_turn_and_unknown_is_not_confirmed(tmp_path):
+    db = StateDB(tmp_path / "state.db")
+    with turn(db, "g:1"):
+        delivery("10001", "单独的通知", status="unknown", db=db)
+        assert CURRENT.get().scope == "g:1"
+    store = TraceStore(db)
+    assert store.listing({"g:1"})["turns"][0]["deliveries"] == []
+    notification = store.listing({"10001"})["turns"][0]
+    assert notification["status"] == "unknown"
+    assert notification["deliveries"][0]["status"] == "unknown"

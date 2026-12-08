@@ -30,6 +30,9 @@ from agno.models.openai import OpenAIChat
 
 from group_control import group_control_instructions
 from message_utils import persona_system_prompt
+from runtime_trace import CURRENT, tool_hook
+from runtime_trace import emit as trace_event
+from runtime_trace import turn as trace_turn
 from search_control import SEARCH_TURN, SearchControl, SearchTurn
 from trace_log import estimate_tokens
 from trace_log import trace as _trace
@@ -787,6 +790,7 @@ class AgentClient:
                 else self.cfg.get("history_turns", 20)
             ),
             tools=self._build_tools(full_access, user_id),
+            tool_hooks=[tool_hook],
             # 人设放 system instructions：agno 会把 user prompt 写进会话历史，
             # 整套人设若每轮都塞进 user prompt，下一轮就会在“对话”里看见提示词。
             instructions=(
@@ -808,7 +812,13 @@ class AgentClient:
 
     # ---- 主调用 ----
 
-    async def run(
+    async def run(self, prompt: str, thread_id: str | None = None, **kwargs) -> tuple[str, str | None]:
+        if CURRENT.get() is not None or not self.cfg.get("state_db_file"):
+            return await self._run_traced(prompt, thread_id, **kwargs)
+        with self._get_state_db() as db, trace_turn(db, kwargs.get("user_id") or "background", source="background"):
+            return await self._run_traced(prompt, thread_id, **kwargs)
+
+    async def _run_traced(
         self,
         prompt: str,
         thread_id: str | None = None,
@@ -831,6 +841,8 @@ class AgentClient:
         )
         effort = str(reasoning_effort or "").strip() or None
         session_id = str(thread_id or "").strip() or f"session-{uuid.uuid4().hex}"
+        trace_event("model_start", model_name, {"model": model_name, "session_id": session_id,
+                    "stream": self._force_stream, "prompt": prompt, "images": image_paths or []})
         agent = self._get_agent(
             model_name,
             effort,
@@ -890,6 +902,7 @@ class AgentClient:
             SEARCH_TURN.reset(search_token)
 
         content = self._output_content(run_output, session_id)
+        trace_event("candidate", "模型候选回复", {"text": content, "session_id": session_id})
         # 用网关回报的真实用量，不做字符估算
         metrics = getattr(run_output, "metrics", None)
         in_tok = int(getattr(metrics, "input_tokens", 0) or 0)
