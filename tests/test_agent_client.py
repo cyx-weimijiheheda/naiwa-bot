@@ -487,3 +487,38 @@ def test_search_tools_share_run_budget_and_reset_after_run(tmp_path, monkeypatch
     asyncio.run(client.run("查资料", user_id="alice"))
     assert SEARCH_TURN.get() is None
     assert calls == ["web"]
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_trace_records_sdk_rejected_tools_in_stream_and_nonstream(tmp_path, monkeypatch, stream):
+    from runtime_trace import turn
+    from state_db import StateDB
+    from trace_store import TraceStore
+
+    client = make_client(tmp_path, monkeypatch, api_force_stream=stream)
+    rejected = SimpleNamespace(tool_call_id="sdk-reject", tool_name="unknown_tool", tool_args={"text": "完整参数"}, tool_call_error=True, result="Unknown tool")
+    output = FakeRunOutput()
+    output.tools = [rejected]
+
+    class RejectedAgent(FakeAgent):
+        async def arun(self, prompt, **kwargs):
+            return output
+
+    class StreamAgent(FakeAgent):
+        async def arun(self, prompt, **kwargs):
+            yield SimpleNamespace(event="ToolCallError", tool=rejected, error="Unknown tool")
+            yield SimpleNamespace(event="RunCompleted", tools=[rejected], content="回复", session_id="s-1")
+
+    monkeypatch.setattr(client, "_get_agent", lambda *args, **kwargs: StreamAgent() if stream else RejectedAgent())
+    db = StateDB(tmp_path / "traces.db")
+
+    async def scenario():
+        with turn(db, "10001") as context:
+            await client.run("测试", user_id="10001")
+        return context.turn_id
+
+    detail = TraceStore(db).detail(asyncio.run(scenario()))
+    starts = [e for e in detail["events"] if e["kind"] == "tool_start"]
+    assert len(starts) == 1
+    assert starts[0]["payload"]["arguments"] == {"text": "完整参数"}
+    assert len([e for e in detail["events"] if e["kind"] == "tool_error"]) == 1

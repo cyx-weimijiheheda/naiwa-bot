@@ -429,9 +429,17 @@ pip install -r requirements-web.txt
 
 | 标签页 | 用途 |
 | --- | --- |
-| 日志 | 跟随尾部自动刷新；可按级别（INFO / WARNING / ERROR …）与关键字过滤；向上翻阅时不会被自动滚屏打断 |
+| 日志 | “对话 / 完整轨迹”双视图；按会话、级别与关键字筛选，跟随更新与加载更早轮次；上翻不打断 |
 | 提醒 / 待办 / 任务 | 列表与增删改。待办可完成与删除，提醒可标记完成或取消，任务可取消 |
 | 聊天 | 与 QQ 共用同一套命令与处理管线 |
+
+日志默认进入**对话**视图，只列出收到的消息、实际发送记录和本轮工具摘要；所有消息正文（包括短文字）默认折叠。模型候选仅出现在**完整轨迹**中，不冒充已经发送的回复。发送状态区分“已提交 · 未确认送达”“已确认发送”“失败”和“送达未知”。
+
+完整轨迹按轮次展示缓冲、模型请求、工具、候选、发送及异常等事件。工具调用按 ID 归并，点击可查看实际 Python 方法全称或 `OneBot.<action>`；参数和结果/错误分别折叠，可复制完整内容。SDK 在执行前拒绝的调用也会记录，未执行的方法明确标为“未记录”。轮询、刷新和视图切换会保留各自的展开状态。底部另有折叠的原始系统日志，功能启用前的历史日志仍可阅读；旧日志没有记录的工具参数无法补出。
+
+轨迹增量存入 `state_db_file` 的 `trace_turns` / `trace_events` 表，列表接口只返回元数据，打开正文才请求单轮详情。默认保留最近 **7 天、最多 5000 轮**，开始新轮次时清理已结束的旧轮次，运行中轮次不被清理。进程重启时把遗留运行标为中断。“清除日志”会永久清空全部结构化轨迹及日志文件；永久删除上下文时同步删除该会话轨迹，清除旧成员记录时整轮删除含该成员的混合轮次，避免工具结果残留。操作在途的旧轮次不会重新写回已删除内容。
+
+日志页的会话筛选独立于顶部作用域，支持群、私聊、Web 会话和后台任务。`GET /api/traces` 支持 `scope`、`after`、`before`、`limit`、`q`、`level`；`GET /api/traces/{turn_id}` 返回完整详情，沿用工作台认证。这里的完整轨迹是运行时实际记录的请求、工具和状态，不能补回模型服务商未提供的内部推理。
 
 顶部**作用域切换器**决定你在管理谁的数据：
 
@@ -606,9 +614,19 @@ sudo systemctl enable --now naiwa-bot
 
 ```bash
 python -m pip install -r requirements-dev.txt
-python -m pytest        # 300+ 用例
+python -m pytest
 ruff check .
 ```
+
+轨迹界面还提供独立浏览器回归（仅使用临时数据，不读取实际配置或连接 QQ）。安装 Node.js、系统 Chromium 及测试用 Playwright 后运行：
+
+```bash
+npm install --prefix /tmp/naiwa-browser-check playwright --no-audit --no-fund
+NODE_PATH=/tmp/naiwa-browser-check/node_modules node tests/browser/trace_panel.cjs
+# 可通过 CHROMIUM、PYTHON、TRACE_TEST_PORT 指定浏览器、Python 和临时端口
+```
+
+检查覆盖 1280 / 390 / 320 像素布局、正文默认折叠、调用详情、状态合并、展开状态、滚动位置、历史分页及安全文本渲染。截图保存到系统临时目录。
 
 版本变更见 [CHANGELOG.md](CHANGELOG.md)。
 

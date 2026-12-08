@@ -132,3 +132,49 @@ def test_cross_scope_delivery_gets_its_own_turn_and_unknown_is_not_confirmed(tmp
     notification = store.listing({"10001"})["turns"][0]
     assert notification["status"] == "unknown"
     assert notification["deliveries"][0]["status"] == "unknown"
+
+
+def test_sdk_rejected_calls_are_recorded_once_and_hook_failures_are_not_duplicated(tmp_path):
+    from runtime_trace import sdk_tool_failure
+
+    db = StateDB(tmp_path / "state.db")
+    with turn(db, "1") as context:
+        rejected = SimpleNamespace(tool_call_id="bad-1", tool_name="missing", tool_args={"value": "full"}, tool_call_error=True, result="Unknown tool")
+        sdk_tool_failure(rejected, "Unknown tool")
+        sdk_tool_failure(rejected)
+        with pytest.raises(ValueError):
+            tool_hook("broken", lambda value: (_ for _ in ()).throw(ValueError("failure")), {"value": "arg"})
+        failed = SimpleNamespace(tool_call_id="bad-2", tool_name="broken", tool_args={"value": "arg"}, tool_call_error=True, result="failure")
+        sdk_tool_failure(failed)
+        sdk_tool_failure(failed)
+    full = TraceStore(db).detail(context.turn_id)
+    starts = [e for e in full["events"] if e["kind"] == "tool_start"]
+    assert len(starts) == 2
+    assert starts[0]["payload"]["arguments"] == {"value": "full"}
+    assert starts[0]["payload"]["method"] is None  # SDK 拒绝前未真正调用，不杜撰方法全称。
+    assert len([e for e in full["events"] if e["kind"] == "tool_error"]) == 2
+
+
+def test_cancelled_async_tools_and_generator_results_are_preserved(tmp_path):
+    db = StateDB(tmp_path / "state.db")
+
+    def chunks():
+        yield "first"
+        yield {"second": True}
+        return "final"
+
+    async def scenario():
+        async def cancelled():
+            raise asyncio.CancelledError()
+        with pytest.raises(asyncio.CancelledError), turn(db, "1"):
+            await tool_hook("cancelled", cancelled, {})
+        with turn(db, "2") as context:
+            assert list(tool_hook("chunks", chunks, {})) == ["first", {"second": True}]
+        full = TraceStore(db).detail(context.turn_id)
+        assert next(e for e in full["events"] if e["kind"] == "tool_end")["payload"]["result"] == {
+            "chunks": ["first", {"second": True}], "return": "final"}
+
+    asyncio.run(scenario())
+    summary = TraceStore(db).listing({"1"})["turns"][0]
+    assert summary["status"] == "cancelled"
+    assert summary["tools"][0]["status"] == "cancelled"

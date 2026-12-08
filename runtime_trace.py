@@ -9,7 +9,7 @@ import time
 import uuid
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from trace_store import TraceStore
@@ -22,6 +22,8 @@ class TraceContext:
     scope: str
     deliveries: int = 0
     delivery_problem: str = ""
+    hook_failures: list = field(default_factory=list)
+    sdk_failures: set = field(default_factory=set)
 
 
 CURRENT: ContextVar[TraceContext | None] = ContextVar("runtime_trace", default=None)
@@ -114,6 +116,31 @@ def delivery(scope: str, text: str, *, status: str, message=None, error: str = "
             CURRENT.reset(token)
 
 
+def sdk_tool_failure(tool, error: str = "") -> None:
+    """补记 SDK 在 middleware 之前拒绝的调用（未知工具、参数解析失败等）。"""
+    context = CURRENT.get()
+    if context is None or tool is None or not (error or getattr(tool, "tool_call_error", False)):
+        return
+    name = getattr(tool, "tool_name", None) or "未知工具"
+    args = getattr(tool, "tool_args", None)
+    result = getattr(tool, "result", None)
+    wire_id = getattr(tool, "tool_call_id", None)
+    key = wire_id or (name, repr(args), str(error or result))
+    if key in context.sdk_failures:
+        return
+    context.sdk_failures.add(key)
+    # 已进入 middleware 的失败有更准确的方法与耗时，不追加第二个调用卡片。
+    for index, (hook_name, hook_args) in enumerate(context.hook_failures):
+        if hook_name == name and hook_args == args:
+            context.hook_failures.pop(index)
+            return
+    ident = uuid.uuid4().hex
+    emit("tool_start", name, {"name": name, "method": None, "arguments": args,
+                             "sdk_call_id": wire_id, "status": "running"}, ident)
+    emit("tool_error", name, {"name": name, "status": "failed", "result": result,
+                             "error": error or str(result or "SDK 拒绝执行工具"), "sdk_call_id": wire_id}, ident)
+
+
 def tool_hook(name, function, args, agent=None):
     """同步/异步通用 middleware；保留真实返回类型和异常语义。"""
     if CURRENT.get() is None:
@@ -137,6 +164,8 @@ def tool_hook(name, function, args, agent=None):
 
     def finish(value=None, error=None):
         status = "completed" if error is None else "cancelled" if isinstance(error, (asyncio.CancelledError, GeneratorExit)) else "failed"
+        if error is not None and CURRENT.get() is not None:
+            CURRENT.get().hook_failures.append((name, public_args))
         emit("tool_end" if error is None else "tool_error", name,
              {"name": name, "method": method, "status": status, "duration_ms": round((time.monotonic() - started) * 1000, 1),
               "result": value, "error": str(error) if error else ""}, ident)

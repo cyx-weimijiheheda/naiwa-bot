@@ -30,7 +30,7 @@ from agno.models.openai import OpenAIChat
 
 from group_control import group_control_instructions
 from message_utils import persona_system_prompt
-from runtime_trace import CURRENT, tool_hook
+from runtime_trace import CURRENT, sdk_tool_failure, tool_hook
 from runtime_trace import emit as trace_event
 from runtime_trace import turn as trace_turn
 from search_control import SEARCH_TURN, SearchControl, SearchTurn
@@ -711,6 +711,8 @@ class AgentClient:
             yield_run_output=True,
         ):
             event_type = getattr(event, "event", "")
+            if event_type == "ToolCallError":
+                sdk_tool_failure(getattr(event, "tool", None), str(getattr(event, "error", "") or ""))
             if event_type in {"RunError", "RunCancelled"}:
                 detail = getattr(event, "content", None) or getattr(event, "reason", None) or "模型请求未完成"
                 raise AgentError(f"模型流式请求失败：{detail}", thread_id=session_id)
@@ -901,6 +903,8 @@ class AgentClient:
         finally:
             SEARCH_TURN.reset(search_token)
 
+        for tool in getattr(run_output, "tools", None) or []:
+            sdk_tool_failure(tool)
         content = self._output_content(run_output, session_id)
         trace_event("candidate", "模型候选回复", {"text": content, "session_id": session_id})
         # 用网关回报的真实用量，不做字符估算

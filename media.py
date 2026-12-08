@@ -97,6 +97,7 @@ async def send_segments(bridge: Any, target: str, segments: list[dict[str, Any]]
     图片、视频、表情（face/mface）全部经由这里，改这一处即覆盖所有媒体类型。
     """
     if bridge.ws is None:
+        trace_delivery(target, message_text(segments), status="failed", message=segments, error="WebSocket 未连接", db=getattr(bridge, "state_db", None))
         raise ConnectionError("WebSocket 未连接")
     scene, raw_id = parse_key(target)
     if scene == "group":
