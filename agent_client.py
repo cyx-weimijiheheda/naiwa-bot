@@ -35,6 +35,7 @@ from runtime_trace import CURRENT, register_tools, sdk_tool_failure, tool_hook
 from runtime_trace import emit as trace_event
 from runtime_trace import turn as trace_turn
 from search_control import SEARCH_TURN, SearchControl, SearchTurn
+from session_identity import bind_session
 from trace_log import estimate_tokens
 from trace_log import trace as _trace
 from vision_client import BROWSER_UA
@@ -736,6 +737,7 @@ class AgentClient:
         async for event in agent.arun(
             prompt,
             session_id=session_id,
+            user_id=getattr(agent, "user_id", None),
             images=images,
             stream=True,
             yield_run_output=True,
@@ -822,6 +824,7 @@ class AgentClient:
             memory_on = False
         agent = _TracedAgent(
             model=self._make_model(model, reasoning_effort, timeout),
+            user_id=user_id or None,
             db=self.db,
             memory_manager=self._get_memory_manager() if memory_on else None,
             enable_agentic_memory=memory_on,
@@ -892,6 +895,7 @@ class AgentClient:
         )
         effort = str(reasoning_effort or "").strip() or None
         session_id = str(thread_id or "").strip() or f"session-{uuid.uuid4().hex}"
+        session_id = bind_session(self.db, self.cfg, session_id, user_id)
         trace_event("model_start", model_name, {"model": model_name, "session_id": session_id,
                     "stream": self._force_stream, "prompt": prompt, "images": image_paths or []})
         agent = self._get_agent(
@@ -936,6 +940,7 @@ class AgentClient:
                     agent.arun(
                         prompt,
                         session_id=session_id,
+                        user_id=user_id or None,
                         images=images or None,
                     ),
                     timeout=effective_timeout,
@@ -983,6 +988,9 @@ class AgentClient:
         if not content:
             raise AgentError("模型没有返回结果", thread_id=session_id)
         new_session_id = str(run_output.session_id or session_id)
+        if user_id and new_session_id != session_id:
+            logging.warning("模型返回了不同线程 ID，保留本轮已绑定线程：%s", user_id)
+            new_session_id = session_id
         return content, new_session_id
 
     async def close(self) -> None:

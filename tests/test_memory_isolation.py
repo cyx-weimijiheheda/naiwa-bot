@@ -37,12 +37,13 @@ def test_write_does_not_leak_between_users(tmp_path):
     assert "A 的专属记忆" not in bridge._read_memory("3997107559")
 
 
-def test_falls_back_to_shared_file_when_user_file_missing(tmp_path):
-    """用户还没自己的文件时，退回共享 memory.md，不至于丢光记忆。"""
+def test_missing_user_memory_never_reads_legacy_shared_file(tmp_path):
+    """用户还没有专属记忆时，不把共享文件中的其他人资料注入进来。"""
     shared = tmp_path / "memory.md"
     shared.write_text("共享记忆内容", encoding="utf-8")
     bridge = _bare_bridge(shared)
-    assert "共享记忆内容" in bridge._read_memory("3997107559")
+    assert bridge._read_memory("3997107559") == ""
+    assert "共享记忆内容" in bridge._read_memory("")
 
 
 def test_user_file_takes_precedence_over_shared(tmp_path):

@@ -329,7 +329,7 @@ def test_roleplay_prompt_injects_memory_file():
             os.environ["FAKE_AGENT_REPLY"] = "……嗯。"
             bridge, store = make_bridge(tmp)
             bridge.memory_path = Path(tmp) / "memory.md"
-            bridge.memory_path.write_text("记得：主人喜欢看书。", encoding="utf-8")
+            bridge._memory_path_for("10001").write_text("记得：主人喜欢看书。", encoding="utf-8")
             buf = MessageBuffer("10001", bridge.cfg)
             buf.add_text("你好")
             await bridge._process_buffer("10001", buf)
@@ -445,7 +445,7 @@ def test_proactive_prompt_injects_memory_file():
             os.environ["FAKE_AGENT_REPLY"] = "……有安排。"
             bridge, store = make_bridge(tmp)
             bridge.memory_path = Path(tmp) / "memory.md"
-            bridge.memory_path.write_text("记得：下午有课。", encoding="utf-8")
+            bridge._memory_path_for("10001").write_text("记得：下午有课。", encoding="utf-8")
             store.set_persona_thread("10001", "thread-old")
             await bridge._run_proactive("10001", "manual", record=False)
             os.environ.pop("FAKE_AGENT_PROMPT_FILE", None)
@@ -465,7 +465,7 @@ def test_proactive_prompt_injects_trending_and_filtered_memory(monkeypatch):
             os.environ["FAKE_AGENT_REPLY"] = "……热梗有意思。"
             bridge, store = make_bridge(tmp, proactive_trending_enabled=True)
             bridge.memory_path = Path(tmp) / "memory.md"
-            bridge.memory_path.write_text(
+            bridge._memory_path_for("10001").write_text(
                 "**用户身份与关系**\n"
                 "- 主人是西安交大学生\n"
                 "- 可视为女友\n\n"
@@ -1085,7 +1085,7 @@ def test_resume_task_stage_continues_on_confirm(monkeypatch):
                 json.dumps(
                     {
                         "id": "ts-1",
-                        "kind": "task_stage",
+                        "kind": "task_stage", "user_id": "10001",
                         "status": "answered",
                         "reply": "继续",
                         "thread_id": "thread-task",
@@ -1127,7 +1127,7 @@ def test_resume_task_stage_stops_on_stop(monkeypatch):
                 json.dumps(
                     {
                         "id": "ts-1",
-                        "kind": "task_stage",
+                        "kind": "task_stage", "user_id": "10001",
                         "status": "answered",
                         "reply": "停止",
                         "thread_id": "thread-task",
@@ -1169,7 +1169,7 @@ def test_pending_task_stage_blocks_other_messages(monkeypatch):
                 json.dumps(
                     {
                         "id": "ts-1",
-                        "kind": "task_stage",
+                        "kind": "task_stage", "user_id": "10001",
                         "status": "waiting",
                         "thread_id": "thread-task",
                     },
@@ -1546,7 +1546,7 @@ def test_poke_does_not_answer_pending_confirmation_or_resume_task(monkeypatch):
     async def scenario():
         with tempfile.TemporaryDirectory() as tmp:
             bridge, store = make_bridge(tmp)
-            pending = {"id": "waiting", "kind": "task_stage", "status": "waiting", "thread_id": "task-1", "question": "继续吗"}
+            pending = {"id": "waiting", "kind": "task_stage", "user_id": "10001", "status": "waiting", "thread_id": "task-1", "question": "继续吗"}
             bridge.pending_path.write_text(json.dumps(pending), encoding="utf-8")
             monkeypatch.setattr(bridge, "_wait_and_process", lambda *a: asyncio.sleep(0))
             await bridge._on_event({"post_type": "notice", "notice_type": "notify", "sub_type": "poke",

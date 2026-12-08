@@ -10,6 +10,7 @@ from typing import Any
 from agent_client import AgentError
 from call_policy import resolve_policy, run_with_policy
 from message_utils import chunk_reply
+from session_identity import pending_owner
 
 
 async def start_task_stage(
@@ -52,6 +53,10 @@ async def resume_task_stage(bridge: Any, user_id: str) -> None:
             if not isinstance(data, dict) or data.get("kind") != "task_stage":
                 return
             if data.get("status") != "answered":
+                return
+            owner = pending_owner(bridge, data)
+            if not owner or owner != str(user_id) or str(data.get("reply_user_id") or owner) != owner:
+                logging.warning("忽略不属于本账号的任务续跑确认：%s", user_id)
                 return
             reply_text = str(data.get("reply") or "").strip()
             thread_id = str(data.get("thread_id") or "")

@@ -13,6 +13,7 @@ from typing import Any
 
 import message_utils
 import schema
+from session_identity import pending_owner
 
 
 def _unique_dest(dest_dir: Path, name: str) -> Path:
@@ -170,6 +171,12 @@ def capture_pending_reply(bridge: Any, user_id: str, text: str) -> dict[str, Any
     normalized = schema.normalize_pending(data)
     if normalized is None or normalized.get("status") != "waiting":
         return None
+    if normalized.get("kind") == "task_stage":
+        owner = pending_owner(bridge, normalized)
+        if not owner or owner != str(user_id):
+            return None
+        normalized["user_id"] = owner
+        normalized["reply_user_id"] = str(user_id)
     normalized["status"] = "answered"
     normalized["reply"] = text
     normalized["replied_at"] = dt.datetime.now().isoformat(timespec="seconds")
@@ -207,6 +214,7 @@ def write_pending_task_stage(
         {
             "id": f"task-stage-{int(dt.datetime.now().timestamp())}",
             "kind": "task_stage",
+            "user_id": str(user_id),
             "question": "继续执行任务？",
             "original_prompt": original_prompt,
             "thread_id": thread_id,

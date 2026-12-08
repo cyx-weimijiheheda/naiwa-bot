@@ -836,13 +836,10 @@ class Bridge:
     def _read_memory(self, user_id: str = "") -> str:
         """读长期记忆。
 
-        优先读该用户自己的文件；没有就退回旧的共享 memory.md ——
-        迁移期用户还没生成自己的文件时，不至于突然丢掉全部记忆。
+        指定用户时只读其专属文件，不回退读取可能混有他人信息的旧共享记忆。
         """
         try:
             candidates = [self._memory_path_for(user_id)]
-            if candidates[0] != self.memory_path:
-                candidates.append(self.memory_path)
             for path in candidates:
                 if path.exists():
                     text = path.read_text(encoding="utf-8", errors="replace")[:8000].strip()

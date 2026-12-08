@@ -378,7 +378,7 @@ def _ensure_thread_owner(
     误用了固定 ID，就会让两个人共享同一段上下文。这里做一次反查：
     发现线程归属别的键时，丢弃旧线程重新开始，宁可丢历史也不串人。
     """
-    getter = getattr(bridge.store, "get_persona_thread", None)
+    getter = getattr(bridge.store, "get_persona_thread" if field == "persona_thread_id" else "get_thread", None)
     thread_id = getter(key) if callable(getter) else None
     if not thread_id:
         return thread_id
@@ -394,7 +394,7 @@ def _ensure_thread_owner(
             key,
             key,
         )
-        resetter = getattr(bridge.store, "set_persona_thread", None)
+        resetter = getattr(bridge.store, "set_persona_thread" if field == "persona_thread_id" else "set_thread", None)
         if callable(resetter):
             resetter(key, "")
         return None
@@ -964,7 +964,7 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                 sticker_infos,
                 video_infos=video_infos or None,
             )
-            thread_id = bridge.store.get_thread(user_id)
+            thread_id = _ensure_thread_owner(bridge, user_id, "thread_id")
         prompt += _local_knowledge_context(bridge, text)
         qq_context, allowed_reply_ids, allowed_poke_users = interaction_context(bridge, user_id, buf)
         prompt += qq_context

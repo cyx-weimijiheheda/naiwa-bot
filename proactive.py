@@ -213,7 +213,8 @@ async def proactive_tick(bridge: Any, now: dt.datetime | None = None) -> None:
             continue
         state = prepare_state(bridge.store.get_proactive_state(user_id), now)
         busy = user_id in bridge.busy_users
-        next_c = next_class(classes, now)
+        personal_owners = bridge.cfg.get("private_full_access_qq") or bridge.cfg.get("full_access_qq", [])
+        next_c = next_class(classes, now) if personal_owners and str(user_id) == str(personal_owners[0]) else None
         due, class_key = class_reminder_due(next_c, now, bridge.cfg, state, busy=busy)
         if due:
             await run_proactive(bridge, user_id, "class", class_key=class_key, now=now)
@@ -272,19 +273,21 @@ async def run_proactive_impl(
         with bridge.store.batch():
             now = now or dt.datetime.now()
             state = prepare_state(bridge.store.get_proactive_state(user_id), now)
-            notes_text = bridge._read_notes()
+            personal_owners = bridge.cfg.get("private_full_access_qq") or bridge.cfg.get("full_access_qq", [])
+            primary_owner = bool(personal_owners) and str(user_id) == str(personal_owners[0])
+            notes_text = bridge._read_notes() if primary_owner else ""
             trending_text = ""
             if source != "class":
                 trending_text = get_cached_trending_context(bridge.cfg)
             class_hint = ""
-            if source == "class":
+            if source == "class" and primary_owner:
                 next_c = next_class(load_timetable(bridge.timetable_path), now)
                 if next_c:
                     class_hint = (
                         f"下一节课：{next_c['name']}，{next_c['start']}，"
                         f"地点：{next_c.get('location') or '未知'}"
                     )
-            memory_text = filter_memory_for_proactive(bridge._read_memory())
+            memory_text = filter_memory_for_proactive(bridge._read_memory(user_id))
             topic_history = {
                 "avoid_events": state.get("avoid_events", []),
                 "categories": state.get("category_counts", {}),
@@ -305,7 +308,9 @@ async def run_proactive_impl(
                 decision_mode=decision_enabled,
                 include_intro=False,  # 人设走 system instructions
             )
-            thread_id = bridge.store.get_persona_thread(user_id)
+            from handlers import _ensure_thread_owner
+
+            thread_id = _ensure_thread_owner(bridge, user_id, "persona_thread_id")
             reply, new_thread_id = await run_with_policy(
                 bridge,
                 prompt,
