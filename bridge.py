@@ -35,6 +35,7 @@ from message_utils import (
     strip_internal_metadata,
 )
 from private_access import private_limited, private_permission
+from private_messenger import PrivateMessenger
 from proactive import proactive_tick, run_proactive, run_proactive_impl
 from runtime_trace import delivery as trace_delivery
 from runtime_trace import emit as trace_event
@@ -177,6 +178,9 @@ class Bridge:
         if not state_db_path.is_absolute():
             state_db_path = self.bridge_dir / state_db_path
         self.state_db = StateDB(state_db_path)
+        self.private_messenger = PrivateMessenger(self)
+        if hasattr(self.agent, "private_messenger"):
+            self.agent.private_messenger = self.private_messenger
         self.group_recovery = GroupHistoryRecovery(self)
         self.task_manager = TaskManager(self, self.state_db)
 
@@ -473,9 +477,25 @@ class Bridge:
                 self._wait_and_process(key, buf)
             )
 
+    async def private_relay_loop(self) -> None:
+        while True:
+            try:
+                await self.private_messenger.process_pending()
+            except Exception:
+                logging.exception("私聊传话队列处理失败")
+            await asyncio.sleep(2)
+
     async def _handle_private_event(self, info: dict[str, Any]) -> None:
         if private_permission(self.cfg, info["user_id"]) == "deny":
-            _trace("limit", "忽略非白名单 QQ：%s", info["user_id"])
+            from private_messenger import permission_notice
+
+            _trace("limit", "私聊权限不足：%s", info["user_id"])
+            stamps = getattr(self, "_private_permission_notices", {})
+            now = time.monotonic()
+            if now - stamps.get(info["user_id"], -60) >= 60:
+                stamps[info["user_id"]] = now
+                self._private_permission_notices = stamps
+                await self._send_private(info["user_id"], permission_notice("你目前只能接收传话，不能发起聊天工作或向外传话"))
             return
         if is_duplicate(info["message_id"], self.seen_ids):
             _trace("limit", "重复消息已忽略：%s", info.get("message_id"))
@@ -1111,6 +1131,7 @@ async def main() -> None:
         bridge.connect_loop(),
         bridge.proactive_loop(),
         bridge.outbox_loop(),
+        bridge.private_relay_loop(),
         scheduler_task,
         task_worker_task,
     ]

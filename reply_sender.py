@@ -145,6 +145,10 @@ async def send_reply(
             continue
         try:
             await bridge._send_media_marker(user_id, marker)
+        except PermissionError:
+            from private_messenger import permission_notice
+
+            await bridge._send_private(user_id, permission_notice("这份产物不在你可发送的工作区范围内"))
         except Exception as exc:
             logging.exception("媒体发送失败：会话 %s，类型 %s：%s", user_id, marker["kind"], exc)
             await asyncio.sleep(delay)

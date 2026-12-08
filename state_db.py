@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from private_messenger import SCHEMA as PRIVATE_MESSAGE_SCHEMA
 from trace_store import SCHEMA as TRACE_SCHEMA
 
 _SCHEMA = """
@@ -157,7 +158,7 @@ class StateDB:
         self._conn.row_factory = sqlite3.Row
         with self._lock:
             self._conn.execute("PRAGMA journal_mode=WAL")
-            self._conn.executescript(_SCHEMA + TRACE_SCHEMA)
+            self._conn.executescript(_SCHEMA + TRACE_SCHEMA + PRIVATE_MESSAGE_SCHEMA)
             self._conn.commit()
 
     def _query(self, sql: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:

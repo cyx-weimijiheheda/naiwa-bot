@@ -32,8 +32,12 @@
 | `onebot_ws_url` | `ws://127.0.0.1:3001` | SnowLuma 的 OneBot WebSocket 地址，默认本机 3001 端口 |
 | `onebot_reconnect_interval_sec` | `2.0` | 连接 SnowLuma 失败后的固定重试间隔（秒），默认 2；不再指数退避，Web 设置支持热更新 |
 | `full_access_qq` | `[]` | **必填**。基础可信 QQ 列表；群内按原规则授权，私聊完整权限默认沿用，可用 private_full_access_qq 独立覆盖 |
+| `private_relay_enabled` | `true` | 允许跨私聊传话，先写入 SQLite 再通知；发送方须达到当前 private_default_permission 级别，低权限可接收 |
+| `private_relay_max_chars` | `1000` | 单条传话正文最大字数；默认 1000 |
+| `private_relay_cooldown_sec` | `30` | 同一发送者两次不同传话的最小间隔秒数；相同收件人与正文 60 秒内自动去重 |
+| `private_relay_max_per_hour` | `20` | 每个发送者每小时最多记录的传话条数；默认 20 |
 | `private_full_access_qq` | `[]` | 私聊完整权限 QQ 列表；空时沿用 full_access_qq，可单独设置而不改变群内可信成员权限 |
-| `private_default_permission` | `deny` | 其他私聊的默认权限：`sandbox` 为每 QQ 独立工作区，`chat` 仅聊天，`deny` 忽略；默认 deny 保持旧版白名单行为 |
+| `private_default_permission` | `deny` | 其他私聊的默认权限：`sandbox` 为每 QQ 独立工作区，`chat` 仅聊天，`deny` 仅接收传话，其他请求只给权限提示；默认 deny 不开放新账户聊天工作 |
 | `private_chat_only_qq` | `[]` | 仅聊天 QQ 列表，不提供命令/文件/任务工具；默认空。私聊完整权限名单优先 |
 | `private_workspaces_dir` | `private_workspaces` | 独立私聊工作区根目录，每个 QQ 一个子目录；相对路径基于 data_dir，修改后重启 |
 | `private_sandbox_timeout_sec` | `60` | 单次沙箱执行墙钟及 CPU 超时秒数，运行时限定 1–600 秒 |

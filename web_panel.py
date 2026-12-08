@@ -209,7 +209,7 @@ def _validate_setting_value(key: str, value: Any) -> Any:
         raise ValueError("private_default_permission 必须为 sandbox、chat 或 deny")
     if key in {"full_access_qq", "private_full_access_qq", "private_chat_only_qq"} and any(not isinstance(x, (int, str)) or not str(x).isascii() or not str(x).isdecimal() for x in value):
         raise ValueError(f"{key} 必须是 QQ 号数组")
-    private_limits = {"private_sandbox_timeout_sec": (1, 600), "private_sandbox_memory_mb": (128, 16384), "private_sandbox_output_chars": (1000, 1000000)}
+    private_limits = {"private_sandbox_timeout_sec": (1, 600), "private_sandbox_memory_mb": (128, 16384), "private_sandbox_output_chars": (1000, 1000000), "private_relay_max_chars": (1, 10000), "private_relay_cooldown_sec": (0, 3600), "private_relay_max_per_hour": (1, 1000)}
     if key in private_limits and not private_limits[key][0] <= value <= private_limits[key][1]:
         raise ValueError(f"{key} 超出允许范围")
     if key == "web_port" and not 1 <= value <= 65535:

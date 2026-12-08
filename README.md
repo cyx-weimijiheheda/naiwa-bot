@@ -56,13 +56,19 @@
 | --- | --- |
 | `private_full_access_qq` | 私聊完整权限，空时沿用 `full_access_qq`；直接在宿主执行命令、读写服务用户可访问的文件；应用不额外审批或过滤命令 |
 | `private_chat_only_qq` | 仅聊天及只读资料检索，不提供命令、文件、任务工具 |
-| `private_default_permission` | 其他账户：`sandbox` 独立工作区、`chat` 仅聊天、`deny` 忽略；内置默认 deny，示例启用 sandbox |
+| `private_default_permission` | 其他账户：`sandbox` 独立工作区、`chat` 仅聊天、`deny` 仅接收传话；内置默认 deny，示例启用 sandbox |
 
 私聊完整权限列表优先，独立设置不改变群内的 `full_access_qq` 授权。设置 `private_default_permission: "sandbox"`、`private_chat_only_qq: []` 即允许所有其他私聊账户在自己的沙箱工作。`workdir` 只是宿主命令起始目录，不构成权限隔离。
 
 普通账户的工作区位于 `private_workspaces_dir/<QQ>`（默认 `data/private_workspaces/<QQ>`），沙箱内统一显示为 `/workspace`，可以使用命令、读写文件并发送自己生成的产物。附件复制进对应目录；文件发送也逐级拒绝符号链接和目录穿越，不能通过 `[FILE:]`、图片或视频标记读取宿主文件。受限账户不执行插件、管理命令或全局课表/阶段确认操作，不继承共享 SDK 长期记忆；会话历史仍按 QQ 独立保存。群聊仍使用原有群权限规则。
 
 隔离执行需要 **Linux + Bubblewrap (`bwrap`) + util-linux (`prlimit`)**。仅挂载只读系统运行库与该账户工作区；隔离用户、进程与网络命名空间，清空宿主环境变量，禁止沙箱直接联网；资料检索仍通过机器人的受控搜索工具。单次执行默认 60 秒、每进程地址空间 512 MiB，并限制输出、进程数、单文件大小和文件描述符。缺少依赖或隔离启动失败时不退回宿主执行。应用层授权不会改变模型服务商自身的内容策略。
+
+跨私聊找人时，直接告诉奶蛙“帮我给 QQ 号码捎一句……”。模型通过 `relay_private_message(recipient_qq, message)` 先记录再通知，通知包含真实发送者 QQ 和记录编号；不猜收件人号码，不把转述当作收件人授权自动执行任务。`list_private_messages` 只能查看本账户发出/收到的记录。
+
+传出权限按 `full > sandbox > chat > deny` 比较，须不低于 `private_default_permission`，`deny` 账户不能发起。当前默认 sandbox 时，完整权限/沙箱账户可以传出，仅聊天账户只能接收。权限每次发送及离线队列投递前重新检查，权限提醒使用奶蛙口吻。`private_relay_enabled` 控制开关；默认每条最多 1000 字，同一发送者间隔 30 秒、每小时最多 20 条，相同收件人与正文 60 秒内去重。
+
+记录保存在 `state_db_file` 的 `private_messages` 表。离线时保持 pending，连接恢复后投递；收到 QQ 回执后标为 confirmed，不代表对方已读。拒绝发送标 failed，提交后回执不确定或进程中断标 unknown，不自动重发。记录独立于聊天上下文和日志保留。
 
 连接、模型、媒体处理与后台任务的内部错误只记录日志，不自动发送到群聊或私聊。SnowLuma 连接失败后默认固定每 2 秒重试，可在 Web 设置中调整 `onebot_reconnect_interval_sec`。
 

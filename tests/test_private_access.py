@@ -231,7 +231,13 @@ def test_private_ingress_allows_sandbox_and_chat_without_admin_routing(tmp_path,
     def no_admin(*args):
         raise AssertionError("restricted users must not enter global admin routing")
 
+    notices = []
+
+    async def notice(user, text):
+        notices.append(text)
+
     bridge._wait_and_process = wait
+    bridge._send_private = notice
     monkeypatch.setattr("qq_interactions.read_references", no_references)
     monkeypatch.setattr("qq_interactions.remember_message", lambda *args: None)
     monkeypatch.setattr("bridge_io.capture_pending_reply", no_admin)
@@ -255,6 +261,7 @@ def test_private_ingress_allows_sandbox_and_chat_without_admin_routing(tmp_path,
         config["private_default_permission"] = "deny"
         await bridge._handle_private_event({"user_id": "40004"})
         assert "40004" not in bridge.buffers
+        assert "齁齁" in notices[0]
         await asyncio.gather(*bridge.buffer_tasks.values())
 
     asyncio.run(scenario())

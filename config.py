@@ -36,6 +36,10 @@ DEFAULTS: dict[str, Any] = {
     "onebot_reconnect_interval_sec": 2.0,  # 连接 SnowLuma 失败后的固定重试间隔
     # 基础可信成员 QQ（必填）；私聊可通过 private_full_access_qq 单独覆盖
     "full_access_qq": [],
+    "private_relay_enabled": True,
+    "private_relay_max_chars": 1000,
+    "private_relay_cooldown_sec": 30,
+    "private_relay_max_per_hour": 20,
     "private_full_access_qq": [],  # 私聊完整权限；空 = 沿用 full_access_qq，独立于群内授权
     "private_default_permission": "deny",  # 其他私聊：sandbox / chat / deny
     "private_chat_only_qq": [],  # 仅聊天账户；full_access_qq 优先

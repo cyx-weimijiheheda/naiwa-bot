@@ -81,7 +81,7 @@ async def _guard_segments(bridge: Any, target: str, segments: list[dict]) -> lis
                 content = [{"type": "text", "data": {"text": content}}]
             data["content"] = await _guard_segments(bridge, target, content)
         elif segment.get("type") in {"image", "video", "record", "file", "mface"}:
-            for key in ("file", "url", "path"):
+            for key in ("file", "url", "path", "thumb"):
                 value = data.get(key)
                 if value and not str(value).startswith("base64://"):
                     data[key] = await _media_target(bridge, target, str(value))
