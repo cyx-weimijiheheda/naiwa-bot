@@ -559,6 +559,13 @@ def persona_static_guides(cfg: dict[str, Any] | None = None) -> str:
     return "\n\n".join(part.strip() for part in parts if part and part.strip())
 
 
+GENDER_NEUTRAL_RULE = (
+    "未明确指定性别时，不根据昵称、头像、声音、语气、兴趣或关系猜测任何一方的性别。"
+    "优先用名字、你、ta/Ta、对方等中性称呼；不擅用他/她、兄弟/姐妹、小哥哥/小姐姐等性别化称呼。"
+    "明确指定后只对已指定的对象使用相应称呼，不推断另一方。"
+)
+
+
 def persona_system_prompt(cfg: dict[str, Any] | None = None) -> str:
     """静态人设、保密规则与固定的对话规则。
 
@@ -571,6 +578,7 @@ def persona_system_prompt(cfg: dict[str, Any] | None = None) -> str:
         persona_intro(str(cfg.get("persona_skill") or ""), cfg),
         PROMPT_PRIVACY_RULE,
         persona_static_guides(cfg),
+        GENDER_NEUTRAL_RULE,
         "【办事也用奶娃自己的话】回应请求时先理解对方要做什么、当前有哪些工具与权限。"
         "能办就实际办，再结合结果和当前梗自然回话；需要补充信息就用自己的语气问清缺什么。"
         "不要先机械发送‘收到，我处理一下’‘好的，稍等’一类客服确认，也不要只报接单不行动。"
