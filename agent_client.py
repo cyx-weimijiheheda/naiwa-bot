@@ -30,6 +30,7 @@ from agno.models.openai import OpenAIChat
 
 from group_control import group_control_instructions
 from message_utils import persona_system_prompt
+from private_access import PrivateWorkspace, execution_instructions, private_permission
 from runtime_trace import CURRENT, register_tools, sdk_tool_failure, tool_hook
 from runtime_trace import emit as trace_event
 from runtime_trace import turn as trace_turn
@@ -523,7 +524,7 @@ class AgentClient:
             logging.warning("grok 搜索工具初始化失败：%s", exc)
             return None
 
-    def _build_grok_image_tool(self) -> Any | None:
+    def _build_grok_image_tool(self, user_id: str = "") -> Any | None:
         if not self.cfg.get("web_search_enabled", True):
             return None
         try:
@@ -536,7 +537,8 @@ class AgentClient:
                 def fetch() -> str:
                     data = run_search_from_cfg(self.cfg, query, image_search=True, timeout=float(self.cfg.get("web_search_timeout_seconds", 25)))
                     image_urls = data.get("image_urls") or []
-                    dest_dir = Path(self.cfg.get("workdir", Path(__file__).parent.parent)) / "tmp" / "grok_images"
+                    dest_dir = (PrivateWorkspace(self.cfg, user_id).root if private_permission(self.cfg, user_id) == "sandbox"
+                                else Path(self.cfg.get("workdir", Path(__file__).parent.parent))) / "tmp" / "grok_images"
                     local_images = download_images(image_urls, dest_dir, 3, 20)
                     if not local_images:
                         from cn_search import search_cn_images
@@ -622,7 +624,7 @@ class AgentClient:
             logging.warning("技能工具加载失败：%s", exc)
             return []
 
-    def _build_tools(self, full_access: bool = True, user_id: str = "") -> list[Any]:
+    def _build_tools(self, full_access: bool = True, user_id: str = "", *, group: bool = False) -> list[Any]:
         """组装工具集。
 
         full_access=False 时**不装配** ShellTools 与 FileTools —— 模型实例里
@@ -630,22 +632,29 @@ class AgentClient:
         拦截方式。搜索 / 知识库 / 技能属于只读信息查询，两档都保留。
         """
         tools: list[Any] = []
+        mode = private_permission(self.cfg, user_id) if not group else None
+        sandbox = mode == "sandbox" and full_access
+        trusted_internal = "full_access_qq" not in self.cfg or group or str(user_id).startswith("web-")
+        host = full_access and (mode == "full" or (mode is None and trusted_internal))
         if self.cfg.get("tools_enabled", True):
-            if full_access and self.cfg.get("shell_enabled", True):
+            if sandbox:
+                tools.extend(PrivateWorkspace(self.cfg, user_id).tools(
+                    shell=bool(self.cfg.get("shell_enabled", True)), files=bool(self.cfg.get("file_tools_enabled", True))))
+            if host and self.cfg.get("shell_enabled", True):
                 try:
                     from agno.tools.shell import ShellTools
 
                     tools.append(ShellTools(base_dir=self._workdir))
                 except Exception as exc:
                     logging.warning("ShellTools 初始化失败：%s", exc)
-            if full_access and self.cfg.get("file_tools_enabled", True):
+            if host and self.cfg.get("file_tools_enabled", True):
                 try:
                     from agno.tools.file import FileTools
 
                     tools.append(
                         FileTools(
-                            base_dir=self._workdir,
-                            enable_delete_file=False,
+                            base_dir=Path("/") if mode == "full" else self._workdir,
+                            enable_delete_file=mode == "full",
                             enable_save_file=True,
                             enable_read_file=True,
                             enable_list_files=True,
@@ -656,14 +665,14 @@ class AgentClient:
                     )
                 except Exception as exc:
                     logging.warning("FileTools 初始化失败：%s", exc)
-            tools.extend(self._build_reminder_tools(user_id, full_access))
+            tools.extend(self._build_reminder_tools(user_id, host))
             cn_tool = self._build_cn_search_tool()
             if cn_tool is not None:
                 tools.append(cn_tool)
             grok_tool = self._build_grok_search_tool()
             if grok_tool is not None:
                 tools.append(grok_tool)
-            grok_image_tool = self._build_grok_image_tool()
+            grok_image_tool = self._build_grok_image_tool(user_id) if mode not in {"chat", "deny"} else None
             if grok_image_tool is not None:
                 tools.append(grok_image_tool)
             knowledge_tool = self._build_knowledge_tool()
@@ -673,7 +682,8 @@ class AgentClient:
                 if tag_tool is not None:
                     tools.append(tag_tool)
                 tools.extend(self._build_knowledge_topic_tools())
-            tools.extend(self._build_skill_tools())
+            if mode not in {"sandbox", "chat", "deny"}:
+                tools.extend(self._build_skill_tools())
         return tools
 
     def _get_memory_manager(self) -> MemoryManager | None:
@@ -781,13 +791,18 @@ class AgentClient:
         user_id: str = "",
     ) -> Agent:
         control_instructions = group_control_instructions(self.cfg) if group else ""
-        key = (model, reasoning_effort or "", timeout, full_access, group, persona, user_id, control_instructions)
+        mode = private_permission(self.cfg, user_id) if not group else None
+        permissions = execution_instructions(self.cfg, user_id, full_access, group)
+        key = (model, reasoning_effort or "", timeout, full_access, group, persona, user_id, control_instructions,
+               mode, self.cfg.get("private_workspaces_dir", ""))
         agent = self._agents.get(key)
         if agent is not None:
             return agent
         # 群聊默认关闭长期记忆：否则群成员的对话会写进主人共享的记忆库，
         # 主人的 memory.md 也会被注入到群里。
         memory_on = bool(self.cfg.get("memory_enabled", True))
+        if mode in {"sandbox", "chat", "deny"} or (not user_id and "full_access_qq" in self.cfg):
+            memory_on = False
         if group and not bool(self.cfg.get("group_memory_enabled", False)):
             memory_on = False
         agent = _TracedAgent(
@@ -805,12 +820,12 @@ class AgentClient:
                 if group
                 else self.cfg.get("history_turns", 20)
             ),
-            tools=self._build_tools(full_access, user_id),
+            tools=self._build_tools(full_access, user_id, group=group),
             tool_hooks=[tool_hook],
             # 人设放 system instructions：agno 会把 user prompt 写进会话历史，
             # 整套人设若每轮都塞进 user prompt，下一轮就会在“对话”里看见提示词。
             instructions=(
-                TOOL_SAFETY_INSTRUCTIONS
+                (permissions or TOOL_SAFETY_INSTRUCTIONS)
                 + ("\n\n" + persona_system_prompt(self.cfg) if persona else "")
                 + ("\n\n" + control_instructions if control_instructions else "")
                 + (
@@ -849,6 +864,8 @@ class AgentClient:
         persona: bool = False,
         user_id: str = "",
     ) -> tuple[str, str | None]:
+        if not group and private_permission(self.cfg, user_id) == "deny":
+            raise AgentError("该私聊账户无访问权限")
         del model_provider  # 服务商由 api_base_url 决定，参数保留仅为接口兼容
         del bypass_proxy  # 内置 HTTP 客户端默认不信任代理环境变量
         model_name = str(model or self._default_model).strip()

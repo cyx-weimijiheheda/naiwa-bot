@@ -142,7 +142,7 @@ def _setting_category(key: str) -> str:
     groups = (
         ("群聊", ("group_",)),
         ("QQ 互动", ("qq_poke_", "qq_reply_")),
-        ("连接与权限", ("onebot_", "self_id", "full_access_", "web_enabled", "web_host", "web_port", "web_token", "web_local")),
+        ("连接与权限", ("onebot_", "self_id", "full_access_", "private_", "web_enabled", "web_host", "web_port", "web_token", "web_local")),
         ("模型与推理", ("api_", "model", "chat_", "task_", "search_", "request_timeout", "fallback_")),
         ("目录与文件", ("data_dir", "workdir", "memory_db", "state_db_file", "sessions_file", "log_", "_file", "_dir", "_path")),
         ("人设与提示词", ("persona_", "chat_style_", "media_", "emoticon_", "proactive_topic_", "extra_skill_")),
@@ -205,6 +205,13 @@ def _validate_setting_value(key: str, value: Any) -> Any:
     limits = {"group_offline_lookback_hours": (1, 720), "group_offline_max_messages": (1, 2000), "group_offline_summary_max_chars": (200, 8000), "group_offline_wait_seconds": (0, 120)}
     if key in limits and not limits[key][0] <= value <= limits[key][1]:
         raise ValueError(f"{key} 必须在 {limits[key][0]}–{limits[key][1]} 之间")
+    if key == "private_default_permission" and value not in {"sandbox", "chat", "deny"}:
+        raise ValueError("private_default_permission 必须为 sandbox、chat 或 deny")
+    if key in {"full_access_qq", "private_full_access_qq", "private_chat_only_qq"} and any(not isinstance(x, (int, str)) or not str(x).isascii() or not str(x).isdecimal() for x in value):
+        raise ValueError(f"{key} 必须是 QQ 号数组")
+    private_limits = {"private_sandbox_timeout_sec": (1, 600), "private_sandbox_memory_mb": (128, 16384), "private_sandbox_output_chars": (1000, 1000000)}
+    if key in private_limits and not private_limits[key][0] <= value <= private_limits[key][1]:
+        raise ValueError(f"{key} 超出允许范围")
     if key == "web_port" and not 1 <= value <= 65535:
         raise ValueError("web_port 必须在 1–65535 之间")
     return value
@@ -1144,7 +1151,7 @@ class WebPanel:
                     bridge,
                     "请把以下聊天上下文压缩成供后续对话使用的摘要。保留人物关系、偏好、约定、进行中的事项和必要事实；过滤寒暄与重复。只输出摘要。\n\n" + transcript,
                     None, resolve_policy(bridge.cfg, "summary"), full_access=False,
-                    group=key.startswith("g:"), persona=True,
+                    group=key.startswith("g:"), persona=True, user_id=key,
                 )
                 if not summary.strip():
                     raise RuntimeError("模型没有生成摘要")
@@ -1152,7 +1159,7 @@ class WebPanel:
                     bridge,
                     "以下是此前对话的压缩摘要。请将其作为本会话已有上下文，后续自然接续，不要复述摘要：\n\n" + summary.strip(),
                     None, resolve_policy(bridge.cfg, "summary"), full_access=False,
-                    group=key.startswith("g:"), persona=True,
+                    group=key.startswith("g:"), persona=True, user_id=key,
                 )
                 if not seed_thread:
                     raise RuntimeError("无法建立摘要会话")

@@ -34,6 +34,7 @@ from message_utils import (
     is_duplicate,
     strip_internal_metadata,
 )
+from private_access import private_limited, private_permission
 from proactive import proactive_tick, run_proactive, run_proactive_impl
 from runtime_trace import delivery as trace_delivery
 from runtime_trace import emit as trace_event
@@ -473,7 +474,7 @@ class Bridge:
             )
 
     async def _handle_private_event(self, info: dict[str, Any]) -> None:
-        if info["user_id"] not in self.cfg["full_access_qq"]:
+        if private_permission(self.cfg, info["user_id"]) == "deny":
             _trace("limit", "忽略非白名单 QQ：%s", info["user_id"])
             return
         if is_duplicate(info["message_id"], self.seen_ids):
@@ -489,7 +490,7 @@ class Bridge:
             (info.get("text") or "")[:160] + " " + " ".join("[图片 " + image_hash_summary(image) + "]" for image in info.get("images", [])),
         )
         self.store.mark_activity(user_id)
-        if info.get("interaction") != "poke":
+        if info.get("interaction") != "poke" and not private_limited(self.cfg, user_id):
             await asyncio.to_thread(bridge_io.log_feedback, self, user_id, info["text"])
             captured = await asyncio.to_thread(
                 bridge_io.capture_pending_reply, self, user_id, info["text"]
@@ -618,6 +619,18 @@ class Bridge:
     async def _call_action(
         self, action: str, params: dict[str, Any], timeout: float = 60.0
     ) -> dict[str, Any]:
+        target = str(params.get("user_id") or "")
+        if private_limited(getattr(self, "cfg", {}), target):
+            params = dict(params)
+            if action == "send_private_msg":
+                message = params.get("message", [])
+                if isinstance(message, str):
+                    message = [{"type": "text", "data": {"text": message}}]
+                params["message"] = await media._guard_segments(self, target, message)
+            elif action == "send_private_forward_msg":
+                params["messages"] = await media._guard_segments(self, target, params.get("messages", []))
+            elif action == "upload_private_file" and not str(params.get("file", "")).startswith("base64://"):
+                params["file"] = await media._media_target(self, target, str(params.get("file", "")))
         ident = os.urandom(16).hex()
         started = time.monotonic()
         trace_event("action_start", action, {"name": action, "method": "OneBot." + action, "arguments": params, "status": "running"}, ident)
@@ -862,6 +875,8 @@ class Bridge:
                 summary_prompt,
                 thread_id,
                 resolve_policy(self.cfg, "summary"),
+                user_id=user_id,
+                full_access=False,
             )
             await self._write_memory(reply, user_id)
         except Exception:
@@ -910,6 +925,7 @@ class Bridge:
                 prompt,
                 None,
                 resolve_policy(self.cfg, "enrich"),
+                full_access=False,
             )
             reply = reply.strip()
             if reply:
@@ -1023,7 +1039,8 @@ class Bridge:
         else:
             payload = {
                 "action": "send_private_msg",
-                "params": {"user_id": to_id(raw_id), "message": text},
+                "params": {"user_id": to_id(raw_id), "message": text,
+                           **({"auto_escape": True} if private_limited(getattr(self, "cfg", {}), target) else {})},
             }
         try:
             await self.ws.send(json.dumps(payload, ensure_ascii=False))

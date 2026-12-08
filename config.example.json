@@ -12,5 +12,9 @@
   "knowledge_tool_enabled": true,
   "rag_dirs": [
     "knowledge"
-  ]
+  ],
+  "private_default_permission": "sandbox",
+  "private_chat_only_qq": [],
+  "private_workspaces_dir": "private_workspaces",
+  "private_full_access_qq": []
 }

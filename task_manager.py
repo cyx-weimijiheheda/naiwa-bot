@@ -89,6 +89,7 @@ class TaskManager:
                 prompt,
                 None,
                 resolve_policy(self.bridge.cfg, "task"),
+                user_id=user_id,
             )
             self.db.update_task(
                 task_id,

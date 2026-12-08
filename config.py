@@ -34,8 +34,15 @@ DEFAULTS: dict[str, Any] = {
     # ---------- 连接 ----------
     "onebot_ws_url": "ws://127.0.0.1:3001",
     "onebot_reconnect_interval_sec": 2.0,  # 连接 SnowLuma 失败后的固定重试间隔
-    # 允许使用机器人全部权限的 QQ 号（必填）；留空会启动失败并给出提示
+    # 基础可信成员 QQ（必填）；私聊可通过 private_full_access_qq 单独覆盖
     "full_access_qq": [],
+    "private_full_access_qq": [],  # 私聊完整权限；空 = 沿用 full_access_qq，独立于群内授权
+    "private_default_permission": "deny",  # 其他私聊：sandbox / chat / deny
+    "private_chat_only_qq": [],  # 仅聊天账户；full_access_qq 优先
+    "private_workspaces_dir": "private_workspaces",
+    "private_sandbox_timeout_sec": 60,
+    "private_sandbox_memory_mb": 512,
+    "private_sandbox_output_chars": 20000,
     # 机器人自身 QQ 号；也用于选择 SnowLuma 对应账号配置
     "self_id": "",
     # ---------- 群聊（默认关闭，开启后私聊行为不受影响）----------
@@ -69,7 +76,7 @@ DEFAULTS: dict[str, Any] = {
     # 状态数据目录（日志 / SQLite / 会话 / 记忆）。留空 = 项目下的 data/
     "data_dir": "data",
     # ---------- 助手工作区 / 调用策略 ----------
-    "workdir": "",  # 助手的文件工具能读写的目录；留空 = 项目目录
+    "workdir": "",  # 宿主命令起始目录；不是 Shell 沙箱
     "request_timeout": 900,  # 单次模型请求的兜底超时（秒）
     "vision_native": False,
     "fallback_enabled": True,
@@ -93,8 +100,8 @@ DEFAULTS: dict[str, Any] = {
     "api_key": "",  # 建议用环境变量 QQBOT_API_KEY 注入，不要写进文件
     "memory_db": "memory.db",  # 长期记忆 / 会话持久化用的 SQLite 文件
     "tools_enabled": True,  # 总开关：助手能不能调用工具
-    "shell_enabled": True,  # 允许执行命令（限制在 workdir 内）
-    "file_tools_enabled": True,  # 允许读写文件（限制在 workdir 内）
+    "shell_enabled": True,  # 完整权限私聊为宿主命令，其他工作账户为独立沙箱
+    "file_tools_enabled": True,  # 文件工具开关；私聊按账户权限决定访问范围
     "web_search_enabled": True,  # 允许联网搜索
     "web_search_max_calls": 2,  # 每次模型调用最多发起几次联网搜索；0 = 不发起
     "web_search_cache_seconds": 300,  # 同账号相同查询结果的进程内缓存秒数；0 = 不缓存
@@ -379,6 +386,7 @@ _DATA_PATH_KEYS: tuple[str, ...] = (
     "persona_memory_file",
     "proactive_notes_file",
     "voice_cache_dir",
+    "private_workspaces_dir",
 )
 #: 项目内目录：相对路径 → 相对项目目录（channels / outbox 等需要固定位置）
 _PROJECT_PATH_KEYS: tuple[str, ...] = (
@@ -550,6 +558,10 @@ def load_config(path: str | os.PathLike[str] | None = None) -> dict[str, Any]:
     cfg["_project_dir"] = str(PROJECT_DIR)
     cfg["full_access_qq"] = [str(item) for item in (cfg.get("full_access_qq") or [])]
     cfg["group_whitelist"] = [str(item) for item in (cfg.get("group_whitelist") or [])]
+    cfg["private_full_access_qq"] = [str(item) for item in cfg.get("private_full_access_qq", [])]
+    cfg["private_chat_only_qq"] = [str(item) for item in cfg.get("private_chat_only_qq", [])]
+    if cfg.get("private_default_permission") not in {"sandbox", "chat", "deny"}:
+        raise ValueError("private_default_permission 必须为 sandbox、chat 或 deny")
     cfg["group_full_access_qq"] = [
         str(item) for item in (cfg.get("group_full_access_qq") or [])
     ]

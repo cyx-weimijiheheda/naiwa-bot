@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import datetime as dt
-import time
 import logging
+import time
 from typing import Any
 
 from call_policy import resolve_policy, run_with_policy
@@ -307,6 +307,7 @@ async def run_proactive_impl(
                 thread_id,
                 resolve_policy(bridge.cfg, "casual"),
                 persona=True,
+                user_id=user_id,
             )
             if decision_enabled and _reject_proactive_reply(reply):
                 mark_proactive_skipped(state, now, source, slot=slot)

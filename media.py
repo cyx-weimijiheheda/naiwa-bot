@@ -14,6 +14,7 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 
 from file_utils import download_file, safe_filename, save_base64_data
+from private_access import PrivateWorkspace, private_limited, private_permission
 from runtime_trace import delivery as trace_delivery
 from runtime_trace import message_text
 from targets import parse_key, to_id
@@ -52,6 +53,42 @@ async def call_action(
     return response.get("data") or {}
 
 
+async def _media_target(bridge: Any, user_id: str, target: str) -> str:
+    if private_permission(getattr(bridge, "cfg", {}), user_id) in {"chat", "deny"}:
+        raise PermissionError("该账户不能发送工作文件")
+    if private_limited(getattr(bridge, "cfg", {}), user_id):
+        raw = await asyncio.to_thread(PrivateWorkspace(bridge.cfg, user_id).read_export, target)
+        return "base64://" + base64.b64encode(raw).decode("ascii")
+    if re.match(r"^https?://", target, re.IGNORECASE):
+        return target
+    source = Path(target)
+    if not source.is_file():
+        raise FileNotFoundError(f"文件不存在：{source}")
+    raw = await asyncio.to_thread(source.read_bytes)
+    return "base64://" + base64.b64encode(raw).decode("ascii")
+
+
+async def _guard_segments(bridge: Any, target: str, segments: list[dict]) -> list[dict]:
+    if not private_limited(getattr(bridge, "cfg", {}), target):
+        return segments
+    guarded = []
+    for segment in segments:
+        segment = {**segment, "data": dict(segment.get("data", {}))}
+        data = segment["data"]
+        if segment.get("type") == "node":
+            content = data.get("content", [])
+            if isinstance(content, str):
+                content = [{"type": "text", "data": {"text": content}}]
+            data["content"] = await _guard_segments(bridge, target, content)
+        elif segment.get("type") in {"image", "video", "record", "file", "mface"}:
+            for key in ("file", "url", "path"):
+                value = data.get(key)
+                if value and not str(value).startswith("base64://"):
+                    data[key] = await _media_target(bridge, target, str(value))
+        guarded.append(segment)
+    return guarded
+
+
 async def send_file(bridge: Any, target: str, file_target: str, name: str) -> None:
     """发送文件；群聊走 upload_group_file，私聊走 upload_private_file。
 
@@ -60,14 +97,7 @@ async def send_file(bridge: Any, target: str, file_target: str, name: str) -> No
     scene, raw_id = parse_key(target)
     if not name.strip():
         name = Path(file_target.split("?")[0]).name or "file"
-    if re.match(r"^https?://", file_target, re.IGNORECASE):
-        upload_target = file_target
-    else:
-        source = Path(file_target)
-        if not source.is_file():
-            raise FileNotFoundError(f"文件不存在：{source}")
-        raw = await asyncio.to_thread(source.read_bytes)
-        upload_target = "base64://" + base64.b64encode(raw).decode("ascii")
+    upload_target = await _media_target(bridge, target, file_target)
     if scene == "group":
         await bridge._call_action(
             "upload_group_file",
@@ -99,6 +129,7 @@ async def send_segments(bridge: Any, target: str, segments: list[dict[str, Any]]
     if bridge.ws is None:
         trace_delivery(target, message_text(segments), status="failed", message=segments, error="WebSocket 未连接", db=getattr(bridge, "state_db", None))
         raise ConnectionError("WebSocket 未连接")
+    segments = await _guard_segments(bridge, target, segments)
     scene, raw_id = parse_key(target)
     if scene == "group":
         payload = {
@@ -138,14 +169,7 @@ async def send_private_mface(bridge: Any, user_id: str, marker: dict[str, str]) 
 
 
 async def send_private_image(bridge: Any, user_id: str, target: str, name: str = "") -> None:
-    if re.match(r"^https?://", target, re.IGNORECASE):
-        upload_target = target
-    else:
-        source = Path(target)
-        if not source.is_file():
-            raise FileNotFoundError(f"图片不存在：{source}")
-        raw = await asyncio.to_thread(source.read_bytes)
-        upload_target = "base64://" + base64.b64encode(raw).decode("ascii")
+    upload_target = await _media_target(bridge, user_id, target)
     await send_private_segments(
         bridge, user_id, [{"type": "image", "data": {"file": upload_target}}]
     )
@@ -153,14 +177,7 @@ async def send_private_image(bridge: Any, user_id: str, target: str, name: str =
 
 
 async def send_private_video(bridge: Any, user_id: str, target: str, name: str = "") -> None:
-    if re.match(r"^https?://", target, re.IGNORECASE):
-        upload_target = target
-    else:
-        source = Path(target)
-        if not source.is_file():
-            raise FileNotFoundError(f"视频不存在：{source}")
-        raw = await asyncio.to_thread(source.read_bytes)
-        upload_target = "base64://" + base64.b64encode(raw).decode("ascii")
+    upload_target = await _media_target(bridge, user_id, target)
     await send_private_segments(
         bridge,
         user_id,

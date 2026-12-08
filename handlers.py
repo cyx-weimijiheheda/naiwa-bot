@@ -33,6 +33,7 @@ from message_utils import (
     sanitize_persona_reply,
 )
 from pdf_utils import extract_pdf_text
+from private_access import PrivateWorkspace, private_limited, private_permission
 from qq_interactions import interaction_context
 from reply_sender import send_reply
 from timetable import format_preview, load_timetable, parse_csv, parse_xlsx, save_timetable
@@ -436,6 +437,9 @@ async def _collect_images(
             _trace("media", "图片下载完成：%s sha256=%s", path, digest)
         except OSError:
             _trace("media", "图片下载完成：%s（暂未取到内容哈希）", path)
+        owner = str(getattr(buf, "user_id", ""))
+        if private_permission(getattr(bridge, "cfg", {}), owner) == "sandbox":
+            path = await asyncio.to_thread(PrivateWorkspace(bridge.cfg, owner).import_file, path)
         if native_vision:
             image_paths.append(path)
             logging.info("原生多模态：图片直接附加给 Codex：%s", path)
@@ -487,6 +491,9 @@ async def _collect_file_infos(bridge: Any, buf: Any) -> list[str]:
             path = await bridge._download_incoming_file(
                 file, group_id=getattr(buf, "group_id", "") or ""
             )
+            owner = str(getattr(buf, "user_id", ""))
+            if private_permission(getattr(bridge, "cfg", {}), owner) == "sandbox":
+                path = await asyncio.to_thread(PrivateWorkspace(bridge.cfg, owner).import_file, path)
             size = Path(path).stat().st_size
             info = f"{path}（{file.get('name') or Path(path).name}，{size} 字节）"
             if bridge.cfg.get("pdf_ocr_enabled", True) and Path(path).suffix.lower() == ".pdf":
@@ -764,10 +771,12 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
     if getattr(buf, "scene", "private") == "group":
         await process_group_buffer(bridge, user_id, buf)
         return
+    limited = private_limited(bridge.cfg, user_id)
+    chat_only = private_permission(bridge.cfg, user_id) == "chat"
     with bridge.store.batch():
         text = buf.compose()
         poke_only = bool(getattr(buf, "poke_only", False))
-        if bridge._pending_task_stage_waiting() and not poke_only:
+        if not limited and bridge._pending_task_stage_waiting() and not poke_only:
             await bridge._send_private(user_id, "……任务阶段等待确认中，先回‘继续’或‘停止’。")
             return
         persona_mode = bool(bridge.cfg.get("persona_enabled", True))
@@ -777,10 +786,10 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
             await bridge._send_private(user_id, "……了解。")
             return
         cmd_match = registry.match(text)
-        if cmd_match is not None:
+        if cmd_match is not None and not limited:
             await cmd_match.handler(bridge, user_id, cmd_match.args_str)
             return
-        if user_id in bridge.timetable_mode_users and not poke_only:
+        if not limited and user_id in bridge.timetable_mode_users and not poke_only:
             if buf.images or buf.files:
                 await ingest_timetable(bridge, user_id, buf)
                 return
@@ -808,7 +817,7 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                 bridge.timetable_pending.pop(user_id, None)
                 bridge.timetable_mode_users.discard(user_id)
 
-        if bridge.cfg.get("plugins_enabled", True) and bridge.astrbot_plugins:
+        if not limited and bridge.cfg.get("plugins_enabled", True) and bridge.astrbot_plugins:
             outcome = await dispatch_plugins(bridge, user_id, buf, text)
             if outcome == "stop":
                 return
@@ -821,9 +830,9 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
             or bool(buf.mfaces)
         )
         follow = bridge.store.get_task_follow(user_id)
-        if poke_only:
+        if poke_only or chat_only:
             task_mode = False
-            reason = "poke"
+            reason = "chat_only" if chat_only else "poke"
         elif raw_has_media and not text.strip():
             task_mode = False
             reason = "image_only"
@@ -974,6 +983,7 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
             fallback_enabled = bool(bridge.cfg.get("fallback_enabled", True))
             task_stage_timeout = (
                 task_mode
+                and not limited
                 and bridge.cfg.get("task_stage_enabled", True)
                 and getattr(exc, "timeout", False)
             )

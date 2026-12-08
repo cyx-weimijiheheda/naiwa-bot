@@ -269,7 +269,9 @@ async def handle_poke(bridge: Any, event: dict) -> bool:
             return True
         scope = group_key(group)
     else:
-        if actor not in [str(x) for x in bridge.cfg.get("full_access_qq", [])]:
+        from private_access import private_permission
+
+        if private_permission(bridge.cfg, actor) == "deny":
             return True
         scope = actor
     stamps = getattr(bridge, "_qq_poke_received", None)

@@ -27,6 +27,8 @@ async def start_task_stage(
                 thread_id,
                 reasoning_effort="low",
                 timeout=int(bridge.cfg.get("task_stage_summary_timeout", 120)),
+                user_id=user_id,
+                full_access=False,
             )
         except Exception as exc:
             logging.warning("任务阶段进度总结失败：%s", exc)
@@ -97,6 +99,7 @@ async def resume_task_stage(bridge: Any, user_id: str) -> None:
                     continue_prompt,
                     thread_id,
                     resolve_policy(bridge.cfg, "task"),
+                    user_id=user_id,
                 )
             except AgentError as exc:
                 if getattr(exc, "timeout", False):

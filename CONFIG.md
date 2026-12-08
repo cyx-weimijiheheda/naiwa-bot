@@ -31,7 +31,14 @@
 | --- | --- | --- |
 | `onebot_ws_url` | `ws://127.0.0.1:3001` | SnowLuma 的 OneBot WebSocket 地址，默认本机 3001 端口 |
 | `onebot_reconnect_interval_sec` | `2.0` | 连接 SnowLuma 失败后的固定重试间隔（秒），默认 2；不再指数退避，Web 设置支持热更新 |
-| `full_access_qq` | `[]` | **必填**。允许使用机器人的 QQ 号列表；不在列表里的私聊会被忽略 |
+| `full_access_qq` | `[]` | **必填**。基础可信 QQ 列表；群内按原规则授权，私聊完整权限默认沿用，可用 private_full_access_qq 独立覆盖 |
+| `private_full_access_qq` | `[]` | 私聊完整权限 QQ 列表；空时沿用 full_access_qq，可单独设置而不改变群内可信成员权限 |
+| `private_default_permission` | `deny` | 其他私聊的默认权限：`sandbox` 为每 QQ 独立工作区，`chat` 仅聊天，`deny` 忽略；默认 deny 保持旧版白名单行为 |
+| `private_chat_only_qq` | `[]` | 仅聊天 QQ 列表，不提供命令/文件/任务工具；默认空。私聊完整权限名单优先 |
+| `private_workspaces_dir` | `private_workspaces` | 独立私聊工作区根目录，每个 QQ 一个子目录；相对路径基于 data_dir，修改后重启 |
+| `private_sandbox_timeout_sec` | `60` | 单次沙箱执行墙钟及 CPU 超时秒数，运行时限定 1–600 秒 |
+| `private_sandbox_memory_mb` | `512` | 沙箱每进程地址空间上限 MiB，最小 128；另限制进程数、文件大小和打开文件数 |
+| `private_sandbox_output_chars` | `20000` | 单次 stdout/stderr 保存上限（按字节截取），运行时限制 1000–1000000；超限继续排空并标记截断 |
 | `self_id` | `""` | 机器人自己的 QQ 号；用于群聊 `@机器人` 识别，也用于选择 SnowLuma 对应账号配置 |
 
 ## 群聊
@@ -67,7 +74,7 @@
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
 | `data_dir` | `data` | 日志 / 数据库 / 会话 / 记忆的存放目录，默认项目下的 `data/` |
-| `workdir` | `""` | 助手的文件读写与命令执行范围；留空 = 项目目录。建议使用专用的空目录 |
+| `workdir` | `""` | 完整权限账户执行命令时的起始目录；不构成 Shell 沙箱。其他私聊使用 private_workspaces_dir 下的独立目录 |
 | `log_file` | `bridge.log` | 日志文件名（相对 `data_dir`） |
 | `log_level` | `INFO` | 日志级别：DEBUG / INFO / WARNING / ERROR |
 | `log_max_bytes` | `5242880` | 单个日志文件多大后轮转（字节）；`0` = 不轮转 |
@@ -102,8 +109,8 @@
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
 | `tools_enabled` | `true` | 助手工具总开关；关掉后它只能聊天 |
-| `shell_enabled` | `true` | 允许执行命令（限制在 `workdir` 内） |
-| `file_tools_enabled` | `true` | 允许读写文件（限制在 `workdir` 内） |
+| `shell_enabled` | `true` | 允许命令工具；完整权限私聊在宿主执行，普通私聊仅在专有沙箱执行 |
+| `file_tools_enabled` | `true` | 允许文件工具；完整权限私聊可访问宿主，沙箱私聊仅访问各自工作区 |
 | `web_search_enabled` | `true` | 允许联网搜索 |
 | `web_search_max_calls` | `2` | 每次模型调用最多发起的联网搜索次数，三个搜索工具共享预算；0 = 不发起 |
 | `web_search_cache_seconds` | `300` | 同账号相同查询结果的进程内缓存秒数；0 = 不缓存；不同账号不共享结果 |

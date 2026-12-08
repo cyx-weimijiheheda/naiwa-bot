@@ -43,7 +43,8 @@ def test_process_next_runs_and_sends_result(tmp_path, monkeypatch):
     bridge = FakeBridge()
     tid = TaskManager(bridge, db).submit("10001", "帮我写报告")
 
-    async def fake_run(bridge_, prompt, thread_id, policy):
+    async def fake_run(bridge_, prompt, thread_id, policy, *, user_id):
+        assert user_id == "10001"
         assert prompt == "帮我写报告"
         return "报告写好了", f"task-{tid}"
 
@@ -71,7 +72,7 @@ def test_process_next_marks_failed_on_error(tmp_path, monkeypatch):
     tm = TaskManager(bridge, db)
     tm.submit("10001", "会失败的任务")
 
-    async def fake_run(bridge_, prompt, thread_id, policy):
+    async def fake_run(bridge_, prompt, thread_id, policy, *, user_id):
         raise RuntimeError("boom")
 
     monkeypatch.setattr(task_manager, "run_with_policy", fake_run)
