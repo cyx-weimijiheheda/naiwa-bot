@@ -46,6 +46,7 @@ from targets import group_key, parse_key, to_id
 from task_manager import TaskManager
 from trace_log import estimate_tokens
 from trace_log import trace as _trace
+from trace_store import TraceStore
 from tts_client import LocalGPTSoVITSClient
 from vision_client import build_vision_prompt, describe_image, vision_settings
 from voice_sender import VoiceSender
@@ -1075,6 +1076,7 @@ async def main() -> None:
     store = SessionStore(Path(cfg["sessions_file"]))
     agent = AgentClient(cfg)
     bridge = Bridge(cfg, store, agent)
+    TraceStore(bridge.state_db).recover_interrupted()
     migrated = bridge_io.migrate_legacy_channels(bridge)
     if any(migrated.values()):
         logging.info("旧文件通道迁移完成：%s", migrated)

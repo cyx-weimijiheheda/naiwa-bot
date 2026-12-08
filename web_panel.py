@@ -33,6 +33,7 @@ from calendar_todos import normalize_todo_text
 from config import DEFAULTS, _env_raw
 from scheduler import add_reminder_from_text
 from targets import group_key, parse_group_member_key
+from trace_store import TraceStore
 
 _BEARER = HTTPBearer(auto_error=False)
 
@@ -406,6 +407,12 @@ class WebPanel:
 
     def _invalidate_scopes(self) -> None:
         self._scope_cache = None
+
+    def _trace_scopes(self) -> set[str]:
+        """与全局日志相同的管理员可见范围，只允许服务端实际记录的作用域。"""
+        scopes = set(self._allowed_scopes()) | set(self._context_map())
+        scopes.update(str(row["scope"]) for row in self.bridge.state_db._query("SELECT DISTINCT scope FROM trace_turns"))
+        return scopes
 
     def _owner(self, scope: str = "") -> str:
         """把请求里的 scope 校验成服务端认可的取值；空 = 默认作用域。
@@ -1093,6 +1100,12 @@ class WebPanel:
                     state_db = getattr(self.bridge, "state_db", None)
                     if state_db is not None:
                         deleted_group_messages = await asyncio.to_thread(state_db.delete_group_context, key[2:])
+                state_db = getattr(bridge, "state_db", None)
+                if state_db is not None:
+                    if member_scope:
+                        await asyncio.to_thread(TraceStore(state_db).delete, group_key(member_scope[0]), member=member_scope[1])
+                    else:
+                        await asyncio.to_thread(TraceStore(state_db).delete, key)
             except Exception as exc:
                 raise HTTPException(status_code=500, detail=f"删除失败：{exc}") from exc
             self._invalidate_scopes()
@@ -1203,6 +1216,7 @@ class WebPanel:
                     deleted_group_messages = await asyncio.to_thread(
                         state_db.delete_group_context, group_id, include_members=True
                     )
+                    await asyncio.to_thread(TraceStore(state_db).delete, group_key(group_id))
                 except Exception:
                     logging.warning("删除群消息上下文失败：%s", group_id, exc_info=True)
             self._invalidate_scopes()
@@ -1395,6 +1409,27 @@ class WebPanel:
                 "seconds": elapsed,
             }
 
+        # ---- 结构化运行轨迹 ----
+
+        @app.get("/api/traces", dependencies=[Depends(self._require_auth)])
+        async def api_traces(scope: str = "", after: int = 0, before: int = 0, limit: int = 40, q: str = "", level: str = "") -> dict[str, Any]:
+            scopes = self._trace_scopes()
+            if scope and scope not in scopes:
+                raise HTTPException(status_code=403, detail="未知轨迹作用域")
+            result = await asyncio.to_thread(TraceStore(bridge.state_db).listing, {scope} if scope else scopes,
+                                             after=max(0, after), before=max(0, before), limit=limit, query=q, level=level.upper())
+            result["scopes"] = [{"key": key, "label": "后台任务" if key == "background" else _label_of(key)} for key in sorted(scopes)]
+            return result
+
+        @app.get("/api/traces/{turn_id}", dependencies=[Depends(self._require_auth)])
+        async def api_trace_detail(turn_id: str) -> dict[str, Any]:
+            result = await asyncio.to_thread(TraceStore(bridge.state_db).detail, turn_id)
+            if result is None:
+                raise HTTPException(status_code=404, detail="轨迹已清理或不存在")
+            if result["scope"] not in self._trace_scopes():
+                raise HTTPException(status_code=403, detail="未知轨迹作用域")
+            return result
+
         # ---- 日志 ----
 
         @app.get("/api/logs", dependencies=[Depends(self._require_auth)])
@@ -1420,6 +1455,7 @@ class WebPanel:
         async def api_logs_clear() -> dict[str, Any]:
             try:
                 result = await asyncio.to_thread(self._clear_log_files)
+                await asyncio.to_thread(TraceStore(bridge.state_db).delete)
             except OSError as exc:
                 logging.warning("清空日志失败：%s", exc)
                 raise HTTPException(status_code=500, detail=f"清空日志失败：{exc}") from exc

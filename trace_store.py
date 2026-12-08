@@ -95,9 +95,16 @@ class TraceStore:
             self.db._conn.execute(
                 "DELETE FROM trace_events WHERE turn_id IN (SELECT turn_id FROM trace_turns WHERE status<>'running' AND "
                 "(started_at<? OR id NOT IN (SELECT id FROM trace_turns ORDER BY id DESC LIMIT 5000)))", (time.time() - 7 * 86400,))
-            self.db._conn.execute("DELETE FROM trace_turns WHERE status<>'running' AND NOT EXISTS "
-                                  "(SELECT 1 FROM trace_events e WHERE e.turn_id=trace_turns.turn_id)")
+            deleted = self.db._conn.execute("DELETE FROM trace_turns WHERE status<>'running' AND NOT EXISTS "
+                                           "(SELECT 1 FROM trace_events e WHERE e.turn_id=trace_turns.turn_id)").rowcount
+            if deleted:
+                self.db._conn.execute("UPDATE trace_meta SET value=? WHERE key='generation'", (uuid.uuid4().hex,))
             self.db._conn.commit()
+
+    def recover_interrupted(self) -> None:
+        for row in self.db._query("SELECT turn_id FROM trace_turns WHERE status='running'"):
+            self.event(row["turn_id"], "error", "进程重启，上一轮处理已中断", {"type": "ProcessRestart"})
+            self.finish(row["turn_id"], "interrupted")
 
     def detail(self, turn_id: str) -> dict | None:
         rows = self.db._query("SELECT * FROM trace_turns WHERE turn_id=?", (turn_id,))
@@ -110,7 +117,7 @@ class TraceStore:
         turn["events"] = events
         return turn
 
-    def listing(self, scopes: set[str], *, after: int = 0, before: int = 0, limit: int = 40, query: str = "") -> dict:
+    def listing(self, scopes: set[str], *, after: int = 0, before: int = 0, limit: int = 40, query: str = "", level: str = "") -> dict:
         limit = max(1, min(100, limit))
         condition = "scope IN (" + ",".join("?" for _ in scopes) + ")" if scopes else "0"
         params: list[Any] = sorted(scopes)
@@ -123,6 +130,11 @@ class TraceStore:
         if query:
             condition += " AND EXISTS (SELECT 1 FROM trace_events e WHERE e.turn_id=trace_turns.turn_id AND (e.summary LIKE ? OR e.payload LIKE ?))"
             params.extend([f"%{query}%"] * 2)
+        if level in {"WARNING", "ERROR", "CRITICAL"}:
+            levels = ["WARNING", "ERROR", "CRITICAL"] if level == "WARNING" else ["ERROR", "CRITICAL"] if level == "ERROR" else ["CRITICAL"]
+            extra = " OR e.kind IN ('tool_error','action_error','error') OR (e.kind='delivery' AND json_extract(e.payload,'$.status') IN ('failed','unknown'))" if level != "CRITICAL" else ""
+            condition += " AND EXISTS (SELECT 1 FROM trace_events e WHERE e.turn_id=trace_turns.turn_id AND (json_extract(e.payload,'$.level') IN (" + ",".join("?" for _ in levels) + ")" + extra + "))"
+            params.extend(levels)
         order = "updated_event_id" if after else "id DESC"
         rows = self.db._query("SELECT * FROM trace_turns WHERE " + condition + " ORDER BY " + order + " LIMIT ?", (*params, limit + 1))
         more = len(rows) > limit
@@ -146,6 +158,10 @@ class TraceStore:
                                   "provider": "qq" if event["kind"].startswith("action") else "model",
                                   "status": payload.get("status", "running"), "duration_ms": payload.get("duration_ms")}
             row.update(messages=messages, deliveries=deliveries, tools=list(tools.values()))
+            if row["status"] != "running":
+                for tool in row["tools"]:
+                    if tool["status"] == "running":
+                        tool["status"] = "interrupted"
         rows.sort(key=lambda row: row["id"])
         return {"turns": rows, "cursor": cursor, "has_more": more,
                 "oldest": min((r["id"] for r in rows), default=before), "generation": self.generation()}
