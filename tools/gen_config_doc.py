@@ -24,7 +24,7 @@ GROUPS: list[tuple[str, str, list[str]]] = [
     (
         "连接",
         "怎么连上 QQ。",
-        ["onebot_ws_url", "onebot_reconnect_interval_sec", "full_access_qq", "private_relay_enabled", "private_relay_max_chars", "private_relay_cooldown_sec", "private_relay_max_per_hour", "private_full_access_qq", "private_default_permission", "private_chat_only_qq", "private_sandbox_qq", "private_receive_only_qq", "private_default_qq", "private_workspaces_dir", "private_sandbox_timeout_sec", "private_sandbox_memory_mb", "private_sandbox_output_chars", "self_id"],
+        ["conversation_session_stable", "onebot_ws_url", "onebot_reconnect_interval_sec", "full_access_qq", "private_relay_enabled", "private_relay_max_chars", "private_relay_cooldown_sec", "private_relay_max_per_hour", "private_full_access_qq", "private_default_permission", "private_chat_only_qq", "private_sandbox_qq", "private_receive_only_qq", "private_default_qq", "private_workspaces_dir", "private_sandbox_timeout_sec", "private_sandbox_memory_mb", "private_sandbox_output_chars", "self_id"],
     ),
     (
         "群聊",
@@ -230,6 +230,7 @@ DESCRIPTIONS: dict[str, str] = {
     "private_sandbox_qq": "明确允许在各自 QQ 独立沙箱工作的账号；不自动包含所有好友",
     "private_receive_only_qq": "仅接收传话的账号；不能发起聊天、工作或向外传话",
     "private_default_qq": "明确准入但继承 private_default_permission 的账号；其他未列出账号不回复",
+    "conversation_session_stable": "每个群/私聊沿用各自的当前 session，闲聊与工作共用，不自动轮换；手动清除/压缩或归属异常仍可更换",
     "private_workspaces_dir": "独立私聊工作区根目录，每个 QQ 一个子目录；相对路径基于 data_dir，修改后重启",
     "private_sandbox_timeout_sec": "单次沙箱执行墙钟及 CPU 超时秒数，运行时限定 1–600 秒",
     "private_sandbox_memory_mb": "沙箱每进程地址空间上限 MiB，最小 128；另限制进程数、文件大小和打开文件数",

@@ -9,6 +9,7 @@ from typing import Any
 
 from agent_client import AgentError
 from call_policy import resolve_policy, run_with_policy
+from handlers import _save_conversation_thread
 from message_utils import chunk_reply
 from session_identity import pending_owner
 
@@ -111,18 +112,18 @@ async def resume_task_stage(bridge: Any, user_id: str) -> None:
                     resumed_thread = getattr(exc, "thread_id", None) or thread_id
                     if resumed_thread:
                         if bridge.store.is_persona(user_id):
-                            bridge.store.set_persona_thread(user_id, resumed_thread)
+                            _save_conversation_thread(bridge, user_id, resumed_thread)
                         else:
-                            bridge.store.set_thread(user_id, resumed_thread)
+                            _save_conversation_thread(bridge, user_id, resumed_thread)
                     await start_task_stage(bridge, user_id, original, resumed_thread, next_stage)
                 else:
                     logging.error("任务阶段执行失败：会话 %s：%s", user_id, exc)
                 return
             if new_thread_id:
                 if bridge.store.is_persona(user_id):
-                    bridge.store.set_persona_thread(user_id, new_thread_id)
+                    _save_conversation_thread(bridge, user_id, new_thread_id)
                 else:
-                    bridge.store.set_thread(user_id, new_thread_id)
+                    _save_conversation_thread(bridge, user_id, new_thread_id)
             for segment in chunk_reply(reply, int(bridge.cfg.get("chunk_limit", 3800))):
                 await bridge._send_private(user_id, segment)
                 await asyncio.sleep(float(bridge.cfg.get("chunk_delay_sec", 0.5)))

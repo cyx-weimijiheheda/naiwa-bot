@@ -28,7 +28,7 @@ from agno.media import Image
 from agno.memory import MemoryManager
 from agno.models.openai import OpenAIChat
 
-from group_control import group_control_instructions
+from group_control import GROUP_SPEAKER_RULES, group_control_instructions
 from message_utils import GENDER_NEUTRAL_RULE, persona_system_prompt
 from private_access import PrivateWorkspace, execution_instructions, private_permission
 from runtime_trace import CURRENT, register_tools, sdk_tool_failure, tool_hook
@@ -798,7 +798,7 @@ class AgentClient:
         persona: bool = False,
         user_id: str = "",
     ) -> Agent:
-        control_instructions = group_control_instructions(self.cfg) if group else ""
+        control_instructions = GROUP_SPEAKER_RULES + group_control_instructions(self.cfg) if group else ""
         mode = private_permission(self.cfg, user_id) if not group else None
         permissions = execution_instructions(self.cfg, user_id, full_access, group) or TOOL_SAFETY_INSTRUCTIONS
         permissions += GENDER_NEUTRAL_RULE

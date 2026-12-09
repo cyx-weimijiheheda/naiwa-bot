@@ -79,18 +79,35 @@ class TaskManager:
         if not queued:
             return False
         task = queued[0]
+        locks = getattr(self.bridge, "user_locks", None)
+        if locks is None:
+            self.bridge.user_locks = locks = {}
+        lock = locks.setdefault(str(task["user_id"]), asyncio.Lock())
+        async with lock:
+            current = self.db.get_task(int(task["id"]))
+            if not current or current["status"] != "queued":
+                return False
+            return await self._process_task(current)
+
+    async def _process_task(self, task) -> bool:
         task_id = int(task["id"])
         self.db.update_task(task_id, status="running")
         prompt = str(task["prompt"])
         user_id = str(task["user_id"])
         try:
+            from handlers import _current_conversation_thread, _save_conversation_thread
+
+            stable = self.bridge.cfg.get("conversation_session_stable", True) and hasattr(self.bridge, "store")
+            current_thread = _current_conversation_thread(self.bridge, user_id) if stable else None
             reply, thread_id = await run_with_policy(
                 self.bridge,
                 prompt,
-                None,
+                current_thread,
                 resolve_policy(self.bridge.cfg, "task"),
                 user_id=user_id,
             )
+            if thread_id and stable:
+                _save_conversation_thread(self.bridge, user_id, thread_id)
             self.db.update_task(
                 task_id,
                 status="done",

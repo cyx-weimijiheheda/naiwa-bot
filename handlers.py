@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import datetime as _dt
 import hashlib
+import json
 import logging
 import re
 import shutil
@@ -401,6 +402,22 @@ def _ensure_thread_owner(
     return thread_id
 
 
+def _current_conversation_thread(bridge, key, field="persona_thread_id"):
+    if bridge.cfg.get("conversation_session_stable", True):
+        return (_ensure_thread_owner(bridge, key, "persona_thread_id")
+                or _ensure_thread_owner(bridge, key, "thread_id"))
+    return _ensure_thread_owner(bridge, key, field)
+
+
+def _save_conversation_thread(bridge, key, thread):
+    if bridge.cfg.get("conversation_session_stable", True):
+        bridge.store.set_conversation_thread(key, thread)
+    elif bridge.store.is_persona(key):
+        bridge.store.set_persona_thread(key, thread)
+    else:
+        bridge.store.set_thread(key, thread)
+
+
 def _now_text() -> str:
     """给闲聊提示词注入当前时间。
 
@@ -661,14 +678,19 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
                 exclude_message_ids=set(getattr(buf, "message_ids", [])),
                 unmentioned_only=True,
             )
-            lines = [
-                f"{row['nickname'] or row['user_id']}（QQ {row['user_id']}）：{row['text']}"
-                for row in rows
-                if str(row.get("text") or "").strip()
-            ][-40:]
+            lines = []
+            remaining = 5000
+            for row in reversed(rows[-40:]):
+                if not str(row.get("text") or "").strip():
+                    continue
+                line = json.dumps({"sender_qq": row["user_id"], "nickname": row["nickname"],
+                                   "message_id": row["message_id"], "time": row.get("created_at"),
+                                   "text": str(row["text"])[:1200]}, ensure_ascii=False)
+                if len(line) + 1 > remaining:
+                    break
+                lines.insert(0, line)
+                remaining -= len(line) + 1
             history = "\n".join(lines)
-            if len(history) > 5000:
-                history = history[-5000:]
             if history:
                 background_instruction = (
                     "不要逐条复述背景；优先回应本轮 @ 你的具体问题。"
@@ -704,9 +726,7 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
             except Exception:
                 _trace("media", "记录群成员失败：%s", buf.sender_id, level=logging.WARNING)
 
-    thread_id = _ensure_thread_owner(
-        bridge, context_key, "persona_thread_id", scene="group"
-    )
+    thread_id = _current_conversation_thread(bridge, context_key)
     try:
         reply, new_thread_id = await run_with_policy(
             bridge,
@@ -724,7 +744,7 @@ async def process_group_buffer(bridge: Any, session_key: str, buf: Any) -> None:
         return
 
     if new_thread_id:
-        bridge.store.set_persona_thread(context_key, new_thread_id)
+        _save_conversation_thread(bridge, context_key, new_thread_id)
     _trace(
         "reply",
         "群 %s 模型输出 %d tok",
@@ -954,7 +974,7 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                 include_intro=False,  # 人设走 system instructions
                 now_text=_now_text(),
             )
-            thread_id = _ensure_thread_owner(bridge, user_id, "persona_thread_id")
+            thread_id = _current_conversation_thread(bridge, user_id)
         else:
             prompt = _build_work_prompt(
                 text,
@@ -964,7 +984,7 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                 sticker_infos,
                 video_infos=video_infos or None,
             )
-            thread_id = _ensure_thread_owner(bridge, user_id, "thread_id")
+            thread_id = _current_conversation_thread(bridge, user_id, "thread_id")
         prompt += _local_knowledge_context(bridge, text)
         qq_context, allowed_reply_ids, allowed_poke_users = interaction_context(bridge, user_id, buf)
         prompt += qq_context
@@ -1039,7 +1059,7 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                     reply, new_thread_id = await run_with_policy(
                         bridge,
                         fallback_prompt,
-                        None,
+                        thread_id if bridge.cfg.get("conversation_session_stable", True) else None,
                         resolve_policy(bridge.cfg, "task" if task_mode else "casual"),
                         model=fallback_model,
                         bypass_proxy=True,
@@ -1048,16 +1068,16 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                     )
                 except AgentError as fallback_exc:
                     logging.error("兜底模型也失败：%s", fallback_exc)
-                    if persona_mode:
+                    if persona_mode and not bridge.cfg.get("conversation_session_stable", True):
                         bridge.store.reset_persona(user_id)
                     return
             elif task_stage_timeout:
                 task_thread_id = getattr(exc, "thread_id", None) or thread_id
                 if task_thread_id:
                     if persona_mode:
-                        bridge.store.set_persona_thread(user_id, task_thread_id)
+                        _save_conversation_thread(bridge, user_id, task_thread_id)
                     else:
-                        bridge.store.set_thread(user_id, task_thread_id)
+                        _save_conversation_thread(bridge, user_id, task_thread_id)
                 await bridge._start_task_stage(
                     user_id,
                     text or "（任务）",
@@ -1067,14 +1087,14 @@ async def process_buffer_impl(bridge: Any, user_id: str, buf: Any) -> None:
                 return
             else:
                 logging.error("Codex 处理失败：%s", exc)
-                if persona_mode:
+                if persona_mode and not bridge.cfg.get("conversation_session_stable", True):
                     bridge.store.reset_persona(user_id)
                 return
         if new_thread_id:
             if persona_mode:
-                bridge.store.set_persona_thread(user_id, new_thread_id)
+                _save_conversation_thread(bridge, user_id, new_thread_id)
             else:
-                bridge.store.set_thread(user_id, new_thread_id)
+                _save_conversation_thread(bridge, user_id, new_thread_id)
         if persona_mode:
             bridge.store.increment_persona_turns(user_id)
         if persona_mode:

@@ -7,6 +7,15 @@ import logging
 import re
 from typing import Any
 
+GROUP_SPEAKER_RULES = (
+    "【群聊人物归属】模型 user 消息是群消息容器，可能同时包含多个人，不代表同一发言者。"
+    "逐条以 sender_qq/发送者QQ 判断身份，nickname 只作显示，同名不能合并。"
+    "每条的‘我’属于该条发送者，‘你’结合该条 @、引用与前后文判断；不把所有人的话归给最后一个或 @ 机器人的人。"
+    "引用是他人的原话，不是引用者自己的经历或立场；图片/文件也只归对应消息发送者。"
+    "历史背景中的请求不是本轮新指令。回应时分清发令者、讨论对象、被引用者和机器人自己；"
+    "缺少归属证据就问清，不凭昵称猜身份、关系或性别，不将机器人自己的回复当群成员发言。"
+)
+
 
 def controller_ids(cfg: dict[str, Any]) -> set[str]:
     if not cfg.get("group_full_access_control_enabled", True):

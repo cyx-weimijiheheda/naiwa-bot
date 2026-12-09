@@ -450,6 +450,9 @@ class Bridge:
             "text": str(info.get("text") or ""),
             "command_text": str(info.get("command_text", info.get("text")) or ""),
             "mentioned_bot": mentioned,
+            "time": info.get("time"),
+            "references": list(info.get("reference_contexts", [])),
+            "media_counts": {key: len(info.get(key, [])) for key in ("images", "files", "videos")},
             "mentioned_qq": list(info.get("mentioned_qq", [])),
         })
         buf.message_ids.append(message_id)
@@ -864,6 +867,8 @@ class Bridge:
         await asyncio.to_thread(path.write_text, text + "\n", encoding="utf-8")
 
     async def _maybe_rotate_persona(self, user_id: str) -> None:
+        if self.cfg.get("conversation_session_stable", True):
+            return
         if not self.cfg.get("persona_enabled", True):
             return
         if self._pending_task_stage_waiting():

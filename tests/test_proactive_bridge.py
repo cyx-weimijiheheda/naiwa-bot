@@ -28,6 +28,7 @@ def make_bridge(tmp: str, **overrides) -> tuple[Bridge, SessionStore]:
     os.chmod(fake_agent, 0o755)
     cfg = {
         "onebot_ws_url": "ws://127.0.0.1:1",
+        "conversation_session_stable": False,
         "full_access_qq": ["10001"],
         "private_full_access_qq": ["10001"],
         "agent_path": str(fake_agent),

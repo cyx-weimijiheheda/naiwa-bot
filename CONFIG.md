@@ -29,6 +29,7 @@
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
+| `conversation_session_stable` | `true` | 每个群/私聊沿用各自的当前 session，闲聊与工作共用，不自动轮换；手动清除/压缩或归属异常仍可更换 |
 | `onebot_ws_url` | `ws://127.0.0.1:3001` | SnowLuma 的 OneBot WebSocket 地址，默认本机 3001 端口 |
 | `onebot_reconnect_interval_sec` | `2.0` | 连接 SnowLuma 失败后的固定重试间隔（秒），默认 2；不再指数退避，Web 设置支持热更新 |
 | `full_access_qq` | `[]` | **必填**。基础可信 QQ 列表；群内按原规则授权，私聊完整权限默认沿用，可用 private_full_access_qq 独立覆盖 |

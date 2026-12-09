@@ -35,6 +35,7 @@ DEFAULTS: dict[str, Any] = {
     "onebot_ws_url": "ws://127.0.0.1:3001",
     "onebot_reconnect_interval_sec": 2.0,  # 连接 SnowLuma 失败后的固定重试间隔
     # 基础可信成员 QQ（必填）；私聊可通过 private_full_access_qq 单独覆盖
+    "conversation_session_stable": True,  # 每个群和私聊固定沿用一个当前会话
     "full_access_qq": [],
     "private_relay_enabled": True,
     "private_relay_max_chars": 1000,

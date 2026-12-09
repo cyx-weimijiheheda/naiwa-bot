@@ -308,9 +308,9 @@ async def run_proactive_impl(
                 decision_mode=decision_enabled,
                 include_intro=False,  # 人设走 system instructions
             )
-            from handlers import _ensure_thread_owner
+            from handlers import _current_conversation_thread, _save_conversation_thread
 
-            thread_id = _ensure_thread_owner(bridge, user_id, "persona_thread_id")
+            thread_id = _current_conversation_thread(bridge, user_id)
             reply, new_thread_id = await run_with_policy(
                 bridge,
                 prompt,
@@ -325,7 +325,7 @@ async def run_proactive_impl(
                 logging.info("模型判断当前不适合主动开口，跳过（触发源：%s）", source)
                 return
             if new_thread_id:
-                bridge.store.set_persona_thread(user_id, new_thread_id)
+                _save_conversation_thread(bridge, user_id, new_thread_id)
             bridge.store.increment_persona_turns(user_id)
             clean_reply, topic_markers = extract_topic_markers(reply)
             for marker in topic_markers:

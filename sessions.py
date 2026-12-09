@@ -53,6 +53,19 @@ class SessionStore:
                 return str(key)
         return None
 
+    def set_conversation_thread(self, user_id: str, thread_id: str) -> None:
+        """闲聊和工作沿用同一个当前线程，保留迁移前的历史指针。"""
+        key = str(user_id)
+        data = self._data.setdefault(key, {})
+        archived = self.get_archived_persona_threads(key)
+        for field in ("thread_id", "persona_thread_id"):
+            old = data.get(field)
+            if old and old != thread_id and old not in archived:
+                archived.append(old)
+        self.set_archived_persona_threads(key, archived)
+        self.set_persona_thread(key, thread_id)
+        self.set_thread(key, thread_id)
+
     def get_persona_thread(self, user_id: str) -> str | None:
         return self._data.get(str(user_id), {}).get("persona_thread_id")
 
@@ -131,6 +144,8 @@ class SessionStore:
         if not data:
             return False
         existed = "persona_thread_id" in data
+        if data.get("thread_id") == data.get("persona_thread_id"):
+            data.pop("thread_id", None)
         data.pop("persona_thread_id", None)
         data.pop("persona_turns", None)
         data.pop("persona_started_ts", None)
@@ -145,6 +160,8 @@ class SessionStore:
         if not data:
             return None
         thread_id = str(data.pop("persona_thread_id", "") or "").strip()
+        if data.get("thread_id") == thread_id:
+            data.pop("thread_id", None)
         if thread_id:
             archived = self.get_archived_persona_threads(key)
             if thread_id not in archived:
@@ -173,6 +190,8 @@ class SessionStore:
             return []
         thread_ids = self.get_archived_persona_threads(key)
         current = str(data.get("persona_thread_id") or "").strip()
+        if data.get("thread_id") == current:
+            data.pop("thread_id", None)
         if current:
             thread_ids.append(current)
         for field in (
